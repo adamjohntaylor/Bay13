@@ -387,7 +387,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='7',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='8',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
