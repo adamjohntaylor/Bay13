@@ -46,6 +46,7 @@ button[disabled],button.dis{opacity:.4}
 .ovr span:first-child{white-space:nowrap}
 .ovr{display:flex;align-items:center;gap:5px;min-height:34px;overflow:hidden;font-size:.82rem;color:var(--mut)}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border-radius:14px;background:#e3e9e4;color:var(--ink);font-weight:700;font-size:.9rem;flex:none}
+.us{flex:none;width:17px;text-align:center;font-weight:800;font-size:1.3rem;line-height:1;color:var(--ink)}
 .chip.w{background:var(--red);color:#fff}.chip.x{background:#ffe2b0}.chip.b4{background:#cfe0ff}.chip.b6{background:#e6cff5}
 .pad{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:7px}
 .row{flex:1;min-height:0;display:flex;gap:7px}
@@ -392,7 +393,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='9',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='10',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -584,7 +585,13 @@ VIEWS.score=function(){
     '<div class="l3">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div></div>';
   function bl(id,onS){var b=id&&D.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+(onS?'\u25cf':'')+'</span><span class="nm">'+(id?nm(m,id):'\u2014')+'</span><b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
   var bw=D.bowler&&D.bowl[D.bowler],lastO=D.overs[D.overs.length-1],chips='';
-  if(lastO)chips='<span>'+(lastO.done?'Last over':'This over')+'</span>'+lastO.balls.slice(-9).map(function(b){return '<span class="chip '+esc(b.kind)+'">'+esc(b.lab)+'</span>';}).join('');
+  var liveInn=!m.done&&!D.closed;
+  function chipOf(b){return '<span class="chip '+esc(b.kind)+'">'+esc(b.lab)+'</span>';}
+  function blanks(n){var t='';for(var i=0;i<n;i++)t+='<span class="us">_</span>';return t;}
+  if(lastO&&!lastO.done){var rem=bpo-D.inOver;if(R.maxBallsPerOver>0)rem=Math.min(rem,R.maxBallsPerOver-D.delivInOver);rem=liveInn?Math.max(0,rem):0;
+    chips='<span>This over</span>'+lastO.balls.slice(-Math.max(3,Math.floor(7.2-0.45*rem))).map(chipOf).join('')+blanks(rem);}
+  else if(lastO)chips='<span>Last over</span>'+lastO.balls.slice(-7).map(chipOf).join('');
+  else chips='<span>This over</span>'+(liveInn?blanks(bpo):'');
   h+='<div class="men">'+bl(D.striker,true)+bl(D.nonStriker,false)+'<div class="bw"><span class="mk"></span><span class="nm">'+(D.bowler?nm(m,D.bowler):'Bowler \u2014')+'</span><i>'+(bw?figs(bw,bpo):'')+'</i></div><div class="ovr">'+(chips||'<span>This over</span>')+'</div></div>';
   if(m.done)h+=donePanel(m,S);
   else if(D.closed)h+=endPanel(m,S,D);
