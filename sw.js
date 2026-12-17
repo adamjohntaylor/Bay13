@@ -1,5 +1,5 @@
 /* Bay13 offline cache. Serves the saved copy first, refreshes it in the background when online. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'bay13-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
@@ -18,10 +18,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const isPage = req.mode === 'navigate' && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const key = req.mode === 'navigate' ? 'index.html' : req;
+    const key = isPage ? 'index.html' : req;
     const hit = await cache.match(key, { ignoreSearch: true });
     const net = fetch(req)
       .then((res) => { if (res && res.ok && res.type === 'basic' && !res.redirected) cache.put(key, res.clone()); return res; })
