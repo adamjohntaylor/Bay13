@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b5d3b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Bay13</title>
+<style>
+:root{--g:#0b5d3b;--g2:#0e7a4d;--bg:#eef2ee;--ink:#0f1511;--mut:#56615a;--line:#c9d3cc;--red:#c62828;--amb:#a86200;--blue:#1557b0;--pur:#6a1b9a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,Roboto,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,textarea,select{user-select:text;-webkit-user-select:text;font:inherit;color:inherit}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
+button{font:inherit;color:inherit;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #0003,0 2px 0 #0002;touch-action:manipulation;cursor:pointer;padding:6px 10px}
+button:active{filter:brightness(.8);transform:scale(.96)}
+button[disabled],button.dis{opacity:.4}
+.bar{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:6px 8px;flex:none}
+.bar .ttl{flex:1;font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{background:#ffffff22;color:#fff;box-shadow:inset 0 0 0 1px #fff5;min-width:52px;min-height:40px;font-weight:600}
+.board{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:6px 12px 6px}
+.board .l1{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut);font-weight:600}
+.board .l2{display:flex;align-items:baseline;gap:12px}
+.board .sc{font-size:3rem;line-height:1.05;font-weight:800;letter-spacing:-1px}
+.board .ov{font-size:1.25rem;font-weight:600;color:var(--mut)}
+.board .l3{font-size:.98rem;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .tg{color:var(--blue)}
+.fh{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;font-size:.8rem}
+.men{flex:none;padding:4px 12px;background:#f8faf8;border-bottom:1px solid var(--line)}
+.men .b,.men .bw{display:flex;align-items:baseline;gap:8px;font-size:1.12rem;line-height:1.5}
+.men .mk{width:16px;color:var(--g2);font-size:1rem}
+.men .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.men .on .nm{font-weight:800}
+.men b{font-size:1.2rem;min-width:36px;text-align:right}
+.men i{font-style:normal;color:var(--mut);min-width:48px;text-align:right}
+.men .bw{border-top:1px dashed var(--line)}
+.men .bw i{min-width:96px;font-weight:600;color:var(--ink)}
+.ovr span:first-child{white-space:nowrap}
+.ovr{display:flex;align-items:center;gap:5px;min-height:34px;overflow:hidden;font-size:.82rem;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border-radius:14px;background:#e3e9e4;color:var(--ink);font-weight:700;font-size:.9rem;flex:none}
+.chip.w{background:var(--red);color:#fff}.chip.x{background:#ffe2b0}.chip.b4{background:#cfe0ff}.chip.b6{background:#e6cff5}
+.pad{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:7px}
+.row{flex:1;min-height:0;display:flex;gap:7px}
+.row button{flex:1;min-width:0;font-size:2.3rem;font-weight:800;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.row button small{font-size:.68rem;font-weight:600;color:var(--mut);margin-top:-2px}
+.row button .dot{width:26px;height:26px;border-radius:50%;background:var(--ink);display:block}
+.k4{background:#dbe8ff}.k6{background:#ecd9f8}.kx{background:#ffe9c4}.row .kx{font-size:1.5rem}
+.row .kw{background:var(--red);color:#fff;font-size:1.5rem;flex:1.4}.row .ko{font-size:1.25rem;background:#e7ece8}.row .ku{font-size:1.25rem;background:#dfe5e0}
+.banner{flex:none;margin:6px 7px 0;padding:8px 10px;border-radius:10px;background:#fff3cd;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem}
+.banner button{flex:none;min-height:40px;background:var(--amb);color:#fff}
+.banner span{flex:1}
+.panel{flex:1;min-height:0;overflow:auto;padding:8px 8px 14px}
+.panel h3,.sheet h3{margin:4px 2px 8px;font-size:1.15rem}
+.panel p{margin:4px 2px 10px}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt.one{grid-template-columns:1fr}.opt.three{grid-template-columns:1fr 1fr 1fr}.opt.four{grid-template-columns:repeat(4,1fr)}
+.opt button{min-height:58px;font-size:1.12rem;font-weight:700;line-height:1.15;overflow:hidden}
+.opt.pick button{min-height:50px}.opt.pick.three button{font-size:.98rem;padding:4px 4px;min-height:46px}
+.opt button small{display:block;font-size:.76rem;font-weight:500;color:var(--mut)}
+.opt button.pri{background:var(--g);color:#fff}.opt button.pri small{color:#dfe}
+.opt button.sel{background:var(--g2);color:#fff}
+.opt button.red{background:var(--red);color:#fff}
+.opt.big button{min-height:76px;font-size:1.7rem}
+.foot{display:flex;gap:8px;margin-top:10px}
+.foot button{flex:1;min-height:50px;font-weight:700;background:#dfe5e0}
+.lbl{font-size:.85rem;font-weight:700;color:var(--mut);margin:10px 2px 4px;text-transform:uppercase;letter-spacing:.03em}
+.res{font-size:1.2rem;font-weight:800;color:var(--g)}
+#sheet{display:none}
+#sheet.open{display:flex;position:fixed;inset:0;z-index:10;flex-direction:column;justify-content:flex-end}
+.shade{position:absolute;inset:0;background:#0009}
+.sheet{position:relative;background:#f4f7f4;border-radius:18px 18px 0 0;padding:12px 12px 18px;max-height:94vh;max-height:94dvh;overflow:auto;width:100%;max-width:560px;margin:0 auto}
+.page{flex:1;min-height:0;overflow:auto;padding:12px}
+.page h2{margin:6px 0 10px;font-size:1.25rem}
+.page p,.sheet p{line-height:1.4}
+.list{display:flex;flex-direction:column;gap:8px}
+.list button{min-height:60px;font-size:1.1rem;font-weight:700;text-align:left;padding:8px 14px}
+.list button small{display:block;font-weight:500;color:var(--mut);font-size:.82rem}
+.list button.pri{background:var(--g);color:#fff}.list button.pri small{color:#dfe}
+.fld{display:block;margin:8px 0}
+.fld span{display:block;font-size:.85rem;font-weight:700;color:var(--mut);margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:8px 10px;border:1.5px solid #9aa79e;border-radius:10px;background:#fff;font-size:1.05rem}
+.fld textarea{min-height:230px;line-height:1.4}
+.chk{display:flex;align-items:center;gap:10px;min-height:46px;font-size:1.02rem;font-weight:600}
+.chk input{width:26px;height:26px;flex:none}
+.prow{display:grid;grid-template-columns:22px 1fr 1fr 40px;gap:6px;align-items:center;margin:5px 0}
+.prow input{width:100%;min-width:0;min-height:46px;padding:6px 8px;border:1.5px solid #9aa79e;border-radius:10px;background:#fff;font-size:1.02rem}
+.prow .pn{color:var(--mut);font-weight:700;font-size:.85rem;text-align:right}
+.prow .px{min-height:44px;padding:0;background:#e7ece8;font-weight:700}
+.prow.hd span{font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}
+.warn{background:#fde2e1;border:1.5px solid var(--red);color:#7a1414;border-radius:10px;padding:8px 10px;font-weight:600;margin:8px 0}
+.ok{color:var(--g2);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:4px 0 10px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+td small{color:var(--mut);display:block}
+th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
+.rowbtn{display:flex;gap:6px;align-items:center;margin:6px 0}
+.rowbtn .nm{flex:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowbtn button{min-height:44px;font-weight:700;font-size:.9rem}
+#toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:var(--g);color:#fff;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;text-align:center;padding:20px}
+@media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<div id="rot">Turn the phone upright.<br>This app is portrait only.</div>
+
+<script id="engine">
+/* ===== Scoring engine: pure functions over a ball-by-ball event log ===== */
+(function(root){
+'use strict';
+var DEFAULT_RULES={ballsPerOver:6,wideRuns:1,noBallRuns:1,rebowlWide:true,rebowlNoBall:true,rebowlFinalOver:false,
+  maxBallsPerOver:0,battersPerSide:11,retireAtRuns:0,retireAtBalls:0,retiredCanReturn:true,maxOversPerBowler:0,
+  freeHit:false,followOnLead:200,rainRule:'runrate',g50:245};
+var BOWLER_WKTS=['bowled','caught','lbw','stumped','hit wicket'];
+function rulesOf(m){var r={},k;for(k in DEFAULT_RULES)r[k]=DEFAULT_RULES[k];if(m.rules)for(k in m.rules)r[k]=m.rules[k];
+  ['ballsPerOver','wideRuns','noBallRuns','maxBallsPerOver','battersPerSide','retireAtRuns','retireAtBalls','maxOversPerBowler','followOnLead','g50'].forEach(function(k){r[k]=Number(r[k])||0;});
+  if(r.ballsPerOver<1)r.ballsPerOver=6;if(r.battersPerSide<2)r.battersPerSide=2;return r;}
+function ov(balls,bpo){return Math.floor(balls/bpo)+'.'+(balls%bpo);}
+function pname(m,id){if(id==null||id==='')return '';if(id==='sub')return 'sub';
+  for(var i=0;i<m.teams.length;i++){var p=m.teams[i].players.filter(function(p){return p.id===id;})[0];if(p)return p.name;}return '?';}
+
+function derive(m,idx,ctx){
+  ctx=ctx||{};
+  var inn=m.innings[idx],R=rulesOf(m),bpo=R.ballsPerOver,T=inn.bat,batTeam=m.teams[T];
+  var D={idx:idx,batIdx:T,bowlIdx:1-T,total:0,wkts:0,balls:0,overNo:0,inOver:0,delivInOver:0,
+    extras:{wd:0,nb:0,b:0,lb:0,pen:0},penField:0,start:ctx.start||0,bat:{},batOrder:[],bowl:{},bowlOrder:[],
+    striker:null,nonStriker:null,bowler:null,lastOverBowler:null,overs:[],segs:[],fow:[],pships:[],pship:{runs:0,balls:0},
+    closed:null,limit:(inn.lim0!=null?inn.lim0:(m.format==='limited'?Number(m.overs)||0:0)),
+    base:(ctx.base!=null?ctx.base:null),tgt:null,tgtMethod:null,target:null,final:!!ctx.final,
+    freeHit:false,rows:[],retire:null,ignored:0,need:null,R:R};
+  if(D.start){D.total+=D.start;D.extras.pen+=D.start;}
+  var cur=null,seg=null;
+  function quota(){return Math.min(batTeam.players.filter(function(p){return !p.off||D.bat[p.id];}).length,R.battersPerSide);}
+  function batRec(id){if(!D.bat[id]){D.bat[id]={id:id,runs:0,balls:0,fours:0,sixes:0,out:null,status:'batting',retd:0};D.batOrder.push(id);}return D.bat[id];}
+  function bowlRec(id){if(!D.bowl[id]){D.bowl[id]={id:id,balls:0,runs:0,wkts:0,maidens:0,wd:0,nb:0,ovs:0,lastOv:0};D.bowlOrder.push(id);}return D.bowl[id];}
+  function available(){var out=[],q=quota();
+    if(D.batOrder.length<q)batTeam.players.forEach(function(p){if(!p.off&&!D.bat[p.id])out.push({id:p.id,retired:false});});
+    if(R.retiredCanReturn)D.batOrder.forEach(function(id){var b=D.bat[id];if(b.status==='retired'){var p=batTeam.players.filter(function(p){return p.id===id;})[0];if(!p||!p.off)out.push({id:id,retired:true});}});
+    return out;}
+  D.available=available;
+  function refreshTarget(){var b=D.tgt!=null?D.tgt:D.base;D.target=b!=null?b+D.penField:null;}
+  function endPship(why){D.pships.push({runs:D.pship.runs,balls:D.pship.balls,why:why,wkt:D.wkts});D.pship={runs:0,balls:0};}
+  function closeCheck(){if(D.closed)return;refreshTarget();
+    if(D.target!=null&&D.total>=D.target)D.closed='target';
+    else if(D.batOrder.length>0&&(D.striker==null||D.nonStriker==null)&&available().length===0)D.closed='allout';
+    else if(D.limit>0&&D.overNo>=D.limit)D.closed='overs';}
+  function row(o){o.score=D.total;o.wkts=D.wkts;D.rows.push(o);}
+
+  function ball(e){
+    if(D.striker==null||D.nonStriker==null||D.bowler==null){D.ignored++;return;}
+    var sId=D.striker,nsId=D.nonStriker,bId=D.bowler,sb=D.bat[sId],bw=D.bowl[bId];
+    var r=e.r||0,xr=e.xr||0,tot=0,bowlerRuns=0,counts=true,faced=true,xtype=e.x||'',xruns=0;
+    var finalOver=D.limit>0&&D.overNo===D.limit-1;
+    if(e.x==='wd'){xruns=R.wideRuns+xr;D.extras.wd+=xruns;bowlerRuns=xruns;bw.wd+=xruns;faced=false;counts=!(R.rebowlWide||(R.rebowlFinalOver&&finalOver));tot=xruns;r=0;}
+    else if(e.x==='nb'){D.extras.nb+=R.noBallRuns;bw.nb+=R.noBallRuns;bowlerRuns=R.noBallRuns+r;sb.runs+=r;xruns=R.noBallRuns;
+      if(xr){var k2=e.nbx==='lb'?'lb':'b';D.extras[k2]+=xr;xruns+=xr;xtype='nb+'+k2;}
+      counts=!(R.rebowlNoBall||(R.rebowlFinalOver&&finalOver));tot=R.noBallRuns+r+xr;}
+    else if(e.x==='b'||e.x==='lb'){D.extras[e.x]+=xr;xruns=xr;tot=xr;r=0;}
+    else{sb.runs+=r;bowlerRuns=r;tot=r;xr=0;}
+    if(faced)sb.balls++;
+    var isBd=!!e.bd&&(r===4||r===6)&&(e.x==null||e.x==='nb');
+    if(isBd){if(r===4)sb.fours++;else sb.sixes++;}
+    D.total+=tot;bw.runs+=bowlerRuns;D.pship.runs+=tot;cur.runs+=tot;cur.bruns+=bowlerRuns;
+    if(bw.lastOv!==cur.no){bw.ovs++;bw.lastOv=cur.no;}
+    var ran;if(e.x==='wd')ran=xr;else if(e.x==='nb')ran=(isBd?0:r)+xr;else if(e.x==='b'||e.x==='lb')ran=xr;else ran=isBd?0:r;
+    var swap=(e.sw!=null)?!!e.sw:(ran%2===1);
+    if(swap){D.striker=nsId;D.nonStriker=sId;}
+    var wk=e.w||null,outId=null,pending=null;
+    if(wk){outId=wk.p||sId;var ob=D.bat[outId];
+      if(ob){ob.status='out';var cr=BOWLER_WKTS.indexOf(wk.how)>=0;ob.out={how:wk.how,bowler:cr?bId:null,f:wk.f||null};D.wkts++;cur.wk++;if(cr)bw.wkts++;}
+      else{wk=null;}}
+    if(counts){D.balls++;D.inOver++;bw.balls++;D.pship.balls++;}
+    D.delivInOver++;
+    var ballNo=counts?D.inOver:D.inOver+1,overNoNow=cur.no,delivNow=D.delivInOver;
+    if(wk){D.fow.push({n:D.wkts,score:D.total,p:outId,ov:D.overNo+'.'+D.inOver});
+      if(wk.ns!=null){pending={surv:(outId===sId?nsId:sId),ns:!!wk.ns};}
+      if(D.striker===outId)D.striker=null;else D.nonStriker=null;
+      endPship('wkt');}
+    var lab;
+    if(e.x==='wd')lab='wd'+(xr?'+'+xr:'');else if(e.x==='nb')lab='nb'+((r+xr)?'+'+(r+xr):'');
+    else if(e.x==='b')lab=xr+'b';else if(e.x==='lb')lab=xr+'lb';else lab=(r===0?'\u2022':String(r));
+    if(wk)lab=(lab==='\u2022'?'W':'W+'+lab);
+    var kind=wk?'w':(e.x?'x':(isBd?(r===4?'b4':'b6'):''));
+    cur.balls.push({lab:lab,kind:kind});seg.labels.push(lab);
+    if(R.freeHit){if(e.x==='nb')D.freeHit=true;else if(e.x!=='wd')D.freeHit=false;}
+    var cap=R.maxBallsPerOver;
+    if(D.inOver>=bpo||(cap>0&&D.delivInOver>=cap)){
+      var deficit=bpo-D.inOver;if(deficit>0){bw.balls+=deficit;D.balls+=deficit;}
+      if(cur.bruns===0&&cur.bowlers.length===1)bw.maidens++;
+      cur.done=true;D.overNo++;D.inOver=0;D.delivInOver=0;D.lastOverBowler=bId;D.bowler=null;
+      var s=D.striker;D.striker=D.nonStriker;D.nonStriker=s;cur=null;}
+    if(pending){if(pending.ns){D.striker=null;D.nonStriker=pending.surv;}else{D.striker=pending.surv;D.nonStriker=null;}}
+    row({ev:'ball',over:overNoNow,ball:ballNo,deliv:delivNow,striker:sId,nonStriker:nsId,bowler:bId,
+      runsBat:(e.x==='wd'||e.x==='b'||e.x==='lb')?0:r,xtype:xtype,xruns:xruns,tot:tot,bd:isBd,
+      how:wk?wk.how:'',out:wk?outId:'',fielder:wk?(wk.f||''):''});
+  }
+
+  inn.ev.forEach(function(e,k){
+    if(D.closed){D.ignored++;return;}
+    switch(e.t){
+      case 'bat':{var ex=D.bat[e.p];if(ex&&ex.status==='out'){D.ignored++;break;}
+        if(D.striker!=null&&D.nonStriker!=null){D.ignored++;break;}
+        var b=batRec(e.p);if(b.status==='retired'){b.status='batting';}
+        if(D.striker==null)D.striker=e.p;else D.nonStriker=e.p;break;}
+      case 'bowl':{bowlRec(e.p);
+        if(D.delivInOver===0){
+          if(D.overs.length&&!D.overs[D.overs.length-1].done&&D.overs[D.overs.length-1].balls.length===0){D.overs.pop();D.segs.pop();}
+          cur={no:D.overNo+1,bowlers:[e.p],balls:[],runs:0,bruns:0,wk:0,done:false};D.overs.push(cur);}
+        else{if(seg&&seg.labels.length===0){D.segs.pop();cur.bowlers.pop();}cur.bowlers.push(e.p);}
+        seg={over:D.overNo+1,p:e.p,ev:k,labels:[]};D.segs.push(seg);D.bowler=e.p;break;}
+      case 'ball':ball(e);break;
+      case 'pen':{if(e.to==='field'){D.penField+=e.r;}else{D.total+=e.r;D.extras.pen+=e.r;}
+        row({ev:'penalty',over:D.overNo+1,ball:'',deliv:'',striker:D.striker||'',nonStriker:D.nonStriker||'',bowler:D.bowler||'',runsBat:0,
+          xtype:e.to==='field'?'pen-fielding':'pen',xruns:e.r,tot:e.to==='field'?0:e.r,bd:false,how:'',out:'',fielder:''});break;}
+      case 'ret':{var rb=D.bat[e.p];
+        if(e.out){rb=batRec(e.p);rb.status='out';rb.out={how:e.how||'retired out',bowler:null,f:null};D.wkts++;D.fow.push({n:D.wkts,score:D.total,p:e.p,ov:D.overNo+'.'+D.inOver});}
+        else if(rb){rb.status='retired';rb.retd=1;}else{D.ignored++;break;}
+        if(D.striker===e.p)D.striker=null;else if(D.nonStriker===e.p)D.nonStriker=null;
+        endPship(e.out?'wkt':'ret');
+        row({ev:'retired',over:D.overNo+1,ball:'',deliv:'',striker:D.striker||'',nonStriker:D.nonStriker||'',bowler:D.bowler||'',runsBat:0,
+          xtype:'',xruns:0,tot:0,bd:false,how:e.out?(e.how||'retired out'):'retired not out',out:e.p,fielder:''});break;}
+      case 'swap':{var s2=D.striker;D.striker=D.nonStriker;D.nonStriker=s2;break;}
+      case 'end':D.closed=e.why||'closed';break;
+      case 'lim':D.limit=Number(e.overs)||0;break;
+      case 'tgt':D.tgt=Number(e.target);D.tgtMethod=e.method||'revised';break;
+    }
+    closeCheck();
+  });
+  refreshTarget();
+  D.maxWkts=quota()-1;
+  if(!D.closed){if(D.striker==null||D.nonStriker==null)D.need='bat';else if(D.bowler==null)D.need='bowl';}
+  D.oversTxt=D.overNo+'.'+D.inOver;
+  D.ballsLeft=D.limit>0?Math.max(0,(D.limit-D.overNo)*bpo-D.inOver):null;
+  var od=D.overNo+D.inOver/bpo;D.oversDec=od;D.rr=od>0?D.total/od:0;
+  if(!D.closed)[D.striker,D.nonStriker].forEach(function(id){var b=id&&D.bat[id];
+    if(b&&!b.retd&&!D.retire&&((R.retireAtRuns>0&&b.runs>=R.retireAtRuns)||(R.retireAtBalls>0&&b.balls>=R.retireAtBalls)))D.retire=id;});
+  return D;
+}
+
+function summarize(m){
+  var ips=Number(m.ips)||1,S={inn:[],agg:[0,0],result:null,decided:false,suggest:null},pend=[0,0],c=[0,0];
+  m.innings.forEach(function(inn,i){
+    var T=inn.bat,F=1-T,fin=(c[F]===ips&&c[T]===ips-1);
+    var D=derive(m,i,{start:pend[T],final:fin,base:fin?(S.agg[F]-S.agg[T]+1):null});
+    pend[T]=0;S.inn.push(D);S.agg[T]+=D.total;
+    if(D.penField){if(c[F]>0)S.agg[F]+=D.penField;else pend[F]+=D.penField;}
+    c[T]++;
+  });
+  S.agg[0]+=pend[0];S.agg[1]+=pend[1];S.count=c;
+  var n=S.inn.length;
+  if(n){var L=S.inn[n-1];if(L.closed){var T=L.batIdx,F=1-T,nm=function(i){return m.teams[i].name;};
+    if(L.final){
+      if(L.target!=null&&L.total>=L.target){var w=Math.max(0,L.maxWkts-L.wkts);S.result=nm(T)+' won by '+w+' wicket'+(w===1?'':'s');}
+      else if(L.closed==='allout'||L.closed==='overs'){var d=L.target-1-L.total;S.result=d===0?'Match tied':nm(F)+' won by '+d+' run'+(d===1?'':'s');}
+      else S.suggest='Match drawn';
+      if(S.result&&L.tgt!=null&&S.result!=='Match tied')S.result+=' (revised target)';
+      S.decided=true;
+    }else if(ips>1&&c[T]===ips&&c[F]<ips&&S.agg[T]<S.agg[F]){var d2=S.agg[F]-S.agg[T];
+      S.result=nm(F)+' won by an innings and '+d2+' run'+(d2===1?'':'s');S.decided=true;}
+  }}
+  return S;
+}
+
+function nextOptions(m,S){
+  var ips=Number(m.ips)||1,n=S.inn.length,opts=[];if(!n||S.decided)return opts;
+  var last=S.inn[n-1],c=S.count;
+  [1-last.batIdx,last.batIdx].forEach(function(t){if(c[t]<ips)opts.push({team:t,again:t===last.batIdx});});
+  return opts;
+}
+
+function swapBatters(m,idx,a,b){
+  function sw(id){return id===a?b:(id===b?a:id);}
+  m.innings[idx].ev.forEach(function(e){
+    if(e.t==='bat'||e.t==='ret')e.p=sw(e.p);
+    if(e.t==='ball'&&e.w&&e.w.p)e.w.p=sw(e.w.p);
+  });
+}
+function setBowler(m,idx,evIndex,id){var e=m.innings[idx].ev[evIndex];if(e&&e.t==='bowl')e.p=id;}
+
+function q(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csv(m){
+  var S=summarize(m),ips=Number(m.ips)||1,res=m.result||S.result||(m.done?'':'in progress');
+  var head=['match_id','date','competition','venue','format','overs_per_innings','innings_per_side','innings','team_batting','team_bowling',
+    'event','over','ball','delivery_in_over','striker','non_striker','bowler','runs_bat','extras_type','extras_runs','runs_total',
+    'boundary','wicket','how_out','player_out','fielder','score','wickets','result','app_data'];
+  var lines=[head.join(',')];
+  S.inn.forEach(function(D,i){D.rows.forEach(function(r){
+    lines.push([m.id,m.date,m.comp||'',m.venue||'',m.format,m.format==='limited'?m.overs:'',ips,i+1,m.teams[D.batIdx].name,m.teams[D.bowlIdx].name,
+      r.ev,r.over,r.ball,r.deliv,pname(m,r.striker),pname(m,r.nonStriker),pname(m,r.bowler),r.runsBat,r.xtype,r.xruns,r.tot,
+      r.bd?1:0,r.how&&r.ev==='ball'?1:(r.ev==='retired'&&r.how!=='retired not out'?1:0),r.how,pname(m,r.out),pname(m,r.fielder),r.score,r.wkts,res,''].map(q).join(','));
+  });});
+  var pay=b64e(JSON.stringify({v:1,match:record(m)})),CH=6000,n=Math.ceil(pay.length/CH)||1;
+  for(var k=0;k<n;k++){var rowA=[m.id,m.date,m.comp||'',m.venue||'',m.format,m.format==='limited'?m.overs:'',ips,'','','','app_data'];
+    while(rowA.length<head.length-2)rowA.push('');rowA.push(res);rowA.push('CS1|'+(k+1)+'|'+n+'|'+pay.substr(k*CH,CH));lines.push(rowA.map(q).join(','));}
+  return lines.join('\r\n')+'\r\n';
+}
+/* ----- game record carried in the CSV, so an exported match can be imported again ----- */
+function b64e(str){var u=new root.TextEncoder().encode(str),b='';for(var i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);return root.btoa(b);}
+function b64d(str){var b=root.atob(str),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new root.TextDecoder().decode(u);}
+function record(m){return {id:m.id,date:m.date,comp:m.comp||'',venue:m.venue||'',format:m.format,overs:m.overs,ips:m.ips,teams:m.teams,rules:m.rules||{},innings:m.innings,done:!!m.done,result:m.result||''};}
+function cInt(v,lo,hi,d){v=Math.round(Number(v));if(!isFinite(v))return d;return Math.max(lo,Math.min(hi,v));}
+function cStr(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,max||60);}
+function cPid(v){v=String(v==null?'':v);return /^([AB]\d{1,3}|sub)$/.test(v)?v:null;}
+var HOWS=['bowled','caught','lbw','stumped','hit wicket','run out','obstructing the field','hit the ball twice','retired out','timed out'];
+function bad(){throw new Error('damaged');}
+function cleanEv(e){if(!e||typeof e!=='object')return null;var p,o;
+  switch(e.t){
+    case 'bat':case 'bowl':p=cPid(e.p);if(!p||p==='sub')return null;return {t:e.t,p:p};
+    case 'ball':o={t:'ball',r:cInt(e.r,0,99,0),bd:!!e.bd};
+      if(['wd','nb','b','lb'].indexOf(e.x)>=0){o.x=e.x;o.xr=cInt(e.xr,0,99,0);if(e.nbx==='b'||e.nbx==='lb')o.nbx=e.nbx;}
+      if(e.sw===true||e.sw===false)o.sw=e.sw;
+      if(e.w&&typeof e.w==='object'&&HOWS.indexOf(e.w.how)>=0){o.w={how:e.w.how};p=cPid(e.w.p);if(p&&p!=='sub')o.w.p=p;var f=cPid(e.w.f);if(f)o.w.f=f;if(e.w.ns===true||e.w.ns===false)o.w.ns=e.w.ns;}
+      return o;
+    case 'pen':return {t:'pen',r:cInt(e.r,0,99,0),to:e.to==='field'?'field':'bat'};
+    case 'ret':p=cPid(e.p);if(!p||p==='sub')return null;o={t:'ret',p:p,out:!!e.out};if(o.out)o.how=HOWS.indexOf(e.how)>=0?e.how:'retired out';return o;
+    case 'swap':return {t:'swap'};
+    case 'end':return {t:'end',why:['declared','forfeited','closed','allout'].indexOf(e.why)>=0?e.why:'closed'};
+    case 'lim':return {t:'lim',overs:cInt(e.overs,0,1000,0)};
+    case 'tgt':return {t:'tgt',target:cInt(e.target,1,100000,1),method:['runrate','dls','manual'].indexOf(e.method)>=0?e.method:'manual'};
+  }return null;}
+function cleanRules(r){var o={},k;r=(r&&typeof r==='object')?r:{};
+  for(k in DEFAULT_RULES){var d=DEFAULT_RULES[k],v=r[k];
+    if(typeof d==='number')o[k]=(v==null)?d:cInt(v,0,10000,d);else if(typeof d==='boolean')o[k]=(v==null)?d:!!v;
+    else o[k]=['runrate','dls','manual'].indexOf(v)>=0?v:d;}
+  if(o.ballsPerOver<1)o.ballsPerOver=6;if(o.battersPerSide<2)o.battersPerSide=2;return o;}
+function cleanMatch(o){
+  if(!o||typeof o!=='object'||!Array.isArray(o.teams)||o.teams.length!==2||!Array.isArray(o.innings)||!o.innings.length)bad();
+  var m={id:cStr(o.id,40).replace(/[^A-Za-z0-9_.-]/g,'-'),date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',comp:cStr(o.comp,80),venue:cStr(o.venue,80),
+    format:o.format==='unlimited'?'unlimited':'limited',overs:cInt(o.overs,0,1000,0),ips:cInt(o.ips,1,2,1)};
+  if(!m.id)bad();
+  m.teams=o.teams.map(function(t,ti){if(!t||!Array.isArray(t.players)||t.players.length<2)bad();var seen={},mx=0,pre=ti?'B':'A';
+    var players=t.players.slice(0,80).map(function(p){var id=cPid(p&&p.id);if(!id||id.charAt(0)!==pre||seen[id])bad();seen[id]=1;mx=Math.max(mx,parseInt(id.slice(1),10));
+      var last=cStr(p.last!=null?p.last:p.name,60),first=cStr(p.first,60),qp={id:id,last:last,first:first,name:first?(last?last+', '+first:first):last};if(p.off)qp.off=true;return qp;});
+    return {name:cStr(t.name,60)||('Team '+(ti+1)),teamId:t.teamId!=null?cStr(t.teamId,40):null,players:players,seq:Math.max(mx,cInt(t.seq,0,999,0))};});
+  m.rules=cleanRules(o.rules);
+  m.innings=o.innings.slice(0,8).map(function(inn){if(!inn||!Array.isArray(inn.ev))bad();
+    return {bat:inn.bat===1?1:0,ev:inn.ev.map(cleanEv).filter(Boolean),lim0:inn.lim0==null?(m.format==='limited'?m.overs:0):cInt(inn.lim0,0,1000,0)};});
+  m.done=!!o.done;m.result=cStr(o.result,160);return m;}
+function csvCells(line){var out=[],cur='',qq=false;for(var i=0;i<line.length;i++){var c=line.charAt(i);
+  if(qq){if(c==='"'){if(line.charAt(i+1)==='"'){cur+='"';i++;}else qq=false;}else cur+=c;}
+  else if(c==='"')qq=true;else if(c===','){out.push(cur);cur='';}else cur+=c;}
+  out.push(cur);return out;}
+function importCsv(txt){
+  var lines=String(txt||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim().length>0;});
+  if(lines.length<2)throw new Error('not');
+  var h=csvCells(lines[0]).map(function(x){return x.trim().toLowerCase();}),ei=h.indexOf('event'),ai=h.indexOf('app_data'),mi=h.indexOf('match_id');
+  if(ei<0||mi<0)throw new Error('not');if(ai<0)throw new Error('old');
+  var groups={},order=[];
+  for(var i=1;i<lines.length;i++){var c=csvCells(lines[i]);if((c[ei]||'').trim()!=='app_data')continue;
+    var mm=/^CS1\|(\d+)\|(\d+)\|([A-Za-z0-9+\/=]*)$/.exec((c[ai]||'').trim());if(!mm)bad();
+    var id=(c[mi]||'').trim();if(!groups[id]){groups[id]={n:+mm[2],parts:[]};order.push(id);}
+    if(groups[id].n!==+mm[2]||+mm[1]<1||+mm[1]>+mm[2])bad();groups[id].parts[+mm[1]-1]=mm[3];}
+  if(!order.length)throw new Error('old');
+  return order.map(function(id){var g=groups[id],k,obj;for(k=0;k<g.n;k++)if(g.parts[k]==null)bad();
+    try{obj=JSON.parse(b64d(g.parts.join('')));}catch(e){bad();}
+    return cleanMatch(obj&&obj.match);});
+}
+function ovToDec(v,bpo){v=String(v).trim();if(!v)return 0;var p=v.split('.');var o=parseInt(p[0],10)||0,b=p[1]?parseInt(p[1].charAt(0),10)||0:0;return o+b/bpo;}
+function rainTarget(method,a){
+  if(method==='runrate'){if(!(a.o1>0))return null;return Math.floor(a.s1*a.o2/a.o1)+1;}
+  if(method==='dls'){if(!(a.r1>0)||!(a.r2>0))return null;
+    if(a.r2<a.r1)return Math.floor(a.s1*a.r2/a.r1)+1;
+    if(a.r2>a.r1)return Math.floor(a.s1+a.g50*(a.r2-a.r1)/100)+1;
+    return a.s1+1;}
+  return null;
+}
+root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf,ov:ov,pname:pname,derive:derive,summarize:summarize,
+  nextOptions:nextOptions,swapBatters:swapBatters,setBowler:setBowler,csv:csv,importCsv:importCsv,cleanMatch:cleanMatch,ovToDec:ovToDec,rainTarget:rainTarget};
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script>
+
+<script id="ui">
+(function(){
+'use strict';
+var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
+var KEY='cricketScorer.v1';
+var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
+var APP_VERSION='6',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
+
+/* ---------- storage ---------- */
+function load(){try{var s=localStorage.getItem(KEY);if(s){var d=JSON.parse(s);for(var k in d)DB[k]=d[k];}
+  localStorage.setItem(KEY+'.t','1');if(localStorage.getItem(KEY+'.t')!=='1')storageOK=false;localStorage.removeItem(KEY+'.t');}catch(e){storageOK=false;}
+  var r=JSON.parse(JSON.stringify(E.DEFAULT_RULES));for(var k2 in DB.rules)r[k2]=DB.rules[k2];DB.rules=r;if(!DB.ui)DB.ui={haptics:true,sound:false,awake:true};migrate();}
+function save(){if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storageOK=false;toast('Could not save to this phone');}}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function disp(last,first){last=String(last||'').trim();first=String(first||'').trim();return first?(last?last+', '+first:first):last;}
+function splitName(s){s=String(s||'').replace(/^\s*\d+[.)]\s*/,'').trim();if(!s)return null;var i=s.indexOf(',');
+  if(i>=0)return {last:s.slice(0,i).trim(),first:s.slice(i+1).trim()};
+  if(/^Player \d+$/i.test(s))return {last:s,first:''};
+  var p=s.split(/\s+/);if(p.length===1)return {last:s,first:''};return {last:p[p.length-1],first:p.slice(0,-1).join(' ')};}
+function fixPlayer(p){if(p.last==null){var sp=splitName(p.name||'')||{last:p.name||'',first:''};p.last=sp.last;p.first=sp.first;}
+  p.last=String(p.last||'').trim();p.first=String(p.first||'').trim();p.name=disp(p.last,p.first);return p;}
+function migrate(){(DB.teams||[]).forEach(function(t){(t.players||[]).forEach(fixPlayer);});
+  (DB.matches||[]).forEach(function(m){(m.teams||[]).forEach(function(t){(t.players||[]).forEach(fixPlayer);});});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function on(fn){H.push(fn);return 'data-h="'+(H.length-1)+'"';}
+function hold(fn){H.push(fn);return 'data-hold="'+(H.length-1)+'"';}
+function btn(label,fn,cls,extra){return '<button class="'+(cls||'')+'" '+on(fn)+' '+(extra||'')+'>'+label+'</button>';}
+function toast(t){toastEl.textContent=t;toastEl.className='show';clearTimeout(toast.t);toast.t=setTimeout(function(){toastEl.className='';},1600);}
+var VIB={tick:28,four:[35,45,35],six:[35,45,35,45,35],extra:[22,35,22],wicket:[160,70,160],undo:70,over:[60,80,60],err:[220],ok:40};
+function buzz(k){if(DB.ui.haptics&&navigator.vibrate){try{navigator.vibrate(VIB[k]||28);}catch(e){}}
+  if(DB.ui.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.value=k==='wicket'?220:(k==='err'?150:880);g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(k==='wicket'?.25:.05));}catch(e){}}}
+function render(){H.length=0;app.innerHTML=VIEWS[ui.view]();
+  if(ui.sheet){sheetEl.innerHTML='<div class="shade" '+on(function(){if(!ui.sheetLock)closeSheet();})+'></div><div class="sheet">'+ui.sheet()+'</div>';sheetEl.className='open';}
+  else{sheetEl.innerHTML='';sheetEl.className='';}}
+function go(v){ui.view=v;ui.sheet=null;render();var p=document.querySelector('.page');if(p)p.scrollTop=0;if(v==='score')keepAwake();}
+function sheet(fn){ui.sheet=fn;render();}
+function closeSheet(){ui.sheet=null;render();}
+function confirmSheet(msg,yes,fn){sheet(function(){return '<h3>Please confirm</h3><p>'+msg+'</p><div class="opt">'+btn(yes||'Yes',function(){ui.sheet=null;fn();},'pri')+btn('Cancel',closeSheet)+'</div>';});}
+function keepAwake(){if(!DB.ui.awake||!navigator.wakeLock)return;try{navigator.wakeLock.request('screen').then(function(w){wake=w;}).catch(function(){});}catch(e){}}
+function cm(){return DB.matches.filter(function(m){return m.id===DB.cur;})[0];}
+function curInn(m){return m.innings[m.innings.length-1];}
+function curD(){var S=E.summarize(cm());return S.inn[S.inn.length-1];}
+function nm(m,id){return esc(E.pname(m,id));}
+function figs(b,bpo){return E.ov(b.balls,bpo)+'-'+b.maidens+'-'+b.runs+'-'+b.wkts;}
+function ord(n){return n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function fText(k,l,ph,type){return '<label class="fld"><span>'+l+'</span><input type="'+(type||'text')+'" data-f="'+k+'" value="'+esc(ui.form[k]==null?'':ui.form[k])+'" placeholder="'+esc(ph||'')+'"></label>';}
+function fNum(k,l){return '<label class="fld"><span>'+l+'</span><input type="number" inputmode="decimal" data-f="'+k+'" value="'+esc(ui.form[k]==null?'':ui.form[k])+'"></label>';}
+function fChk(k,l){return '<label class="chk"><input type="checkbox" data-f="'+k+'" '+(ui.form[k]?'checked':'')+'><span>'+l+'</span></label>';}
+function fSel(k,l,opts,rr){return '<label class="fld"><span>'+l+'</span><select data-f="'+k+'" '+(rr?'data-rr="1"':'')+'>'+opts.map(function(o){return '<option value="'+esc(o[0])+'" '+(String(ui.form[k])===String(o[0])?'selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';}
+function head(title,back){return '<div class="bar">'+btn('\u2039 Back',function(){go(back||'home');})+'<div class="ttl">'+esc(title)+'</div></div>';}
+
+/* ---------- global events ---------- */
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-h]');if(!el)return;
+  if(holdFired){holdFired=false;return;}var fn=H[+el.dataset.h];if(fn)fn(el,e);});
+document.addEventListener('pointerdown',function(e){holdFired=false;var el=e.target.closest&&e.target.closest('[data-hold]');if(!el)return;
+  var fn=H[+el.dataset.hold];clearTimeout(holdTimer);holdTimer=setTimeout(function(){holdTimer=null;holdFired=true;buzz('ok');fn(el);},450);},true);
+['pointerup','pointercancel','pointerleave','pointermove'].forEach(function(t){document.addEventListener(t,function(e){
+  if(t==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<8)return;if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}},true);});
+document.addEventListener('contextmenu',function(e){if(/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();
+  var el=e.target.closest&&e.target.closest('[data-hold]');if(el&&holdTimer){clearTimeout(holdTimer);holdTimer=null;holdFired=true;buzz('ok');H[+el.dataset.hold](el);}});
+document.addEventListener('input',function(e){var t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;ui.form[f]=t.type==='checkbox'?t.checked:t.value;});
+document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.rr)render();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ui.view==='score')keepAwake();});
+
+/* ---------- scoring actions ---------- */
+function push(ev,vib){var m=cm(),b=curD();curInn(m).ev.push(ev);save();var a=curD(),v=vib||'tick';
+  if(a.overNo>b.overNo&&!a.closed){toast('End of over '+a.overNo);if(v!=='wicket')v='over';}
+  if(a.closed&&!b.closed)v=(v==='wicket')?'wicket':'over';
+  buzz(v);ui.sheet=null;ui.sheetLock=false;render();}
+function tapOK(){var t=Date.now();if(t-lastTap<280)return false;lastTap=t;return true;}
+function run(n){if(!tapOK())return;push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));}
+function undo(){var m=cm();if(!m)return;
+  if(m.done){m.done=false;m.result='';save();buzz('undo');render();return;}
+  var inn=curInn(m);if(inn.ev.length)inn.ev.pop();else if(m.innings.length>1)m.innings.pop();else{toast('Nothing to undo');buzz('err');return;}
+  save();buzz('undo');ui.sheet=null;render();}
+function startInnings(team){var m=cm();m.innings.push({bat:team,ev:[],lim0:m.format==='limited'?Number(m.overs)||0:0});save();buzz('ok');ui.sheet=null;render();}
+
+/* ---------- home ---------- */
+VIEWS.home=function(){
+  var live=DB.matches.filter(function(m){return !m.done;}),h='<div class="bar"><div class="ttl">Bay13</div></div><div class="page">';
+  if(!storageOK)h+='<div class="warn">This browser is not letting the app save to the phone. A match would be lost if the tab closed. See Help for how to open the file.</div>';
+  h+='<div class="list">';
+  live.forEach(function(m){h+=btn('Resume: '+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'<small>'+esc(m.date)+' \u00b7 in progress</small>',function(){DB.cur=m.id;save();go('score');},'pri');});
+  h+=btn('New match',function(){newMatchForm();go('new');},live.length?'':'pri');
+  h+=btn('Team lists<small>'+DB.teams.length+' saved</small>',function(){go('teams');});
+  h+=btn('Past matches<small>'+DB.matches.filter(function(m){return m.done;}).length+' finished</small>',function(){go('past');});
+  h+=btn('Import a match<small>from a match CSV exported by this app</small>',function(){ui.form.imp='';sheet(importSheet);});
+  h+=btn('Default rules and settings',function(){ui.rulesFor='default';rulesForm(DB.rules);go('rules');});
+  h+=btn('Backup and restore',function(){go('backup');});
+  h+=btn('Help',function(){go('help');});
+  h+='</div><p class="'+(storageOK?'ok':'')+'" style="margin-top:14px;font-size:.9rem">'+(storageOK?'\u2713 Saving to this phone':'')+(hosted?(offlineReady?'<br>\u2713 Ready to use with no connection':'<br><span style="color:#a86200">Preparing to work with no connection\u2026</span>'):'')+
+    '<br><span style="color:#56615a;font-weight:500">Version '+APP_VERSION+'</span></p></div>';
+  return h;};
+
+/* ---------- teams ---------- */
+VIEWS.teams=function(){
+  var h=head('Team lists')+'<div class="page"><div class="list">';
+  DB.teams.forEach(function(t){h+=btn(esc(t.name)+'<small>'+t.players.length+' players</small>',function(){editTeam(t);});});
+  h+=btn('+ Add a team',function(){editTeam(null);},'pri');
+  h+='</div><div class="lbl">Move lists between devices</div><div class="list">';
+  h+=btn('Export team lists (CSV)',function(){var L=['team,last_name,first_name'];DB.teams.forEach(function(t){t.players.forEach(function(p){L.push(csvq(t.name)+','+csvq(p.last)+','+csvq(p.first));});});exportSheet('team-lists.csv',L.join('\r\n')+'\r\n','text/csv');});
+  h+='<label class="fld"><span>Import team lists (CSV with columns team, last_name, first_name)</span><input type="file" accept=".csv,text/csv,text/plain" id="timp"></label>';
+  h+='</div></div>';
+  setTimeout(function(){var f=document.getElementById('timp');if(f)f.onchange=function(){readFile(f,importTeams);};},0);
+  return h;};
+function csvq(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csvLine(line){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){var c=line.charAt(i);
+  if(q){if(c==='"'){if(line.charAt(i+1)==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true;else if(c===','){out.push(cur);cur='';}else cur+=c;}
+  out.push(cur);return out.map(function(s){return s.trim();});}
+function readFile(inp,cb){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(String(r.result));};r.readAsText(f);}
+function importTeams(txt){var n=0;txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEach(function(line,i){if(!line.trim())return;
+  var c=csvLine(line),t=c[0],nmv;if(i===0&&t.toLowerCase()==='team')return;
+  if(c.length>=3)nmv={last:c[1],first:c[2]};else nmv=splitName(c[1]||'');
+  if(!t||!nmv||!(nmv.last||nmv.first))return;var d=disp(nmv.last,nmv.first);
+  var team=DB.teams.filter(function(x){return x.name.toLowerCase()===t.toLowerCase();})[0];if(!team){team={id:uid(),name:t,players:[]};DB.teams.push(team);}
+  if(!team.players.some(function(x){return x.name.toLowerCase()===d.toLowerCase();})){team.players.push(fixPlayer({id:uid(),last:nmv.last,first:nmv.first}));n++;}});
+  save();toast(n+' players imported');render();}
+function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';});}
+function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim()});return out;}
+function editTeam(t){ui.st.team=t;ui.form={tname:t?t.name:'',paste:''};
+  var rows=t?t.players.map(function(p){return {id:p.id,last:p.last,first:p.first};}):[];
+  var target=t?rows.length+1:11;while(rows.length<target)rows.push({});
+  rowsToForm(rows);go('team');}
+VIEWS.team=function(){var t=ui.st.team,i;
+  var h=head(t?'Edit team':'New team','teams')+'<div class="page">'+fText('tname','Team name','e.g. Club 2nd XI');
+  h+='<div class="prow hd"><span class="pn"></span><span>Last name</span><span>First name</span><span></span></div>';
+  for(i=0;i<ui.st.n;i++){h+='<div class="prow"><span class="pn">'+(i+1)+'</span>'+
+    '<input data-f="l'+i+'" value="'+esc(ui.form['l'+i]||'')+'" placeholder="Last name" autocapitalize="words" autocomplete="off">'+
+    '<input data-f="f'+i+'" value="'+esc(ui.form['f'+i]||'')+'" placeholder="First name" autocapitalize="words" autocomplete="off">'+
+    (function(k){return '<button class="px" aria-label="Remove row '+(k+1)+'" '+on(function(){var r=rowsFromForm();r.splice(k,1);rowsToForm(r);render();})+'>\u2715</button>';})(i)+'</div>';}
+  h+='<div class="opt one" style="margin:8px 0">'+btn('+ Add another player',function(){var r=rowsFromForm();r.push({});rowsToForm(r);render();var el=document.querySelector('[data-f="l'+(r.length-1)+'"]');if(el)el.focus();})+'</div>';
+  h+='<details class="box"><summary style="font-weight:700;padding:4px 0">Paste a list instead</summary><label class="fld"><span>One player per line, as Last, First</span><textarea data-f="paste" style="min-height:120px" placeholder="Anderson, Chris&#10;Brown, Sam">'+esc(ui.form.paste||'')+'</textarea></label>'+
+    '<div class="opt one">'+btn('Add these names',function(){var r=rowsFromForm().filter(function(x){return x.last||x.first;}),n=0;
+      (ui.form.paste||'').split(/\r?\n/).forEach(function(s){var sp=splitName(s);if(sp&&(sp.last||sp.first)){r.push(sp);n++;}});
+      if(!n){toast('Nothing to add');return;}r.push({});ui.form.paste='';rowsToForm(r);toast(n+' added');render();})+'</div></details>';
+  h+='<div class="opt">'+btn('Save team',function(){var name=(ui.form.tname||'').trim(),rows=rowsFromForm().filter(function(x){return x.last||x.first;});
+    if(!name){toast('Give the team a name');return;}
+    var seen={},dup=null;rows.forEach(function(x){var k=disp(x.last,x.first).toLowerCase();if(seen[k])dup=disp(x.last,x.first);seen[k]=1;});
+    if(dup){toast(dup+' is listed twice');buzz('err');return;}
+    var players=rows.map(function(x){return fixPlayer({id:x.id||uid(),last:x.last,first:x.first});});
+    if(t){t.name=name;t.players=players;}else DB.teams.push({id:uid(),name:name,players:players});save();toast('Saved');go('teams');},'pri');
+  h+=(t?btn('Delete team',function(){confirmSheet('Delete '+esc(t.name)+'? Matches already scored are not affected.','Delete',function(){DB.teams=DB.teams.filter(function(x){return x!==t;});save();go('teams');});},'red'):btn('Cancel',function(){go('teams');}));
+  return h+'</div></div>';};
+/* ---------- new match ---------- */
+function newMatchForm(){ui.form={date:today(),comp:'',venue:'',format:'limited',overs:20,ips:1,t1:DB.teams[0]?DB.teams[0].id:'_new',t2:DB.teams[1]?DB.teams[1].id:'_new',t1name:'',t2name:'',t1n:11,t2n:11,first:'0'};}
+function teamBlock(k,label){var f=ui.form,opts=DB.teams.map(function(t){return [t.id,t.name];});opts.push(['_new','Unnamed players (Player 1, Player 2\u2026)']);
+  var h='<div class="box">'+fSel(k,label,opts,true),id=f[k],t=DB.teams.filter(function(x){return x.id===id;})[0];
+  if(!t){h+=fText(k+'name','Team name','e.g. Opposition')+fNum(k+'n','Number of players (2 to 13)');}
+  else{h+='<div class="lbl">Tick who is playing (up to 13)</div>';t.players.forEach(function(p,i){var key=k+'_'+p.id;if(f[key]===undefined)f[key]=i<11;h+=fChk(key,esc(p.name));});
+    if(!t.players.length)h+='<p>This team has no players yet. Add them under Team lists.</p>';}
+  return h+'</div>';}
+VIEWS.new=function(){var f=ui.form;
+  var h=head('New match')+'<div class="page">'+fText('date','Date','', 'date')+'<div class="two">'+fText('comp','Competition','optional')+fText('venue','Venue','optional')+'</div>';
+  h+='<div class="two">'+fSel('format','Format',[['limited','Limited overs'],['unlimited','Unlimited overs']],true)+fSel('ips','Innings per side',[[1,'One'],[2,'Two']])+'</div>';
+  if(f.format==='limited')h+=fNum('overs','Overs per innings');
+  h+=teamBlock('t1','Team 1')+teamBlock('t2','Team 2');
+  var n1=teamName('t1'),n2=teamName('t2');
+  h+=fSel('first','Batting first',[['0',n1||'Team 1'],['1',n2||'Team 2']]);
+  h+='<div class="opt one">'+btn('Start match',startMatch,'pri')+'</div></div>';return h;};
+function teamName(k){var t=DB.teams.filter(function(x){return x.id===ui.form[k];})[0];return t?t.name:(ui.form[k+'name']||'').trim();}
+function buildTeam(k,pre){var f=ui.form,t=DB.teams.filter(function(x){return x.id===f[k];})[0],players=[];
+  if(t){t.players.forEach(function(p){if(f[k+'_'+p.id])players.push({name:p.name,last:p.last,first:p.first});});}
+  else{var n=Math.max(2,Math.min(13,parseInt(f[k+'n'],10)||11));for(var i=1;i<=n;i++)players.push({name:'Player '+i,last:'Player '+i,first:''});}
+  players.forEach(function(p,i){p.id=pre+(i+1);});
+  return {name:t?t.name:((f[k+'name']||'').trim()||(pre==='A'?'Team 1':'Team 2')),teamId:t?t.id:null,players:players,seq:players.length};}
+function startMatch(){var f=ui.form,A=buildTeam('t1','A'),B=buildTeam('t2','B');
+  if(A.players.length<2||B.players.length<2){toast('Each team needs at least 2 players');return;}
+  if(A.players.length>13||B.players.length>13){toast('No more than 13 players a side');return;}
+  if(A.name===B.name)B.name+=' (2)';
+  var overs=parseInt(f.overs,10)||0;if(f.format==='limited'&&overs<1){toast('Enter the number of overs');return;}
+  var m={id:(f.date||today())+'-'+uid().slice(-5),date:f.date||today(),comp:(f.comp||'').trim(),venue:(f.venue||'').trim(),format:f.format,overs:overs,ips:parseInt(f.ips,10)||1,
+    teams:[A,B],rules:JSON.parse(JSON.stringify(DB.rules)),innings:[],done:false,result:''};
+  m.innings.push({bat:f.first==='1'?1:0,ev:[],lim0:m.format==='limited'?overs:0});
+  DB.matches.push(m);DB.cur=m.id;save();go('score');}
+
+/* ---------- scoring screen ---------- */
+VIEWS.score=function(){
+  var m=cm();if(!m){ui.view='home';return VIEWS.home();}
+  var S=E.summarize(m),n=S.inn.length,D=S.inn[n-1],R=D.R,bpo=R.ballsPerOver,bt=m.teams[D.batIdx],ips=Number(m.ips)||1;
+  var innNo=m.innings.filter(function(x){return x.bat===D.batIdx;}).length;
+  var h='<div class="bar">'+btn('\u2630 Menu',function(){sheet(menuSheet);})+'<div class="ttl">'+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'</div>'+btn('Card',function(){go('card');})+'</div>';
+  var l4='';
+  if(D.target!=null){var need=D.target-D.total;
+    l4=need>0?('Target '+D.target+' \u00b7 need '+need+(D.ballsLeft!=null?' off '+D.ballsLeft+(D.ballsLeft>0?' \u00b7 RRR '+(need/D.ballsLeft*bpo).toFixed(2):''):'')):('Target '+D.target+' reached');}
+  else if(n>1){var diff=S.agg[D.batIdx]-S.agg[D.bowlIdx];l4=diff>0?'Lead by '+diff:(diff<0?'Trail by '+(-diff):'Scores level');}
+  else l4=(m.format==='limited'?(D.oversDec>0&&D.limit?'Projected '+Math.round(D.rr*D.limit):''):'Unlimited overs');
+  h+='<div class="board"><div class="l1"><span>'+esc(bt.name)+'</span><span>'+(ips>1?ord(innNo)+' innings':(n===1?'1st innings':'2nd innings'))+'</span></div>'+
+    '<div class="l2"><span class="sc">'+D.total+'/'+D.wkts+'</span><span class="ov">'+D.oversTxt+(D.limit?' / '+D.limit:'')+' ov</span>'+(D.freeHit?'<span class="fh">FREE HIT</span>':'')+'</div>'+
+    '<div class="l3">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div></div>';
+  function bl(id,onS){var b=id&&D.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+(onS?'\u25cf':'')+'</span><span class="nm">'+(id?nm(m,id):'\u2014')+'</span><b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
+  var bw=D.bowler&&D.bowl[D.bowler],lastO=D.overs[D.overs.length-1],chips='';
+  if(lastO)chips='<span>'+(lastO.done?'Last over':'This over')+'</span>'+lastO.balls.slice(-9).map(function(b){return '<span class="chip '+esc(b.kind)+'">'+esc(b.lab)+'</span>';}).join('');
+  h+='<div class="men">'+bl(D.striker,true)+bl(D.nonStriker,false)+'<div class="bw"><span class="mk"></span><span class="nm">'+(D.bowler?nm(m,D.bowler):'Bowler \u2014')+'</span><i>'+(bw?figs(bw,bpo):'')+'</i></div><div class="ovr">'+(chips||'<span>This over</span>')+'</div></div>';
+  if(m.done)h+=donePanel(m,S);
+  else if(D.closed)h+=endPanel(m,S,D);
+  else if(D.need==='bat')h+=batterPanel(m,D);
+  else if(D.need==='bowl')h+=bowlerPanel(m,D,false);
+  else{
+    if(D.ignored)h+='<div class="banner"><span>'+D.ignored+' earlier entr'+(D.ignored===1?'y no longer fits':'ies no longer fit')+' after a rule, overs or team change. Check the scorecard.</span></div>';
+    if(D.retire)h+='<div class="banner"><span>'+nm(m,D.retire)+' has reached the retirement mark</span>'+btn('Retire',function(){push({t:'ret',p:D.retire,out:false},'ok');})+'</div>';
+    h+=keypad();}
+  return h;};
+function keypad(){
+  function k(n,c){return '<button class="'+(c||'')+'" '+(n===0?'aria-label="Dot ball" ':'')+on(function(){run(n);})+'>'+(n===0?'<span class="dot"></span>':n)+'</button>';}
+  return '<div class="pad"><div class="row">'+k(0)+k(1)+k(2)+'</div><div class="row">'+k(3)+k(4,'k4')+k(6,'k6')+'</div>'+
+    '<div class="row"><button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'wd',xr:0},'extra');})+' '+hold(function(){sheet(wideSheet);})+'>Wide<small>hold: + runs</small></button>'+
+    '<button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'nb',xr:0},'extra');})+' '+hold(function(){ui.st.nb='bat';sheet(nbSheet);})+'>No ball<small>hold: + runs</small></button>'+
+    '<button class="kx" '+on(function(){sheet(function(){return byeSheet('b');});})+'>Bye</button>'+
+    '<button class="kx" '+on(function(){sheet(function(){return byeSheet('lb');});})+'>Leg bye</button></div>'+
+    '<div class="row"><button class="kw" '+on(function(){ui.st.w={step:'how'};sheet(wicketSheet);})+'>WICKET</button>'+
+    '<button class="ko" '+on(function(){sheet(otherSheet);})+'>Other</button><button class="ku" '+on(undo)+'>Undo</button></div></div>';}
+function batterPanel(m,D){
+  var av=D.available(),t=D.batOrder.length===0?'Opening batter \u2013 facing first ball':(D.batOrder.length===1?'Opening batter \u2013 non-striker':'Next batter in');
+  var h='<div class="panel"><h3>'+t+'</h3><div class="opt pick'+(av.length>8?' three':'')+'">';
+  av.forEach(function(a){var b=D.bat[a.id];h+=btn(nm(m,a.id)+(a.retired?'<small>retired, '+b.runs+' ('+b.balls+')</small>':''),function(){push({t:'bat',p:a.id},'ok');});});
+  h+='</div><div class="foot">'+btn('Undo',undo)+(D.batOrder.length>=2?btn('No batter available \u2013 end innings',function(){push({t:'end',why:'allout'},'over');}):'')+'</div></div>';return h;}
+function bowlerPanel(m,D,mid){
+  var R=D.R,bpo=R.ballsPerOver,any=ui.st.anyBowler,h='<div class="'+(mid?'':'panel')+'"><h3>'+(mid?'Replacement bowler (rest of this over)':'Bowler for over '+(D.overNo+1))+'</h3><div class="opt pick'+(m.teams[D.bowlIdx].players.filter(function(p){return !p.off;}).length>8?' three':'')+'">';
+  m.teams[D.bowlIdx].players.forEach(function(p){if(p.off)return;var b=D.bowl[p.id],note=b?figs(b,bpo):'',dis=false;
+    if(!mid&&p.id===D.lastOverBowler){dis=true;note='bowled last over';}
+    else if(R.maxOversPerBowler>0&&b&&b.ovs>=R.maxOversPerBowler&&!(mid)){dis=true;note=(note?note+' \u00b7 ':'')+'max overs';}
+    if(mid&&p.id===D.bowler)return;
+    h+='<button class="'+(dis&&!any?'dis':'')+'" '+on(function(){if(dis&&!any){toast('Tap \u201cAllow any bowler\u201d to override');buzz('err');return;}ui.st.anyBowler=false;push({t:'bowl',p:p.id},'ok');})+'>'+esc(p.name)+(note?'<small>'+note+'</small>':'')+'</button>';});
+  h+='</div><div class="foot">'+(mid?btn('Cancel',closeSheet):btn('Undo',undo))+btn(any?'Any bowler allowed \u2713':'Allow any bowler',function(){ui.st.anyBowler=!any;render();})+'</div></div>';return h;}
+function reasonText(c){return esc({allout:'all out',overs:'overs completed',target:'target reached',declared:'declared',forfeited:'forfeited',closed:'innings closed'}[c]||c);}
+function endPanel(m,S,D){
+  var bt=m.teams[D.batIdx],h='<div class="panel"><h3>Innings complete \u2013 '+reasonText(D.closed)+'</h3><p>'+esc(bt.name)+' '+D.total+'/'+D.wkts+' ('+D.oversTxt+' overs)</p>';
+  var opts=E.nextOptions(m,S);
+  if(S.result)h+='<p class="res">'+esc(S.result)+'</p><div class="opt one">'+btn('Finish match',function(){finishMatch(S.result);},'pri')+'</div>';
+  else if(opts.length){
+    var lead=S.agg[D.bowlIdx]-S.agg[D.batIdx];
+    if(Number(m.ips)>1&&S.inn.length===2&&lead>=D.R.followOnLead)h+='<p>Follow-on is available (lead '+lead+').</p>';
+    h+='<div class="opt one">';opts.forEach(function(o,i){h+=btn('Start next innings: '+esc(m.teams[o.team].name)+' to bat'+(o.again?'<small>same side bats again (follow-on or forfeit)</small>':''),function(){startInnings(o.team);},i===0?'pri':'');});h+='</div>';}
+  else h+='<p>No innings remain.</p>';
+  h+='<div class="foot">'+btn('Undo',undo)+btn('End match\u2026',function(){endMatchSheet(S);})+'</div></div>';return h;}
+function donePanel(m,S){
+  return '<div class="panel"><h3>Match finished</h3><p class="res">'+esc(m.result||S.result||'')+'</p><div class="opt one">'+
+    btn('Export match CSV',function(){exportMatch(m);},'pri')+btn('Scorecard',function(){go('card');})+btn('Home',function(){go('home');})+'</div><div class="foot">'+btn('Reopen match',undo)+'</div></div>';}
+function finishMatch(text){var m=cm();m.done=true;m.result=text||'';save();buzz('over');ui.sheet=null;render();}
+
+/* ---------- sheets: extras ---------- */
+function numRow(nums,fn,cls){return '<div class="opt big '+(cls||'four')+'">'+nums.map(function(n){return btn(n,function(){fn(n);});}).join('')+'</div>';}
+function byeSheet(x){return '<h3>'+(x==='b'?'Byes':'Leg byes')+' \u2013 how many?</h3>'+numRow([1,2,3,4],function(n){push({t:'ball',r:0,x:x,xr:n},'extra');})+
+  '<div class="foot">'+btn('Cancel',closeSheet)+btn('Other number',function(){ui.st.cx=x;ui.st.rs={n:5,sw:null};sheet(runsSheet);})+'</div>';}
+function wideSheet(){return '<h3>Wide \u2013 extra runs taken?</h3><div class="opt one">'+btn('Wide only',function(){push({t:'ball',r:0,x:'wd',xr:0},'extra');},'pri')+'</div><div class="lbl">Wide plus runs run or boundary</div>'+
+  numRow([1,2,3,4],function(n){push({t:'ball',r:0,x:'wd',xr:n},'extra');})+'<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function nbSheet(){var k=ui.st.nb||'bat';
+  function tab(v,l){return btn(l,function(){ui.st.nb=v;render();},k===v?'sel':'');}
+  return '<h3>No ball \u2013 runs scored</h3><div class="opt three">'+tab('bat','Off the bat')+tab('b','Byes')+tab('lb','Leg byes')+'</div><div class="lbl">'+(k==='bat'?'Runs off the bat':'Runs run')+'</div>'+
+    numRow(k==='bat'?[0,1,2,3,4,6]:[1,2,3,4],function(n){if(k==='bat')push({t:'ball',r:n,x:'nb',xr:0,bd:(n===4||n===6)},'extra');else push({t:'ball',r:0,x:'nb',xr:n,nbx:k},'extra');},k==='bat'?'three':'four')+
+    '<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function runsSheet(){var s=ui.st.rs,x=ui.st.cx||null,auto=s.n%2===1;
+  function sw(v,l){return btn(l,function(){s.sw=v;render();},s.sw===v?'sel':'');}
+  return '<h3>'+(x==='b'?'Byes':x==='lb'?'Leg byes':'Runs off the bat')+' \u2013 any number</h3><p>For overthrows, all-run fours, or short runs, enter the runs actually awarded.</p>'+
+    '<div class="opt big four">'+[1,2,3,4,5,6,7,8].map(function(n){return btn(n,function(){s.n=n;render();},s.n===n?'sel':'');}).join('')+'</div>'+
+    '<div class="lbl">Did the batters end up changing ends?</div><div class="opt three">'+sw(null,'Auto ('+(auto?'yes':'no')+')')+sw(true,'Yes')+sw(false,'No')+'</div>'+
+    '<div class="foot">'+btn('Cancel',closeSheet)+btn('Record '+s.n,function(){var e=x?{t:'ball',r:0,x:x,xr:s.n}:{t:'ball',r:s.n,bd:false};if(s.sw!=null)e.sw=s.sw;ui.st.cx=null;push(e,x?'extra':'tick');},'pri')+'</div>';}
+function otherSheet(){var m=cm(),D=curD();
+  return '<h3>Other</h3><div class="opt">'+
+    btn('5 runs<small>off the bat</small>',function(){push({t:'ball',r:5,bd:false},'tick');})+
+    btn('Other runs\u2026<small>7, overthrows, short runs</small>',function(){ui.st.cx=null;ui.st.rs={n:7,sw:null};sheet(runsSheet);})+
+    btn('Wide + runs',function(){sheet(wideSheet);})+btn('No ball + runs',function(){ui.st.nb='bat';sheet(nbSheet);})+
+    btn('Penalty 5<small>to batting side</small>',function(){push({t:'pen',r:5,to:'bat'},'extra');})+
+    btn('Penalty 5<small>to fielding side</small>',function(){push({t:'pen',r:5,to:'field'},'extra');})+
+    btn('Swap strike<small>batters at wrong ends</small>',function(){push({t:'swap'},'ok');})+
+    btn('Retire batter\u2026',function(){sheet(retireSheet);})+
+    '</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function retireSheet(){var m=cm(),D=curD(),h='<h3>Retire which batter?</h3><div class="opt">';
+  [D.striker,D.nonStriker].forEach(function(id){if(!id)return;
+    h+=btn(nm(m,id)+'<small>retired hurt / not out</small>',function(){push({t:'ret',p:id,out:false},'ok');});
+    h+=btn(nm(m,id)+'<small>retired OUT</small>',function(){push({t:'ret',p:id,out:true,how:'retired out'},'wicket');},'red');});
+  return h+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+
+/* ---------- sheets: wicket ---------- */
+function fielderGrid(m,D,fn,cb){var h='<div class="opt pick'+(m.teams[D.bowlIdx].players.filter(function(p){return !p.off;}).length>8?' three':'')+'">';
+  m.teams[D.bowlIdx].players.forEach(function(p){if(p.off)return;h+=btn((cb&&p.id===D.bowler?'c &amp; b ':'')+esc(p.name),function(){fn(p.id);});});
+  return h+btn('Sub fielder',function(){fn('sub');})+btn('Not recorded',function(){fn(null);})+'</div>';}
+function wicketSheet(){var m=cm(),D=curD(),w=ui.st.w,s=D.striker,ns=D.nonStriker,h='';
+  function rec(e){push(e,'wicket');}
+  function how(l,fn,c){return btn(l,fn,c||'');}
+  if(w.step==='how'){
+    h='<h3>Wicket \u2013 how out?</h3><div class="opt">'+
+      how('Bowled',function(){rec({t:'ball',r:0,w:{how:'bowled',p:s}});})+
+      how('Caught',function(){w.step='caught';render();})+
+      how('LBW',function(){rec({t:'ball',r:0,w:{how:'lbw',p:s}});})+
+      how('Run out',function(){w.step='runout';w.out=s;w.runs=0;w.deliv='ball';w.credit='bat';w.f=null;w.ns=true;render();})+
+      how('Stumped',function(){w.step='stumped';w.wide=false;render();})+
+      how('Hit wicket',function(){rec({t:'ball',r:0,w:{how:'hit wicket',p:s}});})+
+      how('Other\u2026',function(){w.step='other';render();})+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+  else if(w.step==='caught'){h='<h3>Caught \u2013 by whom?</h3>'+fielderGrid(m,D,function(f){rec({t:'ball',r:0,w:{how:'caught',p:s,f:f}});},true)+'<div class="foot">'+btn('Back',function(){w.step='how';render();})+'</div>';}
+  else if(w.step==='stumped'){h='<h3>Stumped \u2013 by whom?</h3><div class="opt">'+btn('Legal ball',function(){w.wide=false;render();},w.wide?'':'sel')+btn('Off a wide',function(){w.wide=true;render();},w.wide?'sel':'')+'</div><div class="lbl">Keeper</div>'+
+    fielderGrid(m,D,function(f){var e={t:'ball',r:0,w:{how:'stumped',p:s,f:f}};if(w.wide){e.x='wd';e.xr=0;}rec(e);})+'<div class="foot">'+btn('Back',function(){w.step='how';render();})+'</div>';}
+  else if(w.step==='runout'){
+    var surv=w.out===s?ns:s;
+    function seg(key,v,l){return btn(l,function(){w[key]=v;render();},w[key]===v?'sel':'');}
+    h='<h3>Run out</h3><div class="lbl">Who is out?</div><div class="opt">'+seg('out',s,nm(m,s))+seg('out',ns,nm(m,ns))+'</div>'+
+      '<div class="lbl">Runs completed before the run out</div><div class="opt four">'+[0,1,2,3].map(function(n){return seg('runs',n,String(n));}).join('')+'</div>'+
+      '<div class="lbl">Delivery</div><div class="opt three">'+seg('deliv','ball','Legal ball')+seg('deliv','wd','Wide')+seg('deliv','nb','No ball')+'</div>'+
+      (w.runs>0&&w.deliv!=='wd'?'<div class="lbl">Runs credited as</div><div class="opt three">'+seg('credit','bat','Off the bat')+seg('credit','b','Byes')+seg('credit','lb','Leg byes')+'</div>':'')+
+      '<div class="lbl">Who faces the next ball?</div><div class="opt">'+seg('ns',true,'New batter')+seg('ns',false,nm(m,surv))+'</div>'+
+      '<div class="foot">'+btn('Back',function(){w.step='how';render();})+btn('Next: fielder',function(){w.step='rofield';render();},'pri')+'</div>';}
+  else if(w.step==='rofield'){h='<h3>Run out \u2013 fielder</h3>'+fielderGrid(m,D,function(f){
+      var e={t:'ball',r:0,w:{how:'run out',p:w.out,f:f,ns:w.ns}};
+      if(w.deliv==='wd'){e.x='wd';e.xr=w.runs;}
+      else if(w.deliv==='nb'){e.x='nb';if(w.credit==='bat'||!w.runs){e.r=w.runs;e.xr=0;}else{e.xr=w.runs;e.nbx=w.credit;}}
+      else if(w.runs>0&&w.credit!=='bat'){e.x=w.credit;e.xr=w.runs;}
+      else e.r=w.runs;
+      rec(e);})+'<div class="foot">'+btn('Back',function(){w.step='runout';render();})+'</div>';}
+  else if(w.step==='other'){
+    h='<h3>Other dismissal</h3><div class="opt">';
+    [s,ns].forEach(function(id){h+=how(nm(m,id)+'<small>obstructing the field</small>',function(){rec({t:'ball',r:0,w:{how:'obstructing the field',p:id}});});});
+    h+=how(nm(m,s)+'<small>hit the ball twice</small>',function(){rec({t:'ball',r:0,w:{how:'hit the ball twice',p:s}});});
+    [s,ns].forEach(function(id){h+=how(nm(m,id)+'<small>retired out</small>',function(){push({t:'ret',p:id,out:true,how:'retired out'},'wicket');});});
+    [s,ns].forEach(function(id){h+=how(nm(m,id)+'<small>retired hurt (not out)</small>',function(){push({t:'ret',p:id,out:false},'ok');});});
+    h+='</div><div class="foot">'+btn('Back',function(){w.step='how';render();})+'</div>';}
+  return h;}
+
+/* ---------- menu and corrections ---------- */
+function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m.done&&!D.closed,h='<h3>Menu</h3><div class="list">';
+  h+=btn('Scorecard',function(){go('card');});
+  h+=btn('Correct a batter<small>wrong name recorded \u2013 fix the whole innings</small>',function(){ui.st.fb={};sheet(fixBatterSheet);});
+  h+=btn('Correct a bowler<small>wrong name recorded \u2013 fix one over</small>',function(){ui.st.fo={};sheet(fixBowlerSheet);});
+  if(live&&D.bowler&&D.delivInOver>0)h+=btn('Change bowler mid-over<small>injury or suspension</small>',function(){sheet(function(){return bowlerPanel(cm(),curD(),true);});});
+  h+=btn('Team lists<small>rename a player, substitute, add or drop</small>',function(){ui.st.tl={team:D.batIdx};sheet(teamListSheet);});
+  if(live&&m.format==='limited')h+=btn('Reduce overs<small>rain or late start</small>',function(){ui.form.lim=D.limit;sheet(limitSheet);});
+  if(live&&S.inn.length>1)h+=btn('Set a revised target',function(){targetForm(m,S);sheet(targetSheet);});
+  if(live)h+=btn('Declare or close the innings',function(){sheet(endInningsSheet);});
+  if(!m.done)h+=btn('End match\u2026',function(){endMatchSheet(S);});
+  h+=btn('Export match CSV',function(){exportMatch(m);});
+  h+=btn('Match details and rules',function(){ui.rulesFor='match';rulesForm(m.rules);ui.form.mdate=m.date;ui.form.mcomp=m.comp;ui.form.mvenue=m.venue;go('rules');});
+  h+=btn('Home',function(){go('home');});
+  return h+'</div><div class="foot">'+btn('Close',closeSheet)+'</div>';}
+function fixBatterSheet(){var m=cm(),D=curD(),f=ui.st.fb,h;
+  if(!f.a){h='<h3>Which batter was recorded wrongly?</h3><div class="opt">';
+    D.batOrder.forEach(function(id){var b=D.bat[id];h+=btn(nm(m,id)+'<small>'+b.runs+' ('+b.balls+')</small>',function(){f.a=id;render();});});
+    if(!D.batOrder.length)h+='<p>No batters yet.</p>';}
+  else{h='<h3>'+nm(m,f.a)+' should have been\u2026</h3><div class="opt">';
+    m.teams[D.batIdx].players.forEach(function(p){if(p.id===f.a)return;var has=!!D.bat[p.id];
+      h+=btn(esc(p.name)+(has?'<small>has batted \u2013 records will swap</small>':''),function(){
+        var go2=function(){E.swapBatters(m,D.idx,f.a,p.id);save();toast('Batter corrected');buzz('ok');closeSheet();};
+        if(has)confirmSheet(esc(p.name)+' has also batted this innings. Their two records will be swapped.','Swap',go2);else go2();});});}
+  return h+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function fixBowlerSheet(){var m=cm(),D=curD(),f=ui.st.fo,h;
+  var segs=D.segs.filter(function(s){return s.labels.length>0||s===D.segs[D.segs.length-1];});
+  if(!f.seg){h='<h3>Which over had the wrong bowler?</h3><div class="list">';
+    segs.slice().reverse().forEach(function(s){h+=btn('Over '+s.over+' \u2013 '+nm(m,s.p)+'<small>'+(s.labels.join(' ')||'no balls yet')+'</small>',function(){f.seg=s;render();});});
+    if(!segs.length)h+='<p>No overs yet.</p>';h+='</div>';}
+  else{h='<h3>Over '+f.seg.over+' was bowled by\u2026</h3><div class="opt">';
+    m.teams[D.bowlIdx].players.forEach(function(p){if(p.id===f.seg.p)return;
+      h+=btn(esc(p.name),function(){
+        var adj=D.segs.some(function(s){return s.p===p.id&&Math.abs(s.over-f.seg.over)===1&&s.labels.length;});
+        var go2=function(){E.setBowler(m,D.idx,f.seg.ev,p.id);save();toast('Bowler corrected');buzz('ok');closeSheet();};
+        if(adj)confirmSheet(esc(p.name)+' is also recorded as bowling the over before or after. Consecutive overs are not allowed, so one of them may still be wrong.','Change anyway',go2);else go2();});});
+    h+='</div>';}
+  return h+'<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'B':'A',h='<h3>Team lists</h3><div class="opt">'+
+    btn(esc(m.teams[0].name),function(){tl.team=0;tl.edit=null;render();},tl.team===0?'sel':'')+btn(esc(m.teams[1].name),function(){tl.team=1;tl.edit=null;render();},tl.team===1?'sel':'')+'</div>';
+  var active=t.players.filter(function(p){return !p.off;}).length;
+  t.players.forEach(function(p){
+    if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(l||f){p.last=l;p.first=f;fixPlayer(p);save();}tl.edit=null;render();},'')+'</div>';}
+    else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+'</span>'+btn('Rename',function(){tl.edit=p.id;ui.form.pl=p.last;ui.form.pf=p.first;render();})+
+      btn(p.off?'Bring in':'Take out',function(){if(p.off&&active>=13){toast('13 players is the limit');return;}p.off=!p.off;save();render();})+'</div>';});
+  h+='<div class="lbl">Add a player (substitute or late arrival)</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.addl||'')+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.addf||'')+'">'+
+    btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;if(active>=13){toast('13 players is the limit \u2013 take one out first');return;}t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
+  var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];
+  if(sq){var rest=sq.players.filter(function(p){return !t.players.some(function(q){return q.name===p.name;});});
+    if(rest.length){h+='<div class="lbl">From the saved squad</div><div class="opt">';rest.forEach(function(p){h+=btn(esc(p.name),function(){if(active>=13){toast('13 players is the limit');return;}t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:p.last,first:p.first}));save();render();});});h+='</div>';}}
+  return h+'<p style="font-size:.85rem;color:#555">A player taken out stays on the scorecard but is no longer offered as a batter, bowler or fielder.</p><div class="foot">'+btn('Done',closeSheet)+'</div>';}
+function limitSheet(){var D=curD();
+  function apply(later){var n=parseInt(ui.form.lim,10);if(!(n>0)){toast('Enter the new number of overs');return;}
+    if(n<D.overNo||(n===D.overNo&&D.inOver>0)){toast('That is fewer overs than already bowled');return;}
+    if(later)cm().overs=n;push({t:'lim',overs:n},'ok');}
+  return '<h3>Reduce overs</h3><p>This innings currently has '+D.limit+' overs. '+D.oversTxt+' have been bowled.</p>'+fNum('lim','New number of overs for this innings')+
+    '<div class="opt one">'+btn('This innings only',function(){apply(false);},'pri')+btn('This and later innings',function(){apply(true);})+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function targetForm(m,S){var n=S.inn.length,D=S.inn[n-1],P=S.inn[n-2],R=D.R,bpo=R.ballsPerOver;
+  ui.form.tm=R.rainRule||'runrate';ui.form.s1=S.agg[D.bowlIdx]-(S.agg[D.batIdx]-D.total);
+  ui.form.o1=(P.closed==='allout'&&P.limit)?P.limit:P.oversTxt;ui.form.o2=D.limit||'';ui.form.r1='';ui.form.r2='';ui.form.g50=R.g50;ui.form.tg='';}
+function targetSheet(){var f=ui.form,D=curD(),bpo=D.R.ballsPerOver,h='<h3>Revised target</h3>'+fSel('tm','Method',[['runrate','Run rate'],['dls','Duckworth\u2013Lewis\u2013Stern, Standard Edition'],['manual','Enter the target directly']],true);
+  if(f.tm==='manual')h+=fNum('tg','Target (runs needed to win)');
+  else if(f.tm==='runrate')h+=fNum('s1','Score to beat (side batting first)')+'<div class="two">'+fText('o1','Overs that score was made in','e.g. 20 or 17.3')+fText('o2','Overs for the chasing side','')+'</div><p style="font-size:.85rem">Target = score \u00d7 chasing overs \u00f7 first-innings overs, rounded down, plus one.</p>';
+  else h+=fNum('s1','Score of the side batting first (S)')+'<div class="two">'+fNum('r1','R1: resources % for side batting first')+fNum('r2','R2: resources % for chasing side')+'</div>'+fNum('g50','G50')+
+    '<p style="font-size:.85rem">Read R1 and R2 from the official Standard Edition table. For each side: the percentage for the overs at the start of the innings, minus (percentage left when play stopped \u2212 percentage left when it resumed) for each stoppage. The table is the ICC\u2019s copyright and is not built in; this app does the arithmetic.</p>';
+  h+='<div class="opt one">'+btn('Calculate and set target',function(){var t;
+    if(f.tm==='manual')t=parseInt(f.tg,10);
+    else t=E.rainTarget(f.tm,{s1:Number(f.s1)||0,o1:E.ovToDec(f.o1,bpo),o2:E.ovToDec(f.o2,bpo),r1:Number(f.r1),r2:Number(f.r2),g50:Number(f.g50)||245});
+    if(!(t>0)){toast('Fill in the figures first');buzz('err');return;}
+    confirmSheet('Set the target to <b>'+t+'</b>?','Set target',function(){push({t:'tgt',target:t,method:f.tm},'ok');});},'pri')+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';
+  return h;}
+function endInningsSheet(){return '<h3>End this innings</h3><div class="opt one">'+
+  btn('Declared',function(){push({t:'end',why:'declared'},'over');})+
+  btn('Innings closed<small>time, weather or agreement</small>',function(){push({t:'end',why:'closed'},'over');})+
+  btn('Forfeited',function(){push({t:'end',why:'forfeited'},'over');})+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function endMatchSheet(S){ui.form.res=S.result||S.suggest||'';
+  sheet(function(){function q(t){return btn(t,function(){ui.form.res=t;render();});}
+    return '<h3>End match</h3>'+fText('res','Result','e.g. Match drawn')+'<div class="opt three">'+q('Match drawn')+q('Abandoned')+q('No result')+'</div>'+
+      '<div class="opt one" style="margin-top:10px">'+btn('Finish match',function(){finishMatch((ui.form.res||'').trim());},'pri')+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';});}
+
+/* ---------- export ---------- */
+function safe(s){return String(s).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function exportMatch(m){exportSheet(m.date+'_'+safe(m.teams[0].name)+'_v_'+safe(m.teams[1].name)+'.csv',E.csv(m),'text/csv');}
+function exportSheet(name,text,mime){
+  sheet(function(){
+    var canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.csv',{type:'text/csv'})]}));}catch(e){}
+    return '<h3>Export</h3><p><b>'+esc(name)+'</b></p><div class="opt one">'+
+      btn('Save file to this phone',function(){try{var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);toast('Check your Downloads folder');}catch(e){toast('Could not save \u2013 use Copy instead');}},'pri')+
+      (canShare?btn('Share (email, Drive, messages)',function(){try{navigator.share({files:[new File([text],name,{type:mime})],title:name}).catch(function(){});}catch(e){toast('Sharing is not available');}}):'')+
+      btn('Copy the text',function(){var ta=document.getElementById('xt');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast('Copied');},function(){toast('Select the text and copy it by hand');});else toast(ok?'Copied':'Select the text and copy it by hand');})+
+      '</div><textarea class="csv" id="xt" readonly>'+esc(text)+'</textarea><div class="foot">'+btn('Close',closeSheet)+'</div>';});}
+
+/* ---------- import ---------- */
+function importSheet(){
+  setTimeout(function(){var f=document.getElementById('mimp');if(f)f.onchange=function(){readFile(f,doImport);};},0);
+  return '<h3>Import a match</h3><p>Choose a match CSV that this app exported. The match comes back exactly as it was, finished or in progress.</p>'+
+    '<label class="fld"><span>Match CSV file</span><input type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" id="mimp"></label>'+
+    '<details><summary style="font-weight:700;padding:6px 0">Or paste the CSV text</summary><textarea class="csv" data-f="imp" style="user-select:text"></textarea>'+
+    '<div class="opt one" style="margin-top:6px">'+btn('Import the pasted text',function(){doImport(ui.form.imp||'');})+'</div></details>'+
+    '<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+function doImport(txt){var list;
+  try{list=E.importCsv(txt);}catch(e){var msg={old:'This file has no game record in it. Only match CSVs exported by this version of the app, or a later one, can be imported.',
+      damaged:'The game record in this file is incomplete or has been altered, so it cannot be imported.'}[e.message]||'This is not a match CSV from this app.';
+    buzz('err');sheet(function(){return '<h3>Could not import</h3><p>'+msg+'</p><div class="foot">'+btn('Close',closeSheet)+'</div>';});return;}
+  list.forEach(function(m){if(!m.date)m.date=today();});importQueue(list,0,0);}
+function importQueue(list,i,count){
+  if(i>=list.length){save();ui.sheet=null;if(count){buzz('ok');go('past');toast(count+' match'+(count===1?'':'es')+' imported');}else{render();toast('Nothing imported');}return;}
+  var m=list[i],ex=DB.matches.filter(function(x){return x.id===m.id;})[0];
+  function add(){DB.matches.push(m);importQueue(list,i+1,count+1);}
+  if(!ex){add();return;}
+  sheet(function(){return '<h3>Already on this phone</h3><p><b>'+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'</b>, '+esc(m.date)+'.<br>On this phone it is '+(ex.done?'finished':'in progress')+'. In the file it is '+(m.done?'finished':'in progress')+'.</p><div class="opt one">'+
+    btn('Replace the copy on this phone',function(){DB.matches=DB.matches.filter(function(x){return x!==ex;});add();},'pri')+
+    btn('Keep both',function(){m.id=m.id+'-'+uid().slice(-4);add();})+
+    btn('Skip this match',function(){importQueue(list,i+1,count);})+'</div>';});}
+
+/* ---------- scorecard ---------- */
+function howOut(m,b){if(b.status==='batting')return 'not out';if(b.status==='retired')return 'retired not out';
+  var o=b.out,f=o.f?E.pname(m,o.f):'',bw=o.bowler?E.pname(m,o.bowler):'';
+  switch(o.how){case 'bowled':return 'b '+bw;case 'caught':return o.f&&o.f===o.bowler?'c & b '+bw:'c '+(f||'?')+' b '+bw;case 'lbw':return 'lbw b '+bw;
+    case 'stumped':return 'st '+(f||'?')+' b '+bw;case 'hit wicket':return 'hit wicket b '+bw;case 'run out':return 'run out'+(f?' ('+f+')':'');default:return o.how;}}
+function cardHTML(m){var S=E.summarize(m),h='';
+  if(m.result||S.result)h+='<p class="res">'+esc(m.result||S.result)+'</p>';
+  S.inn.forEach(function(D,i){var bt=m.teams[D.batIdx],bpo=D.R.ballsPerOver,x=D.extras,xt=x.wd+x.nb+x.b+x.lb+x.pen;
+    h+='<h2>'+esc(bt.name)+' \u2013 '+D.total+'/'+D.wkts+' ('+D.oversTxt+' ov)'+(D.closed?' \u00b7 '+reasonText(D.closed):'')+'</h2>';
+    h+='<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
+    D.batOrder.forEach(function(id){var b=D.bat[id];h+='<tr><td>'+nm(m,id)+'<small>'+esc(howOut(m,b))+'</small></td><td><b>'+b.runs+'</b></td><td>'+b.balls+'</td><td>'+b.fours+'</td><td>'+b.sixes+'</td><td>'+(b.balls?(b.runs/b.balls*100).toFixed(0):'-')+'</td></tr>';});
+    h+='<tr><td>Extras<small>wd '+x.wd+', nb '+x.nb+', b '+x.b+', lb '+x.lb+(x.pen?', pen '+x.pen:'')+'</small></td><td><b>'+xt+'</b></td><td colspan="4"></td></tr></table>';
+    var dnb=bt.players.filter(function(p){return !D.bat[p.id]&&!p.off;}).map(function(p){return esc(p.name);});
+    if(dnb.length)h+='<p style="font-size:.85rem"><b>'+(D.closed?'Did not bat':'Yet to bat')+':</b> '+dnb.join(', ')+'</p>';
+    if(D.fow.length)h+='<p style="font-size:.85rem"><b>Fall of wickets:</b> '+D.fow.map(function(f){return f.n+'-'+f.score+' ('+nm(m,f.p)+', '+f.ov+')';}).join(', ')+'</p>';
+    h+='<table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Wd</th><th>Nb</th><th>Econ</th></tr>';
+    D.bowlOrder.forEach(function(id){var b=D.bowl[id];if(!b.balls&&!b.runs)return;h+='<tr><td>'+nm(m,id)+'</td><td>'+E.ov(b.balls,bpo)+'</td><td>'+b.maidens+'</td><td>'+b.runs+'</td><td><b>'+b.wkts+'</b></td><td>'+b.wd+'</td><td>'+b.nb+'</td><td>'+(b.balls?(b.runs/b.balls*bpo).toFixed(2):'-')+'</td></tr>';});
+    h+='</table>';
+    if(D.penField)h+='<p style="font-size:.85rem">Penalty runs awarded to the fielding side: '+D.penField+'</p>';
+    if(D.overs.length){h+='<details><summary style="font-weight:700;padding:6px 0">Over by over</summary><table><tr><th>Over</th><th>Bowler</th><th>Balls</th><th>Runs</th></tr>';
+      D.overs.forEach(function(o){h+='<tr><td>'+o.no+'</td><td>'+o.bowlers.map(function(id){return nm(m,id);}).join(' / ')+'</td><td style="text-align:left">'+o.balls.map(function(b){return esc(b.lab);}).join(' ')+'</td><td>'+o.runs+'</td></tr>';});h+='</table></details>';}
+  });return h;}
+VIEWS.card=function(){var m=cm();return head('Scorecard','score')+'<div class="page">'+cardHTML(m)+'<div class="opt one">'+btn('Export match CSV',function(){exportMatch(m);},'pri')+'</div></div>';};
+
+/* ---------- past matches ---------- */
+VIEWS.past=function(){var h=head('Past matches')+'<div class="page">',list=DB.matches.slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  if(!list.length)h+='<p>No matches yet.</p>';
+  list.forEach(function(m){h+='<div class="box"><b>'+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'</b><br><span style="color:#555">'+esc(m.date)+(m.comp?' \u00b7 '+esc(m.comp):'')+' \u00b7 '+(m.done?esc(m.result||'finished'):'in progress')+'</span><div class="rowbtn">'+
+    btn('Open',function(){DB.cur=m.id;save();go('score');})+btn('CSV',function(){DB.cur=m.id;exportMatch(m);})+
+    btn('Delete',function(){confirmSheet('Delete this match from the phone? Export the CSV first if you want to keep it.','Delete',function(){DB.matches=DB.matches.filter(function(x){return x!==m;});if(DB.cur===m.id)DB.cur=null;save();render();});})+'</div></div>';});
+  return h+'</div>';};
+
+/* ---------- rules / settings ---------- */
+function rulesForm(r){ui.form={};var d=E.DEFAULT_RULES;for(var k in d)ui.form['r_'+k]=(r&&r[k]!=null)?r[k]:d[k];ui.form.u_haptics=DB.ui.haptics;ui.form.u_sound=DB.ui.sound;ui.form.u_awake=DB.ui.awake;}
+VIEWS.rules=function(){var isM=ui.rulesFor==='match',h=head(isM?'Match details and rules':'Default rules and settings',isM?'score':'home')+'<div class="page">';
+  if(isM)h+='<div class="box"><div class="lbl">Match details</div>'+fText('mdate','Date','','date')+fText('mcomp','Competition')+fText('mvenue','Venue')+'</div><p style="font-size:.88rem">Changing a rule below re-scores this match from the first ball under the new rule.</p>';
+  else h+='<p style="font-size:.9rem">These start as the standard Laws of Cricket. Change them to suit your competition; each new match copies them.</p>';
+  h+='<div class="box"><div class="lbl">Overs and extras</div><div class="two">'+fNum('r_ballsPerOver','Balls per over')+fNum('r_maxBallsPerOver','Most deliveries in an over (0 = no cap)')+'</div>'+
+    '<div class="two">'+fNum('r_wideRuns','Runs for a wide')+fNum('r_noBallRuns','Runs for a no ball')+'</div>'+fChk('r_rebowlWide','Wides are bowled again')+fChk('r_rebowlNoBall','No balls are bowled again')+
+    fChk('r_rebowlFinalOver','Always bowl them again in the last over')+fChk('r_freeHit','Show a free hit after a no ball')+'</div>';
+  h+='<div class="box"><div class="lbl">Batting and bowling limits</div>'+fNum('r_battersPerSide','Batters per side (innings ends one wicket short of this)')+
+    '<div class="two">'+fNum('r_retireAtRuns','Retire at this score (0 = off)')+fNum('r_retireAtBalls','Retire after balls faced (0 = off)')+'</div>'+fChk('r_retiredCanReturn','Retired batters may come back in')+
+    fNum('r_maxOversPerBowler','Most overs per bowler (0 = no limit)')+'</div>';
+  h+='<div class="box"><div class="lbl">Results</div>'+fNum('r_followOnLead','Lead needed to enforce the follow-on')+
+    fSel('r_rainRule','Rain rule for revised targets',[['runrate','Run rate'],['dls','Duckworth\u2013Lewis\u2013Stern, Standard Edition'],['manual','Target entered by hand']])+fNum('r_g50','G50 (for DLS)')+'</div>';
+  if(!isM)h+='<div class="box"><div class="lbl">This phone</div>'+fChk('u_haptics','Vibrate on every button press')+fChk('u_sound','Click sound')+fChk('u_awake','Keep the screen on while scoring')+'</div>';
+  h+='<div class="opt">'+btn('Save',function(){var d=E.DEFAULT_RULES,r={};for(var k in d){var v=ui.form['r_'+k];r[k]=typeof d[k]==='number'?(Number(v)||0):(typeof d[k]==='boolean'?!!v:v);}
+    if(r.ballsPerOver<1)r.ballsPerOver=6;if(r.battersPerSide<2)r.battersPerSide=2;
+    if(isM){var m=cm();m.rules=r;m.date=ui.form.mdate||m.date;m.comp=(ui.form.mcomp||'').trim();m.venue=(ui.form.mvenue||'').trim();}
+    else{DB.rules=r;DB.ui={haptics:!!ui.form.u_haptics,sound:!!ui.form.u_sound,awake:!!ui.form.u_awake};}
+    save();buzz('ok');toast('Saved');go(isM?'score':'home');},'pri')+
+    btn('Reset to standard Laws',function(){var keep=ui.form;rulesForm(null);['mdate','mcomp','mvenue'].forEach(function(k){ui.form[k]=keep[k];});render();})+'</div></div>';
+  return h;};
+
+/* ---------- backup ---------- */
+VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){}
+  var h=head('Backup and restore')+'<div class="page"><p>Everything is kept in Chrome\u2019s storage on this phone. Clearing Chrome\u2019s site data would erase it, so save a backup file from time to time.</p>'+
+    '<p style="font-size:.9rem">'+DB.matches.length+' matches, '+DB.teams.length+' teams, about '+Math.round(size/1024)+' KB of roughly 5,000 KB available.</p><div class="list">'+
+    btn('Save a backup file',function(){exportSheet('bay13-backup-'+today()+'.json',JSON.stringify(DB),'application/json');},'pri')+
+    '<label class="fld"><span>Restore from a backup file (replaces what is on this phone)</span><input type="file" accept=".json,application/json" id="bimp"></label></div></div>';
+  setTimeout(function(){var f=document.getElementById('bimp');if(f)f.onchange=function(){readFile(f,function(txt){var d;try{d=JSON.parse(txt);}catch(e){toast('Not a backup file');return;}
+    if(!d||!Array.isArray(d.matches)||!Array.isArray(d.teams)){toast('Not a backup file');return;}
+    confirmSheet('Replace everything on this phone with the backup ('+d.matches.length+' matches, '+d.teams.length+' teams)?','Restore',function(){for(var k in d)DB[k]=d[k];migrate();save();toast('Restored');go('home');});});};},0);
+  return h;};
+
+/* ---------- help ---------- */
+VIEWS.help=function(){return head('Help')+'<div class="page">'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
+  '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
+  '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
+  '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
+  '<h2>Corrections</h2><p>Menu \u2192 <b>Correct a batter</b> moves a whole innings to the right player. Menu \u2192 <b>Correct a bowler</b> changes who bowled one over. Menu \u2192 <b>Team lists</b> renames a player or brings in a substitute.</p>'+
+  '<h2>After the match</h2><p>Finish the match, then <b>Export match CSV</b>. The file has one row per delivery with the match details on every row, ready to stack with other matches. A few rows at the end, marked <b>app_data</b>, hold the game record; leave them out of any statistics.</p><p><b>Import a match</b> on the Home screen reads one of these CSV files back in, so a match can be moved to another phone or restored later.</p>'+
+  '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>An update is picked up when the app is opened with a connection and takes effect the next time it is opened. The version number is at the foot of the Home screen.</p>'+
+  '</div>';};
+
+try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
+  if(ui.sheet){closeSheet();}
+  else if(ui.view==='score'){toast('Use Menu \u2192 Home to leave the match');}
+  else if(ui.view==='home'){return;}
+  else if(ui.view==='card'||(ui.view==='rules'&&ui.rulesFor==='match')){go('score');}
+  else if(ui.view==='team'){go('teams');}
+  else go('home');
+  try{history.pushState({cs:1},'');}catch(e){}});}catch(e){}
+load();
+if(hosted&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.ready.then(function(){offlineReady=true;if(ui.view==='home'&&!ui.sheet)render();}).catch(function(){});
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
+if(DB.cur&&cm()&&!cm().done){ui.view='score';}
+render();if(ui.view==='score')keepAwake();
+window.__cs={DB:function(){return DB;},render:render};
+})();
+</script>
+</body>
+</html>
