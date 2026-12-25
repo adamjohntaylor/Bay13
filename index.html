@@ -53,6 +53,7 @@ button[disabled],button.dis{opacity:.4}
 .row button{flex:1;min-width:0;font-size:2.3rem;font-weight:800;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .row button small{font-size:.68rem;font-weight:600;color:var(--mut);margin-top:-2px}
 .row button .dot{width:26px;height:26px;border-radius:50%;background:var(--ink);display:block}
+.row button .two-line{display:block;text-align:center;line-height:1.05}
 .k4{background:#dbe8ff}.k6{background:#ecd9f8}.kx{background:#ffe9c4}.row .kx{font-size:1.5rem}
 .row .kw{background:var(--red);color:#fff;font-size:1.5rem;flex:1.4}.row .ko{font-size:1.25rem;background:#e7ece8}.row .ku{font-size:1.25rem;background:#dfe5e0}
 .banner{flex:none;margin:6px 7px 0;padding:8px 10px;border-radius:10px;background:#fff3cd;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem}
@@ -393,7 +394,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='10',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='11',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -608,7 +609,7 @@ function keypad(){
     '<div class="row"><button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'wd',xr:0},'extra');})+' '+hold(function(){sheet(wideSheet);})+'>Wide<small>hold: + runs</small></button>'+
     '<button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'nb',xr:0},'extra');})+' '+hold(function(){ui.st.nb='bat';sheet(nbSheet);})+'>No ball<small>hold: + runs</small></button>'+
     '<button class="kx" '+on(function(){sheet(function(){return byeSheet('b');});})+'>Bye</button>'+
-    '<button class="kx" '+on(function(){sheet(function(){return byeSheet('lb');});})+'>Leg bye</button></div>'+
+    '<button class="kx" '+on(function(){sheet(function(){return byeSheet('lb');});})+' aria-label="Leg bye"><span class="two-line">Leg<br>bye</span></button></div>'+
     '<div class="row"><button class="kw" '+on(function(){ui.st.w={step:'how'};sheet(wicketSheet);})+'>WICKET</button>'+
     '<button class="ko" '+on(function(){sheet(otherSheet);})+'>Other</button><button class="ku" '+on(undo)+'>Undo</button></div></div>';}
 function batterPanel(m,D){
