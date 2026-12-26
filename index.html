@@ -258,7 +258,7 @@ function derive(m,idx,ctx){
     if(pending){if(pending.ns){D.striker=null;D.nonStriker=pending.surv;}else{D.striker=pending.surv;D.nonStriker=null;}}
     row({ev:'ball',over:overNoNow,ball:ballNo,deliv:delivNow,striker:sId,nonStriker:nsId,bowler:bId,
       runsBat:(e.x==='wd'||e.x==='b'||e.x==='lb')?0:r,xtype:xtype,xruns:xruns,tot:tot,bd:isBd,
-      how:wk?wk.how:'',out:wk?outId:'',fielder:wk?(wk.f||''):''});
+      how:wk?wk.how:'',out:wk?outId:'',fielder:wk?(wk.f||''):'',cnt:counts?1:0,at:(e.at!=null?Number(e.at):null)});
   }
 
   inn.ev.forEach(function(e,k){
@@ -323,6 +323,7 @@ function summarize(m){
   });
   S.agg[0]+=pend[0];S.agg[1]+=pend[1];S.count=c;
   S.day=1;S.inn.forEach(function(D){D.delays.forEach(function(d){if(d.why==='stumps'&&d.end!=null)S.day++;});});
+  sessionsOf(S);
   var n=S.inn.length;
   if(n){var L=S.inn[n-1];if(L.closed){var T=L.batIdx,F=1-T,nm=function(i){return m.teams[i].name;};
     if(L.final){
@@ -337,6 +338,27 @@ function summarize(m){
   return S;
 }
 
+/* Sessions of play: the stretches between the start of a day, lunch, tea and stumps. Rain interrupts a session but does not end it. */
+function sessionsOf(S){
+  var out=[],cur=null,day=1,nDay=0,from='start',pend=null,lastRainEnd=null,breaks=[],rainLost=0;
+  function open(at){nDay++;cur={day:day,n:nDay,from:nDay===1?'start':from,to:null,runs:0,wkts:0,balls:0,rains:[],startAt:(pend!=null?pend:(at||null)),endAt:null,lastAt:null,parts:[]};out.push(cur);pend=null;}
+  S.inn.forEach(function(D,i){D.rows.forEach(function(r){
+    if(r.ev==='ball'||r.ev==='penalty'||r.ev==='retired'){
+      if(!cur)open(r.at);var p=cur.parts[cur.parts.length-1];if(!p||p.inn!==i){p={inn:i,team:D.batIdx,runs:0,wkts:0,balls:0,end:''};cur.parts.push(p);}
+      var w=(r.ev==='ball'&&r.how)?1:((r.ev==='retired'&&r.how!=='retired not out')?1:0);
+      cur.runs+=r.tot;cur.wkts+=w;cur.balls+=r.cnt||0;p.runs+=r.tot;p.wkts+=w;p.balls+=r.cnt||0;p.end=r.score+'/'+r.wkts;if(r.at)cur.lastAt=r.at;return;}
+    var d=null;for(var j=0;j<D.delays.length;j++)if(D.delays[j].row===r)d=D.delays[j];if(!d)return;
+    breaks.push({inn:i,team:D.batIdx,day:day,d:d});
+    if(d.why==='rain'){if(d.mins!=null)rainLost+=d.mins;if(cur)cur.rains.push(d);if(d.end!=null)lastRainEnd=d.end;return;}
+    if(!cur)open(null);cur.to=d.why;cur.endAt=d.start;cur=null;from=d.why;
+    pend=d.end;if(pend!=null&&lastRainEnd!=null&&lastRainEnd>pend)pend=lastRainEnd;
+    if(d.why==='stumps'&&d.end!=null){day++;nDay=0;}
+  });});
+  out.forEach(function(s){var end=s.endAt!=null?s.endAt:s.lastAt,rain=0;
+    s.rains.forEach(function(d){var span=(end!=null)?Math.max(0,(end-d.start)/60000):0;rain+=Math.min(d.mins!=null?d.mins:span,span);});
+    s.rain=Math.round(rain);s.end=end;s.mins=(s.startAt!=null&&end!=null)?Math.max(0,Math.round((end-s.startAt)/60000-rain)):null;});
+  S.sessions=out;S.breaks=breaks;S.rainLost=rainLost;
+}
 function nextOptions(m,S){
   var ips=Number(m.ips)||1,n=S.inn.length,opts=[];if(!n||S.decided)return opts;
   var last=S.inn[n-1],c=S.count;
@@ -384,7 +406,7 @@ function bad(){throw new Error('damaged');}
 function cleanEv(e){if(!e||typeof e!=='object')return null;var p,o;
   switch(e.t){
     case 'bat':case 'bowl':p=cPid(e.p);if(!p||p==='sub')return null;return {t:e.t,p:p};
-    case 'ball':o={t:'ball',r:cInt(e.r,0,99,0),bd:!!e.bd};
+    case 'ball':o={t:'ball',r:cInt(e.r,0,99,0),bd:!!e.bd};if(e.at!=null)o.at=cInt(e.at,0,1e14,0);
       if(['wd','nb','b','lb'].indexOf(e.x)>=0){o.x=e.x;o.xr=cInt(e.xr,0,99,0);if(e.nbx==='b'||e.nbx==='lb')o.nbx=e.nbx;}
       if(e.sw===true||e.sw===false)o.sw=e.sw;
       if(e.w&&typeof e.w==='object'&&HOWS.indexOf(e.w.how)>=0){o.w={how:e.w.how};p=cPid(e.w.p);if(p&&p!=='sub')o.w.p=p;var f=cPid(e.w.f);if(f)o.w.f=f;if(e.w.ns===true||e.w.ns===false)o.w.ns=e.w.ns;}
@@ -456,7 +478,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='20',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='21',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -524,7 +546,7 @@ document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dat
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ui.view==='score')keepAwake();});
 
 /* ---------- scoring actions ---------- */
-function push(ev,vib,rect){var m=cm(),b=curD();curInn(m).ev.push(ev);save();var a=curD(),v=vib||'tick';
+function push(ev,vib,rect){var m=cm(),b=curD();if(ev.t==='ball'&&ev.at==null)ev.at=Date.now();curInn(m).ev.push(ev);save();var a=curD(),v=vib||'tick';
   if(a.overNo>b.overNo&&!a.closed){toast('End of over '+a.overNo);if(v!=='wicket')v='over';}
   if(a.closed&&!b.closed)v=(v==='wicket')?'wicket':'over';
   buzz(v);ui.sheet=null;ui.sheetLock=false;render();
@@ -1034,10 +1056,22 @@ function cardHTML(m){var S=E.summarize(m),h='';
     D.bowlOrder.forEach(function(id){var b=D.bowl[id];if(!b.balls&&!b.runs)return;h+='<tr><td>'+nm(m,id)+'</td><td>'+E.ov(b.balls,bpo)+'</td><td>'+b.maidens+'</td><td>'+b.runs+'</td><td><b>'+b.wkts+'</b></td><td>'+b.wd+'</td><td>'+b.nb+'</td><td>'+(b.balls?(b.runs/b.balls*bpo).toFixed(2):'-')+'</td></tr>';});
     h+='</table>';
     if(D.penField)h+='<p style="font-size:.85rem">Penalty runs awarded to the fielding side: '+D.penField+'</p>';
-    if(D.delays.length){h+='<p style="font-size:.85rem">'+D.delays.map(delayLine).join('<br>')+'</p>';}
     if(D.overs.length){h+='<details><summary style="font-weight:700;padding:6px 0">Over by over</summary><table><tr><th>Over</th><th>Bowler</th><th>Balls</th><th>Runs</th></tr>';
       D.overs.forEach(function(o){h+='<tr><td>'+o.no+'</td><td>'+o.bowlers.map(function(id){return nm(m,id);}).join(' / ')+'</td><td style="text-align:left">'+o.balls.map(function(b){return esc(b.lab);}).join(' ')+'</td><td>'+o.runs+'</td></tr>';});h+='</table></details>';}
-  });return h;}
+  });
+  var bpo=S.inn.length?S.inn[0].R.ballsPerOver:6,N={start:'Start of play',lunch:'Lunch',tea:'Tea',stumps:'Stumps'};
+  function hm(mn){return mn==null?'\u2013':(mn>=60?Math.floor(mn/60)+'h '+('0'+(mn%60)).slice(-2)+'m':mn+'m');}
+  if(S.sessions.length>1||S.sessions.some(function(x){return x.to;})){
+    h+='<h2>Sessions</h2><table><tr><th>Session</th><th>R</th><th>W</th><th>Ov</th><th>RR</th><th>Play</th></tr>';
+    S.sessions.forEach(function(x){var ov=x.balls/bpo,times=(x.startAt!=null?esc(tm(x.startAt)):'?')+' \u2013 '+(x.end!=null?esc(tm(x.end)):'?');
+      h+='<tr><td>Day '+x.day+' \u00b7 Session '+x.n+'<small>'+N[x.from]+' to '+(x.to?N[x.to].toLowerCase():(m.done?'close':'now'))+'</small>'+
+        (x.parts.length?'<small>'+x.parts.map(function(p){return esc(m.teams[p.team].name)+' '+p.end;}).join(', ')+'</small>':'<small>No play</small>')+
+        ((x.startAt!=null||x.end!=null)?'<small>'+times+(x.rain?' \u00b7 rain '+x.rain+' min':'')+'</small>':'')+
+        '</td><td><b>'+x.runs+'</b></td><td>'+x.wkts+'</td><td>'+E.ov(x.balls,bpo)+'</td><td>'+(ov>0?(x.runs/ov).toFixed(2):'-')+'</td><td>'+hm(x.mins)+'</td></tr>';});
+    h+='</table>';}
+  if(S.breaks.length){h+='<h2>Breaks and delays</h2><p style="font-size:.88rem;line-height:1.5">'+S.breaks.map(function(b){return (m.multi?'Day '+b.day+' \u00b7 ':'')+delayLine(b.d).replace(': ',': '+esc(m.teams[b.team].name)+' ');}).join('<br>')+'</p>';
+    if(S.rainLost)h+='<p style="font-size:.88rem"><b>Time lost to rain:</b> '+hm(S.rainLost)+'</p>';}
+  return h;}
 VIEWS.card=function(){var m=cm();return head('Scorecard','score')+'<div class="page">'+cardHTML(m)+'<div class="opt one">'+btn('Export match CSV',function(){exportMatch(m);},'pri')+'</div></div>';};
 
 /* ---------- past matches ---------- */
