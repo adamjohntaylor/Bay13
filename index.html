@@ -115,7 +115,19 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 #boom .bnum{font-size:min(80vw,64vh);font-weight:800;line-height:1}
 #boom .bdot{width:min(48vw,38vh);height:min(48vw,38vh);border-radius:50%;background:var(--ink)}
 @keyframes boom{0%{transform:scale(.1);opacity:.6;border-radius:48px}100%{transform:scale(1);opacity:1;border-radius:0}}
-@media (prefers-reduced-motion:reduce){#boom.on{animation:none}}
+#boom.ump{flex-direction:column;gap:1vh}
+#boom .umpire{height:min(66vh,150vw);width:auto;flex:none}
+#boom .cap{display:flex;align-items:baseline;gap:14px;font-weight:800;line-height:1}
+#boom .cap b{font-size:min(17vh,34vw)}#boom .cap span{font-size:min(6vh,12vw);letter-spacing:.06em}
+.u-armL,.u-armR,.u-sweep,.u-hand{transform-box:view-box}
+.six .u-armL{transform-origin:70px 84px;transform:rotate(168deg);animation:uL .5s cubic-bezier(.3,1.5,.5,1) .12s both}
+.six .u-armR{transform-origin:130px 84px;transform:rotate(-168deg);animation:uR .5s cubic-bezier(.3,1.5,.5,1) .12s both}
+@keyframes uL{from{transform:rotate(8deg)}to{transform:rotate(168deg)}}
+@keyframes uR{from{transform:rotate(-8deg)}to{transform:rotate(-168deg)}}
+.four .u-armL{transform-origin:70px 84px;transform:rotate(8deg)}
+.four .u-sweep{transform-origin:130px 90px;animation:uS .72s ease-in-out .1s infinite}
+@keyframes uS{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-.92)}}
+@media (prefers-reduced-motion:reduce){#boom.on{animation:none}.six .u-armL,.six .u-armR,.four .u-sweep{animation:none}}
 #toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
@@ -402,7 +414,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='14',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='15',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -473,12 +485,28 @@ function push(ev,vib){var m=cm(),b=curD();curInn(m).ev.push(ev);save();var a=cur
   buzz(v);ui.sheet=null;ui.sheetLock=false;render();}
 function tapOK(){var t=Date.now();if(t-lastTap<280)return false;lastTap=t;return true;}
 var boomEl=document.getElementById('boom'),boomT=null;
+function umpire(kind){
+  var skin='#d8a47a',coat='#fbfaf4',line='#aab5ac',dark='#1d2733';
+  function arm(cls,x){return '<g class="'+cls+'"><rect x="'+(x-8)+'" y="80" width="16" height="64" rx="8" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/><circle cx="'+x+'" cy="148" r="8.5" fill="'+skin+'"/></g>';}
+  var h='<svg class="umpire '+kind+'" viewBox="0 0 200 250" role="img" aria-label="Umpire signalling '+kind+'">'+
+    '<ellipse cx="100" cy="243" rx="46" ry="5" fill="#000" opacity=".12"/>'+
+    '<rect x="78" y="150" width="19" height="84" rx="6" fill="'+dark+'"/><rect x="103" y="150" width="19" height="84" rx="6" fill="'+dark+'"/>'+
+    '<rect x="72" y="228" width="27" height="12" rx="6" fill="#f4f4f0" stroke="'+line+'"/><rect x="101" y="228" width="27" height="12" rx="6" fill="#f4f4f0" stroke="'+line+'"/>';
+  if(kind==='six')h+=arm('u-armL',70)+arm('u-armR',130);else h+=arm('u-armL',70);
+  h+='<path d="M64 84q0-12 14-12h44q14 0 14 12v70q0 8-8 8H72q-8 0-8-8z" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/>'+
+    '<path d="M92 72l8 12 8-12" fill="none" stroke="'+line+'" stroke-width="1.5"/><path d="M100 84l-4 22 4 6 4-6z" fill="'+dark+'"/>'+
+    '<rect x="92" y="60" width="16" height="14" fill="'+skin+'"/><circle cx="100" cy="50" r="17" fill="'+skin+'"/>'+
+    '<ellipse cx="100" cy="37" rx="36" ry="7.5" fill="#f6f1e2" stroke="'+line+'" stroke-width="1.5"/>'+
+    '<path d="M80 37v-9q0-12 20-12t20 12v9z" fill="#f6f1e2" stroke="'+line+'" stroke-width="1.5"/><rect x="80" y="30" width="40" height="5" fill="'+dark+'"/>';
+  if(kind==='four')h+='<g class="u-sweep"><rect x="126" y="82" width="64" height="16" rx="8" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/><circle cx="192" cy="90" r="8.5" fill="'+skin+'"/></g>';
+  return h+'</svg>';}
 function boomOff(){clearTimeout(boomT);boomT=null;boomEl.className='';}
 function boom(n,rect){clearTimeout(boomT);
   var x=rect?rect.left+rect.width/2:window.innerWidth/2,y=rect?rect.top+rect.height/2:window.innerHeight/2;
   boomEl.className='';boomEl.style.transformOrigin=Math.round(x)+'px '+Math.round(y)+'px';
-  boomEl.innerHTML=n===0?'<span class="bdot" role="img" aria-label="Dot ball"></span>':'<span class="bnum">'+n+'</span>';
-  void boomEl.offsetWidth;boomEl.className='on k'+n;boomT=setTimeout(boomOff,1500);}
+  var sig=(n===4||n===6);
+  boomEl.innerHTML=n===0?'<span class="bdot" role="img" aria-label="Dot ball"></span>':(sig?umpire(n===4?'four':'six')+'<div class="cap"><b>'+n+'</b><span>'+(n===4?'FOUR':'SIX')+'</span></div>':'<span class="bnum">'+n+'</span>');
+  void boomEl.offsetWidth;boomEl.className='on k'+n+(sig?' ump':'');boomT=setTimeout(boomOff,sig?2600:1500);}
 boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
 function run(n,el){if(!tapOK())return;var rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
   push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));boom(n,rect);}
@@ -937,7 +965,7 @@ VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){
 
 /* ---------- help ---------- */
 VIEWS.help=function(){return head('Help')+'<div class="page">'+
-  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen for a second and a half to confirm it; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen briefly to confirm it, with the umpire\u2019s signal for a four or a six; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
   '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
