@@ -15,7 +15,9 @@
 html,body{margin:0;height:100%;font-family:system-ui,Roboto,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior:none}
 body{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 input,textarea,select{user-select:text;-webkit-user-select:text;font:inherit;color:inherit}
-html,body{overflow:hidden}
+html,body{overflow:hidden;overscroll-behavior:none}
+/* sideways movement is ours to read (slides between pages); the browser keeps only up-and-down scrolling */
+#app,#sheet{touch-action:pan-y}
 #app{height:100vh;height:100dvh;height:var(--appH,100dvh);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
 button{font:inherit;color:inherit;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #0003,0 2px 0 #0002;touch-action:manipulation;cursor:pointer;padding:6px 10px}
 button:active{filter:brightness(.8);transform:scale(.96)}
@@ -191,6 +193,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .pb{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:6px}.pb .pl{width:2.4em;color:#51606b}.pb .pbar{flex:1;height:14px;display:block}.pb .pbar i{display:block;height:14px;border-radius:0 4px 4px 0}.pb .pv{min-width:5.2em;text-align:right}.cbox .pn{font-size:.8rem;color:#51606b;margin-left:3em}
 .field .zv{font-size:15px;font-weight:800}.field text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .opt.cmp button{font-size:.92rem;min-height:44px;padding-top:4px;padding-bottom:4px}.mvghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-62%) scale(1.06);background:var(--g2);color:#fff;font-weight:700;border-radius:14px;padding:10px 8px;min-height:48px;box-shadow:0 8px 22px #0006;opacity:.95;text-align:center;font-size:1rem;border:0}.mvghost small{display:none}.opt.mv button.drop{background:#cfeedd;outline:3px solid var(--g2);outline-offset:-3px}.opt.pick.mv button.sel{opacity:.45}.opt.bk.mv button{outline:2px dashed #7c8a80;outline-offset:-4px}.opt.bk.mv button.sel{opacity:.45;outline:none}.mvghost.bkg{min-height:56px;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+#app.inL,.sheet.inL{animation:inL .22s ease-out}#app.inR,.sheet.inR{animation:inR .22s ease-out}@keyframes inL{from{transform:translateX(45%);opacity:.3}to{transform:none;opacity:1}}@keyframes inR{from{transform:translateX(-45%);opacity:.3}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#app.inL,#app.inR,.sheet.inL,.sheet.inR{animation:none}}
 .mvh{font-size:.78rem;color:#51606b;margin:2px 2px 0;text-align:center}.opt.pick.mv button{outline:2px dashed #7c8a80;outline-offset:-4px}.opt.pick.mv button.sel{outline:none}tr.tap{cursor:pointer}tr.tap .lk{color:#0b5cad;font-weight:700}p.hint{font-size:.82rem;color:#51606b;margin:2px 0 0}.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}.big b{font-size:3rem;line-height:1;font-weight:800}.big span{color:#51606b;font-weight:600}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#f3f6f4;border-radius:10px;padding:8px 4px;text-align:center}.tiles b{display:block;font-size:1.05rem}.tiles span{display:block;font-size:.72rem;color:#51606b;margin-top:2px}.pb .pl.w{width:5.2em}.split{display:flex;gap:2px;height:14px;margin:8px 0 2px}.split i{display:block;border-radius:4px;min-width:3px}h3.sub{font-size:1rem;margin:14px 0 2px}.field .hv{font-size:11px;font-weight:800;fill:#16212b;stroke:none;pointer-events:none}.field .hv.dk{fill:#fff}.field path[data-tip]{cursor:pointer}.bbb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bbb .bl{min-width:1.7em;text-align:center;padding:3px 4px;border-radius:6px;background:#f3f6f4;font-weight:700;font-size:.88rem}.bbb .bl.f{background:#fde3d4}.bbb .bl.s{background:#cdf1e7}.bbb .bl.w{background:#c62828;color:#fff}.bbb .ovn{font-size:.7rem;color:#51606b;margin-left:4px}table.st td:first-child{text-align:left}table.st small{display:block;color:#51606b;font-weight:400}
 .ovnav{display:flex;align-items:center;gap:8px;margin:6px 0}.ovnav span{flex:1;text-align:center}.ovnav span small{display:block;color:#51606b}.ovnav button{min-width:64px;min-height:52px;font-size:1.5rem;font-weight:800}.ovnav button:disabled,.opt button:disabled{opacity:.35}
 .opt button.wkb{background:#b3261e;border-color:#b3261e;color:#fff}.chip[data-h]{cursor:pointer}
@@ -586,7 +589,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='48',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='49',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1011,6 +1014,19 @@ document.addEventListener('pointermove',function(e){if(drag)dragMove(e.clientX,e
 document.addEventListener('pointerup',function(e){if(drag){dragMove(e.clientX,e.clientY);dragEnd(true);}},true);
 document.addEventListener('pointercancel',function(){if(drag)dragEnd(false);},true);
 document.addEventListener('touchmove',function(e){if(drag&&e.cancelable)e.preventDefault();},{passive:false,capture:true});
+/* ---------- slide the whole screen. Scoring sits in the middle: slide left for the Card, right for Team lists, and the opposite way to come back ---------- */
+var swipe=null;
+function slideIn(dir,el){var a=el||document.getElementById('app');if(!a)return;a.classList.remove('inL','inR');void a.offsetWidth;a.classList.add('in'+dir);setTimeout(function(){a.classList.remove('in'+dir);},260);}
+document.addEventListener('touchstart',function(e){swipe=null;var tl=ui.sheet===teamListSheet;if(e.touches.length!==1||(ui.sheet&&!tl)||drag||(ui.view!=='score'&&ui.view!=='card'))return;
+  var t=e.target;if(!t.closest||t.closest('input,textarea,select,#boom')||(!tl&&t.closest('#sheet')))return;
+  for(var n=t;n&&n!==document.body&&n.nodeType===1;n=n.parentNode){if(n.scrollWidth>n.clientWidth+4){var ox=getComputedStyle(n).overflowX;if(ox==='auto'||ox==='scroll')return;}}
+  swipe={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true,capture:true});
+document.addEventListener('touchend',function(e){if(!swipe)return;var s=swipe,c=e.changedTouches[0],tl=ui.sheet===teamListSheet;swipe=null;if(drag||(ui.sheet&&!tl)||!c)return;
+  var dx=c.clientX-s.x,dy=c.clientY-s.y;if(Date.now()-s.t>800||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+  if(tl){if(dx<0&&ui.view==='score'){closeSheet();slideIn('L');}return;}
+  if(ui.view==='score'&&dx<0){go('card');slideIn('L');}else if(ui.view==='card'&&dx>0){go('score');slideIn('R');}
+  else if(ui.view==='score'&&dx>0){ui.st.tl={team:curD().batIdx};sheet(teamListSheet);slideIn('R',document.querySelector('#sheet .sheet'));}},{passive:true,capture:true});
+document.addEventListener('touchcancel',function(){swipe=null;},true);
 function mvTo(ti,target){var m=cm(),mv=ui.st.mv,t=m.teams[ti],P=t.players,from=-1,to=-1;ui.st.mv=null;
   if(!mv||mv.id===target){render();return;}
   P.forEach(function(p,i){if(p.id===mv.id)from=i;if(p.id===target)to=i;});if(from<0||to<0){render();return;}
