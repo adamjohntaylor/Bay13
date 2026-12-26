@@ -187,7 +187,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .cbox{background:#fff;border:1px solid #d9dfdb;border-radius:14px;padding:12px;margin:0 0 12px}.cbox h2{margin:0 0 2px}.csub{font-size:.85rem;color:#51606b;margin:2px 0 8px}
 .ch{display:block;width:100%;height:auto}.ch .gr{stroke:#e6e9ec;stroke-width:1}.ch .ax{font-size:11px;fill:#666}.tip{min-height:1.3em;font-size:.88rem;font-weight:600;margin:2px 0 6px}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.pb{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:6px}.pb .pl{width:2.4em;color:#51606b}.pb .pbar{flex:1;height:14px;display:block}.pb .pbar i{display:block;height:14px;border-radius:0 4px 4px 0}.pb .pv{min-width:5.2em;text-align:right}.pn{font-size:.8rem;color:#51606b;margin-left:3em}
+.pb{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:6px}.pb .pl{width:2.4em;color:#51606b}.pb .pbar{flex:1;height:14px;display:block}.pb .pbar i{display:block;height:14px;border-radius:0 4px 4px 0}.pb .pv{min-width:5.2em;text-align:right}.cbox .pn{font-size:.8rem;color:#51606b;margin-left:3em}
 .field .zv{font-size:15px;font-weight:800}.field text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 tr.tap{cursor:pointer}tr.tap .lk{color:#0b5cad;font-weight:700}p.hint{font-size:.82rem;color:#51606b;margin:2px 0 0}.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}.big b{font-size:3rem;line-height:1;font-weight:800}.big span{color:#51606b;font-weight:600}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#f3f6f4;border-radius:10px;padding:8px 4px;text-align:center}.tiles b{display:block;font-size:1.05rem}.tiles span{display:block;font-size:.72rem;color:#51606b;margin-top:2px}.pb .pl.w{width:5.2em}.split{display:flex;gap:2px;height:14px;margin:8px 0 2px}.split i{display:block;border-radius:4px;min-width:3px}h3.sub{font-size:1rem;margin:14px 0 2px}.field .hv{font-size:11px;font-weight:800;fill:#16212b;stroke:none;pointer-events:none}.field .hv.dk{fill:#fff}.field path[data-tip]{cursor:pointer}.bbb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bbb .bl{min-width:1.7em;text-align:center;padding:3px 4px;border-radius:6px;background:#f3f6f4;font-weight:700;font-size:.88rem}.bbb .bl.f{background:#fde3d4}.bbb .bl.s{background:#cdf1e7}.bbb .bl.w{background:#c62828;color:#fff}.bbb .ovn{font-size:.7rem;color:#51606b;margin-left:4px}table.st td:first-child{text-align:left}table.st small{display:block;color:#51606b;font-weight:400}
 .ovnav{display:flex;align-items:center;gap:8px;margin:6px 0}.ovnav span{flex:1;text-align:center}.ovnav span small{display:block;color:#51606b}.ovnav button{min-width:64px;min-height:52px;font-size:1.5rem;font-weight:800}.ovnav button:disabled,.opt button:disabled{opacity:.35}
@@ -584,7 +584,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='37',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='38',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -823,6 +823,14 @@ function importTeams(txt){var n=0;txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEa
   var team=DB.teams.filter(function(x){return x.name.toLowerCase()===t.toLowerCase();})[0];if(!team){team={id:uid(),name:t,players:[]};DB.teams.push(team);}
   if(!team.players.some(function(x){return x.name.toLowerCase()===d.toLowerCase();})){team.players.push(fixPlayer({id:uid(),last:nmv.last,first:nmv.first}));n++;}});
   save();toast(n+' players imported');render();}
+/* bulk entry: "Surname, First names; Surname, First names; ..." (a new line also separates players) */
+function parseBulk(txt){var out=[];String(txt||'').split(/[;\r\n]+/).forEach(function(part){var sp=splitName(part.replace(/\s+/g,' '));
+  if(sp){sp.last=sp.last.replace(/^[,\s]+|[,\s]+$/g,'');sp.first=sp.first.replace(/^[,\s]+|[,\s]+$/g,'');if(sp.last||sp.first)out.push(sp);}});return out;}
+function bulkAdd(){var r=rowsFromForm().filter(function(x){return x.last||x.first;}),seen={},n=0,dup=0;
+  r.forEach(function(x){seen[disp(x.last,x.first).toLowerCase()]=1;});
+  parseBulk(ui.form.paste).forEach(function(sp){var k=disp(sp.last,sp.first).toLowerCase();if(seen[k]){dup++;return;}seen[k]=1;r.push(sp);n++;});
+  if(!n){toast(dup?'Those players are already listed':'Nothing to add');return;}
+  r.push({});ui.form.paste='';rowsToForm(r);toast(n+' player'+(n===1?'':'s')+' added'+(dup?', '+dup+' already listed':''));render();}
 function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';});}
 function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim()});return out;}
 function editTeam(t){ui.st.team=t;ui.form={tname:t?t.name:'',paste:''};
@@ -831,16 +839,15 @@ function editTeam(t){ui.st.team=t;ui.form={tname:t?t.name:'',paste:''};
   rowsToForm(rows);go('team');}
 VIEWS.team=function(){var t=ui.st.team,i;
   var h=head(t?'Edit team':'New team','teams')+'<div class="page">'+fText('tname','Team name','e.g. Club 2nd XI');
+  h+='<div class="box"><div class="lbl">Bulk entry</div><label class="fld"><span>The whole side in one go: Surname, First names; Surname, First names; \u2026 Players are listed in the order you enter them.</span>'+
+    '<textarea data-f="paste" style="min-height:96px" autocapitalize="words" autocomplete="off" placeholder="Head, Travis; Smith, Steve; Green, Cameron">'+esc(ui.form.paste||'')+'</textarea></label>'+
+    '<div class="opt one">'+btn('Add these players',bulkAdd)+'</div></div>';
   h+='<div class="prow hd"><span class="pn"></span><span>Last name</span><span>First name</span><span></span></div>';
   for(i=0;i<ui.st.n;i++){h+='<div class="prow"><span class="pn">'+(i+1)+'</span>'+
     '<input data-f="l'+i+'" value="'+esc(ui.form['l'+i]||'')+'" placeholder="Last name" autocapitalize="words" autocomplete="off">'+
     '<input data-f="f'+i+'" value="'+esc(ui.form['f'+i]||'')+'" placeholder="First name" autocapitalize="words" autocomplete="off">'+
     (function(k){return '<button class="px" aria-label="Remove row '+(k+1)+'" '+on(function(){var r=rowsFromForm();r.splice(k,1);rowsToForm(r);render();})+'>\u2715</button>';})(i)+'</div>';}
   h+='<div class="opt one" style="margin:8px 0">'+btn('+ Add another player',function(){var r=rowsFromForm();r.push({});rowsToForm(r);render();var el=document.querySelector('[data-f="l'+(r.length-1)+'"]');if(el)el.focus();})+'</div>';
-  h+='<details class="box"><summary style="font-weight:700;padding:4px 0">Paste a list instead</summary><label class="fld"><span>One player per line, as Last, First</span><textarea data-f="paste" style="min-height:120px" placeholder="Anderson, Chris&#10;Brown, Sam">'+esc(ui.form.paste||'')+'</textarea></label>'+
-    '<div class="opt one">'+btn('Add these names',function(){var r=rowsFromForm().filter(function(x){return x.last||x.first;}),n=0;
-      (ui.form.paste||'').split(/\r?\n/).forEach(function(s){var sp=splitName(s);if(sp&&(sp.last||sp.first)){r.push(sp);n++;}});
-      if(!n){toast('Nothing to add');return;}r.push({});ui.form.paste='';rowsToForm(r);toast(n+' added');render();})+'</div></details>';
   h+='<div class="opt">'+btn('Save team',function(){var name=(ui.form.tname||'').trim(),rows=rowsFromForm().filter(function(x){return x.last||x.first;});
     if(!name){toast('Give the team a name');return;}
     var seen={},dup=null;rows.forEach(function(x){var k=disp(x.last,x.first).toLowerCase();if(seen[k])dup=disp(x.last,x.first);seen[k]=1;});
