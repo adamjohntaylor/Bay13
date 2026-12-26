@@ -190,7 +190,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pb{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:6px}.pb .pl{width:2.4em;color:#51606b}.pb .pbar{flex:1;height:14px;display:block}.pb .pbar i{display:block;height:14px;border-radius:0 4px 4px 0}.pb .pv{min-width:5.2em;text-align:right}.cbox .pn{font-size:.8rem;color:#51606b;margin-left:3em}
 .field .zv{font-size:15px;font-weight:800}.field text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
-.opt.cmp button{font-size:.92rem;min-height:44px;padding-top:4px;padding-bottom:4px}.mvghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-62%) scale(1.06);background:var(--g2);color:#fff;font-weight:700;border-radius:14px;padding:10px 8px;min-height:48px;box-shadow:0 8px 22px #0006;opacity:.95;text-align:center;font-size:1rem;border:0}.mvghost small{display:none}.opt.pick.mv button.drop{background:#cfeedd;outline:3px solid var(--g2);outline-offset:-3px}.opt.pick.mv button.sel{opacity:.45}
+.opt.cmp button{font-size:.92rem;min-height:44px;padding-top:4px;padding-bottom:4px}.mvghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-62%) scale(1.06);background:var(--g2);color:#fff;font-weight:700;border-radius:14px;padding:10px 8px;min-height:48px;box-shadow:0 8px 22px #0006;opacity:.95;text-align:center;font-size:1rem;border:0}.mvghost small{display:none}.opt.mv button.drop{background:#cfeedd;outline:3px solid var(--g2);outline-offset:-3px}.opt.pick.mv button.sel{opacity:.45}.opt.bk.mv button{outline:2px dashed #7c8a80;outline-offset:-4px}.opt.bk.mv button.sel{opacity:.45;outline:none}.mvghost.bkg{min-height:56px;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
 .mvh{font-size:.78rem;color:#51606b;margin:2px 2px 0;text-align:center}.opt.pick.mv button{outline:2px dashed #7c8a80;outline-offset:-4px}.opt.pick.mv button.sel{outline:none}tr.tap{cursor:pointer}tr.tap .lk{color:#0b5cad;font-weight:700}p.hint{font-size:.82rem;color:#51606b;margin:2px 0 0}.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}.big b{font-size:3rem;line-height:1;font-weight:800}.big span{color:#51606b;font-weight:600}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#f3f6f4;border-radius:10px;padding:8px 4px;text-align:center}.tiles b{display:block;font-size:1.05rem}.tiles span{display:block;font-size:.72rem;color:#51606b;margin-top:2px}.pb .pl.w{width:5.2em}.split{display:flex;gap:2px;height:14px;margin:8px 0 2px}.split i{display:block;border-radius:4px;min-width:3px}h3.sub{font-size:1rem;margin:14px 0 2px}.field .hv{font-size:11px;font-weight:800;fill:#16212b;stroke:none;pointer-events:none}.field .hv.dk{fill:#fff}.field path[data-tip]{cursor:pointer}.bbb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bbb .bl{min-width:1.7em;text-align:center;padding:3px 4px;border-radius:6px;background:#f3f6f4;font-weight:700;font-size:.88rem}.bbb .bl.f{background:#fde3d4}.bbb .bl.s{background:#cdf1e7}.bbb .bl.w{background:#c62828;color:#fff}.bbb .ovn{font-size:.7rem;color:#51606b;margin-left:4px}table.st td:first-child{text-align:left}table.st small{display:block;color:#51606b;font-weight:400}
 .ovnav{display:flex;align-items:center;gap:8px;margin:6px 0}.ovnav span{flex:1;text-align:center}.ovnav span small{display:block;color:#51606b}.ovnav button{min-width:64px;min-height:52px;font-size:1.5rem;font-weight:800}.ovnav button:disabled,.opt button:disabled{opacity:.35}
 .opt button.wkb{background:#b3261e;border-color:#b3261e;color:#fff}.chip[data-h]{cursor:pointer}
@@ -586,7 +586,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='46',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='47',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -992,19 +992,20 @@ function mvOn(m,ti){var mv=ui.st.mv;return (mv&&mv.t===ti&&m.teams[ti].players.s
 /* A long press picks the player up: drag onto another name and let go. Letting go without dragging leaves the
    "tap whose place to take" mode on instead. The list is not redrawn while a finger is down, so the touch keeps going. */
 var drag=null,lastPt={x:0,y:0};
+function dragBegin(el,grid,o){var r=el.getBoundingClientRect(),g=el.cloneNode(true);['data-h','data-hold','data-pid','data-bk'].forEach(function(a){g.removeAttribute(a);});
+  g.className='mvghost';g.style.width=r.width+'px';g.style.left=lastPt.x+'px';g.style.top=lastPt.y+'px';document.body.appendChild(g);grid.classList.add('mv');el.classList.add('sel');
+  drag={el:el,ghost:g,grid:grid,x0:lastPt.x,y0:lastPt.y,moved:false,over:null,attr:o.attr,drop:o.drop,end:o.end};}
 function mvStart(ti,id,el){ui.st.mv={t:ti,id:id};buzz('ok');
   var grid=el&&el.closest&&el.closest('.opt.pick');if(!grid||!el.isConnected){render();return;}
-  var r=el.getBoundingClientRect(),g=el.cloneNode(true),h3=grid.parentNode.querySelector('h3');g.removeAttribute('data-h');g.removeAttribute('data-hold');g.removeAttribute('data-pid');
-  g.className='mvghost';g.style.width=r.width+'px';g.style.left=lastPt.x+'px';g.style.top=lastPt.y+'px';document.body.appendChild(g);
-  grid.classList.add('mv');el.classList.add('sel');if(h3)h3.textContent='Move '+cm().teams[ti].players.filter(function(p){return p.id===id;})[0].name+' \u2013 drag onto the place to take';
-  drag={ti:ti,id:id,el:el,ghost:g,grid:grid,x0:lastPt.x,y0:lastPt.y,moved:false,over:null};}
+  var h3=grid.parentNode.querySelector('h3');if(h3)h3.textContent='Move '+cm().teams[ti].players.filter(function(p){return p.id===id;})[0].name+' \u2013 drag onto the place to take';
+  dragBegin(el,grid,{attr:'data-pid',drop:function(v){mvTo(ti,v);},end:function(moved,dropped){if(moved&&dropped)ui.st.mv=null;render();}});}
 function dragMove(x,y){if(!drag)return;drag.ghost.style.left=x+'px';drag.ghost.style.top=y+'px';if(Math.abs(x-drag.x0)+Math.abs(y-drag.y0)>10)drag.moved=true;
-  var hit=document.elementFromPoint(x,y),b=hit&&hit.closest&&hit.closest('button[data-pid]');if(b&&(b.parentNode!==drag.grid||b===drag.el))b=null;
+  var hit=document.elementFromPoint(x,y),b=hit&&hit.closest&&hit.closest('button['+drag.attr+']');if(b&&(b.parentNode!==drag.grid||b===drag.el))b=null;
   if(drag.over!==b){if(drag.over)drag.over.classList.remove('drop');if(b)b.classList.add('drop');drag.over=b;}}
+/* let go on a target: it moves. Let go elsewhere after dragging: nothing moves. Let go without dragging: the tap-a-place mode stays on. */
 function dragEnd(drop){if(!drag)return;var d=drag;drag=null;if(d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
-  if(drop&&d.moved&&d.over){mvTo(d.ti,d.over.getAttribute('data-pid'));return;}
-  if(d.moved&&drop)ui.st.mv=null;                /* dropped away from any name: nothing moves */
-  render();}
+  if(drop&&d.moved&&d.over){d.drop(d.over.getAttribute(d.attr));return;}
+  d.end(d.moved,drop);}
 document.addEventListener('pointerdown',function(e){lastPt={x:e.clientX,y:e.clientY};},true);
 document.addEventListener('pointermove',function(e){if(drag)dragMove(e.clientX,e.clientY);},true);
 document.addEventListener('pointerup',function(e){if(drag){dragMove(e.clientX,e.clientY);dragEnd(true);}},true);
@@ -1139,10 +1140,11 @@ function missSave(){var m=cm(),be=ui.st.be,inn=m.innings[be.inn],keep=JSON.strin
   missApply(m,be,ne);
   var S1=E.summarize(m),D1=S1.inn[be.inn],ok=D1.ignored===D0.ignored&&D1.overs.length===D0.overs.length&&S1.inn.length===S0.inn.length&&D1.rows.length===D0.rows.length+1&&
     S1.inn.every(function(d,j){return j===be.inn||(d.closed===S0.inn[j].closed&&d.rows.length===S0.inn[j].rows.length);});
+  if(ok&&wkOff(D1)>wkOff(D0)){inn.ev=JSON.parse(keep);toast('Changing ends there would have a later wicket fall to the wrong batter. Choose \u201cLeave later balls as scored\u201d');buzz('err');return;}
   if(!ok){inn.ev=JSON.parse(keep);toast('A ball there would not fit the balls scored after it');buzz('err');return;}
   save();buzz('ok');ui.sheet=null;render();toast('Ball added to over '+be.no+(D1.overs.length&&!D0.closed&&D1.need==='bowl'&&D0.need!=='bowl'?'. End of over '+be.no:''));}
 /* ---------- edit any earlier ball ---------- */
-function ballPick(idx,no){var m=cm();ui.st.bp={inn:idx!=null?idx:m.innings.length-1,no:no||0};sheet(ballPickSheet);}
+function ballPick(idx,no){var m=cm();ui.st.bp={inn:idx!=null?idx:m.innings.length-1,no:no||0,mv:null};sheet(ballPickSheet);}
 function ballPickSheet(){var m=cm(),S=E.summarize(m),bp=ui.st.bp,h='<h3>Edit a ball</h3>';if(bp.inn>=S.inn.length)bp.inn=S.inn.length-1;
   var D=S.inn[bp.inn],ovs=D.overs,i=-1;
   if(S.inn.length>1)h+='<div class="opt">'+S.inn.map(function(d,j){return btn(esc(m.teams[d.batIdx].name)+'<small>'+ord(j+1)+' innings of the match</small>',function(){bp.inn=j;bp.no=0;render();},j===bp.inn?'sel':'');}).join('')+'</div>';
@@ -1150,8 +1152,35 @@ function ballPickSheet(){var m=cm(),S=E.summarize(m),bp=ui.st.bp,h='<h3>Edit a b
   ovs.forEach(function(o,j){if(o.no===bp.no)i=j;});if(i<0)i=ovs.length-1;var o=ovs[i];bp.no=o.no;
   h+='<div class="ovnav">'+(i>0?btn('\u2039',function(){bp.no=ovs[i-1].no;render();}):'<button disabled>\u2039</button>')+'<span><b>Over '+o.no+'</b><small>'+o.bowlers.map(function(id){return nm(m,id);}).join(' / ')+' \u00b7 '+o.runs+' run'+(o.runs===1?'':'s')+'</small></span>'+
     (i<ovs.length-1?btn('\u203a',function(){bp.no=ovs[i+1].no;render();}):'<button disabled>\u203a</button>')+'</div>';
-  h+='<div class="opt big four">'+o.balls.map(function(b){return b.k!=null?btn(esc(b.lab),function(){ballEdit(bp.inn,b.k);},b.kind==='w'?'wkb':''):'<button disabled>\u2013</button>';}).join('')+'</div>';
-  return h+'<p style="font-size:.85rem">Tap a ball to correct it. To add or remove a wicket, use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
+  var mvk=(bp.mv!=null&&o.balls.some(function(b){return b.k===bp.mv;}))?bp.mv:null;if(mvk==null)bp.mv=null;
+  if(mvk!=null)h+='<div class="lbl">Move the ball \u2013 tap the place it takes</div>';
+  h+='<div class="opt big four bk'+(mvk!=null?' mv':'')+'">'+o.balls.map(function(b){if(b.k==null)return '<button disabled>\u2013</button>';
+    if(mvk!=null)return btn(esc(b.lab),function(){ballMove(bp.inn,o.no,mvk,b.k);},(b.kind==='w'?'wkb':'')+(b.k===mvk?' sel':''),'data-bk="'+b.k+'"');
+    return btn(esc(b.lab),function(){ballEdit(bp.inn,b.k);},b.kind==='w'?'wkb':'','data-bk="'+b.k+'" '+hold(function(el){ballDrag(el,bp.inn,o.no,b.k);}));}).join('')+'</div>';
+  if(mvk!=null)return h+'<div class="foot">'+btn('Cancel the move',function(){bp.mv=null;render();})+'</div>';
+  return h+'<p style="font-size:.85rem">Tap a ball to correct it. Hold a ball, then drag it to change the order of the over. To add or remove a wicket, use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
+/* wickets that fall to a batter who was not facing (other than run outs): a reorder or an added ball must not create one */
+function wkOff(D){return D.rows.filter(function(r){return r.ev==='ball'&&r.how&&r.how!=='run out'&&r.out&&r.out!==r.striker;}).length;}
+/* the balls of an over as units that can change places: each ball with the next-batter choice that follows a wicket */
+function ballUnits(m,idx,no){var inn=m.innings[idx],ev=inn.ev,D=E.summarize(m).inn[idx],ov=null;D.overs.forEach(function(o){if(o.no===no)ov=o;});if(!ov)return null;
+  var ks=ov.balls.map(function(b){return b.k;}).filter(function(x){return x!=null;});if(ks.length<2||ov.balls.length!==ks.length)return null;
+  var a=ks[0],z=ks[ks.length-1];while(ev[z+1]&&ev[z+1].t==='bat')z++;
+  var units=[],cur=null;for(var i=a;i<=z;i++){var e=ev[i];if(e.t==='ball'){if(ks.indexOf(i)<0)return null;cur={k:i,ev:[e]};units.push(cur);}else if(e.t==='bat'&&cur)cur.ev.push(e);else return null;}
+  return units.length===ks.length?{ov:ov,a:a,z:z,units:units}:null;}
+function ballDrag(el,idx,no,k){var m=cm(),grid=el&&el.closest&&el.closest('.opt');
+  if(!ballUnits(m,idx,no)){toast('The balls of this over cannot be reordered: it has a break, a bowling change or a correction in it');buzz('err');return;}
+  buzz('ok');ui.st.bp.mv=k;if(!grid||!el.isConnected){render();return;}
+  dragBegin(el,grid,{attr:'data-bk',drop:function(v){ballMove(idx,no,k,Number(v));},end:function(moved,dropped){if(moved&&dropped)ui.st.bp.mv=null;render();}});if(drag)drag.ghost.className='mvghost bkg';}
+function ballMove(idx,no,fromK,toK){var m=cm(),inn=m.innings[idx],bp=ui.st.bp;bp.mv=null;if(fromK===toK){render();return;}
+  var U=ballUnits(m,idx,no);if(!U){toast('The balls of this over cannot be reordered');buzz('err');render();return;}
+  var keep=JSON.stringify(inn.ev),S0=E.summarize(m),D0=S0.inn[idx],from=-1,to=-1;U.units.forEach(function(u,i){if(u.k===fromK)from=i;if(u.k===toK)to=i;});if(from<0||to<0){render();return;}
+  var ats=U.units.map(function(u){return u.ev[0].at;}),x=U.units.splice(from,1)[0];U.units.splice(to,0,x);
+  var flat=[];U.units.forEach(function(u,i){var b=u.ev[0];if(ats[i]!=null)b.at=ats[i];else delete b.at;delete b.eo;delete b.ko;if(U.ov.done){if(i===U.units.length-1)b.eo=true;else b.ko=true;}flat=flat.concat(u.ev);});
+  inn.ev.splice.apply(inn.ev,[U.a,U.z-U.a+1].concat(flat));
+  var S1=E.summarize(m),D1=S1.inn[idx],ok=D1.ignored===D0.ignored&&D1.overs.length===D0.overs.length&&S1.inn.length===S0.inn.length&&D1.total===D0.total&&D1.wkts===D0.wkts&&D1.batOrder.join()===D0.batOrder.join()&&
+    D1.batOrder.every(function(id){return D1.bat[id].status===D0.bat[id].status;})&&S1.inn.every(function(d,j){return d.closed===S0.inn[j].closed&&d.rows.length===S0.inn[j].rows.length;}),wko=wkOff(D1)>wkOff(D0);
+  if(!ok||wko){inn.ev=JSON.parse(keep);toast(wko?'That order would have the wicket fall on a ball the other batter faced':'The balls will not fit in that order');buzz('err');render();return;}
+  save();buzz('ok');render();toast('Ball moved. Over '+no+' now reads '+D1.overs.filter(function(o){return o.no===no;})[0].balls.map(function(b){return b.lab;}).join(' '));}
 function ballEdit(idx,k){var m=cm(),e=m.innings[idx]&&m.innings[idx].ev[k];if(!e||e.t!=='ball')return;var D=E.summarize(m).inn[idx],ov=null,bl=null,pos=0;
   D.overs.forEach(function(o){o.balls.forEach(function(b,j){if(b.k===k){ov=o;bl=b;pos=j+1;}});});if(!bl)return;
   var bat=!e.x,nbBat=e.x==='nb'&&!(e.xr>0);
