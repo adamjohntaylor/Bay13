@@ -189,7 +189,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pb{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:6px}.pb .pl{width:2.4em;color:#51606b}.pb .pbar{flex:1;height:14px;display:block}.pb .pbar i{display:block;height:14px;border-radius:0 4px 4px 0}.pb .pv{min-width:5.2em;text-align:right}.pn{font-size:.8rem;color:#51606b;margin-left:3em}
 .field .zv{font-size:15px;font-weight:800}.field text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
-table.st td:first-child{text-align:left}table.st small{display:block;color:#51606b;font-weight:400}
+tr.tap{cursor:pointer}tr.tap .lk{color:#0b5cad;font-weight:700}p.hint{font-size:.82rem;color:#51606b;margin:2px 0 0}.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}.big b{font-size:3rem;line-height:1;font-weight:800}.big span{color:#51606b;font-weight:600}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#f3f6f4;border-radius:10px;padding:8px 4px;text-align:center}.tiles b{display:block;font-size:1.05rem}.tiles span{display:block;font-size:.72rem;color:#51606b;margin-top:2px}.pb .pl.w{width:5.2em}.split{display:flex;gap:2px;height:14px;margin:8px 0 2px}.split i{display:block;border-radius:4px;min-width:3px}h3.sub{font-size:1rem;margin:14px 0 2px}.field .hv{font-size:11px;font-weight:800;fill:#16212b;stroke:none;pointer-events:none}.field .hv.dk{fill:#fff}.field path[data-tip]{cursor:pointer}.bbb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bbb .bl{min-width:1.7em;text-align:center;padding:3px 4px;border-radius:6px;background:#f3f6f4;font-weight:700;font-size:.88rem}.bbb .bl.f{background:#fde3d4}.bbb .bl.s{background:#cdf1e7}.bbb .bl.w{background:#c62828;color:#fff}.bbb .ovn{font-size:.7rem;color:#51606b;margin-left:4px}table.st td:first-child{text-align:left}table.st small{display:block;color:#51606b;font-weight:400}
 .ovnav{display:flex;align-items:center;gap:8px;margin:6px 0}.ovnav span{flex:1;text-align:center}.ovnav span small{display:block;color:#51606b}.ovnav button{min-width:64px;min-height:52px;font-size:1.5rem;font-weight:800}.ovnav button:disabled,.opt button:disabled{opacity:.35}
 .opt button.wkb{background:#b3261e;border-color:#b3261e;color:#fff}.chip[data-h]{cursor:pointer}
 .field{display:block;width:min(100%,54vh);margin:0 auto}.field .zn{fill:#e9f5ec;stroke:#fff;stroke-width:2}.field .zn.r1{fill:#d3ead9}.field .zn.r2{fill:#bbdcc4}.field .zn.rb{fill:#f1dfae}.field .zn.off{fill:#e9e9e4;stroke-dasharray:3 3}.field path[data-h]{cursor:pointer}.field.pick{width:min(100%,50vh)}.field .zt.in{font-size:11.5px;font-weight:700;pointer-events:none}.field .rn{font-size:9.5px;font-weight:700;fill:#1f4a2c;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.field .zt{font-size:13px;font-weight:700;fill:#16212b;pointer-events:none}.field .pitch{fill:#e3c38e}.field .bat{fill:#16212b}
@@ -584,7 +584,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='35',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='36',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1052,12 +1052,17 @@ function zoneOrder(lh){var rh=[5,6,7,8,1,2,3,4];return lh?rh.slice().reverse():r
 var RING=[0,44,78,108,128];
 /* The field: eight directions, each cut into short, mid-field, deep and the boundary band.
    When picking (o.tap) the field fills the width and the direction names run round the boundary band. */
-function fieldSvg(lh,o){o=o||{};var C=170,R=RING[4],zs=zoneOrder(lh),w1='',t1='',defs='',pick=!!o.tap;
+var HEAT=['#f1f4f2','#dbe9fa','#b3d1f4','#7fb1ec','#1f6fcc','#154f94'];
+function cap1(x){return x.charAt(0).toUpperCase()+x.slice(1);}
+function fieldSvg(lh,o){o=o||{};var C=170,R=RING[4],zs=zoneOrder(lh),w1='',t1='',hx='',defs='',pick=!!o.tap;
   function pt(deg,rad){var a=deg*Math.PI/180;return (C+rad*Math.sin(a)).toFixed(1)+' '+(C-rad*Math.cos(a)).toFixed(1);}
   function seg(i,r0,r1){var a0=i*45,a1=a0+45;return r0?'M'+pt(a0,r1)+'A'+r1+' '+r1+' 0 0 1 '+pt(a1,r1)+'L'+pt(a1,r0)+'A'+r0+' '+r0+' 0 0 0 '+pt(a0,r0)+'Z':'M'+C+' '+C+'L'+pt(a0,r1)+'A'+r1+' '+r1+' 0 0 1 '+pt(a1,r1)+'Z';}
   zs.forEach(function(z,i){var k;
     if(pick&&!o.bd){for(k=0;k<3;k++)(function(k){w1+='<path '+on(function(){o.tap(z,k+1);})+' d="'+seg(i,RING[k],RING[k+1])+'" class="zn r'+k+'"/>';})(k);w1+='<path d="'+seg(i,RING[3],R)+'" class="zn rb off"/>';}
     else if(pick){w1+='<path '+on(function(){o.tap(z,4);})+' d="'+seg(i,0,R)+'" class="zn r1"/><path d="'+seg(i,RING[3],R)+'" class="zn rb" style="pointer-events:none"/>';}
+    else if(o.heat){for(k=0;k<4;k++){var hv=(o.heat[z]||[])[k+1]||0,hi=hv<=0?0:Math.max(1,Math.ceil(5*hv/(o.hmax||1))),hr=k?(RING[k]+RING[k+1])/2:29,ha=(i*45+22.5)*Math.PI/180;
+        w1+='<path d="'+seg(i,RING[k],RING[k+1])+'" class="zn" style="fill:'+HEAT[hi]+'" data-tip="'+esc(cap1(E.DEPTHS[k+1])+', '+E.ZONES[z]+': '+hv+' run'+(hv===1?'':'s')+' from '+((o.hn[z]||[])[k+1]||0)+' shot'+(((o.hn[z]||[])[k+1]||0)===1?'':'s'))+'"/>';
+        if(hv)hx+='<text x="'+(C+hr*Math.sin(ha)).toFixed(1)+'" y="'+(C-hr*Math.cos(ha)+4).toFixed(1)+'" text-anchor="middle" class="hv'+(hi>=4?' dk':'')+'">'+hv+'</text>';}}
     else{for(k=0;k<3;k++)w1+='<path d="'+seg(i,RING[k],RING[k+1])+'" class="zn r'+k+'"/>';w1+='<path d="'+seg(i,RING[3],R)+'" class="zn rb"/>';}
     var mid=i*45+22.5;
     if(pick){var up=mid<90||mid>270,rl=(RING[3]+R)/2+(up?-3.6:3.6);
@@ -1066,7 +1071,7 @@ function fieldSvg(lh,o){o=o||{};var C=170,R=RING[4],zs=zoneOrder(lh),w1='',t1=''
     else{var a=mid*Math.PI/180,lx=(C+(R+20)*Math.sin(a)).toFixed(1),ly=(C-(R+20)*Math.cos(a)).toFixed(1),w=E.ZONES[z].split(' ');if(o.tot)w=w.concat([String(o.tot[z]||0)]);
       t1+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" class="zt">'+w.map(function(x,j){return '<tspan x="'+lx+'" dy="'+(j?'1.05em':(-(w.length-1)*0.5+0.35)+'em')+'"'+(o.tot&&j===w.length-1?' class="zv"':'')+'>'+x+'</tspan>';}).join('')+'</text>';}});
   if(pick&&!o.bd)[['short',27],['mid-field',62],['deep',94]].forEach(function(n){t1+='<text x="'+C+'" y="'+(C+n[1]+3)+'" text-anchor="middle" class="rn">'+n[0]+'</text>';});
-  return '<svg class="field'+(pick?' pick':'')+'" viewBox="'+(pick?'38 38 264 264':'-16 0 372 340')+'" role="img" aria-label="Field, bowler\u2019s end at the top">'+(defs?'<defs>'+defs+'</defs>':'')+w1+'<rect x="'+(C-5)+'" y="'+(C-30)+'" width="10" height="33" rx="2" class="pitch"/>'+(o.marks||'')+'<circle cx="'+C+'" cy="'+C+'" r="4" class="bat"/>'+t1+'</svg>';}
+  return '<svg class="field'+(pick?' pick':'')+'" viewBox="'+(pick?'38 38 264 264':'-16 0 372 340')+'" role="img" aria-label="Field, bowler\u2019s end at the top">'+(defs?'<defs>'+defs+'</defs>':'')+w1+'<rect x="'+(C-5)+'" y="'+(C-30)+'" width="10" height="33" rx="2" class="pitch"/>'+(o.marks||'')+'<circle cx="'+C+'" cy="'+C+'" r="4" class="bat"/>'+hx+t1+'</svg>';}
 /* a batter's hand is kept for the rest of the match, and on the saved team list for later matches */
 function setHand(m,p,lh){if(lh)p.lh=true;else delete p.lh;
   m.teams.forEach(function(t){if(t.players.indexOf(p)<0||t.teamId==null)return;var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];if(!sq)return;
@@ -1392,8 +1397,8 @@ function cardHTML(m){var S=E.summarize(m),h='';
     if(D.carry)h+='<p style="font-size:.85rem">Scoring was picked up at <b>'+D.carry.total+'/'+D.carry.wkts+'</b> after '+D.carry.ov+' overs. Figures up to that point were carried in'+(D.carryGap>0?', with '+D.carryGap+' run'+(D.carryGap===1?'':'s')+' not credited to a batter':'')+'.</p>';
     D.gaps.forEach(function(g){if(g.toBalls>g.fromBalls||g.runs||g.wkts)h+='<p style="font-size:.85rem"><b>Not scored ball by ball:</b> overs '+g.from+' to '+g.to+' ('+g.runs+' run'+(g.runs===1?'':'s')+', '+g.wkts+' wicket'+(g.wkts===1?'':'s')+'), caught up at '+g.score+'.</p>';});
     if(!D.carry&&D.gaps.length&&D.carryGap!==0)h+='<p style="font-size:.85rem">'+D.carryGap+' run'+(D.carryGap===1?' is':'s are')+' not credited to a batter or to extras.</p>';
-    h+='<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
-    D.batOrder.forEach(function(id){var b=D.bat[id];h+='<tr><td>'+nm(m,id)+'<small>'+esc(howOut(m,b))+'</small></td><td><b>'+b.runs+'</b></td><td>'+b.balls+'</td><td>'+b.fours+'</td><td>'+b.sixes+'</td><td>'+(b.balls?(b.runs/b.balls*100).toFixed(0):'-')+'</td></tr>';});
+    h+='<p class="hint">Tap a batter for the full innings.</p><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
+    D.batOrder.forEach(function(id){var b=D.bat[id];h+='<tr class="tap" role="button" tabindex="0" aria-label="'+nm(m,id)+', full innings" '+on(function(){batOpen(i,id);})+'><td><span class="lk">'+nm(m,id)+' \u203a</span><small>'+esc(howOut(m,b))+'</small></td><td><b>'+b.runs+'</b></td><td>'+b.balls+'</td><td>'+b.fours+'</td><td>'+b.sixes+'</td><td>'+(b.balls?(b.runs/b.balls*100).toFixed(0):'-')+'</td></tr>';});
     h+='<tr><td>Extras<small>('+xLine(x)+')</small></td><td><b>'+xt+'</b></td><td colspan="4"></td></tr></table>';
     var dnb=bt.players.filter(function(p){return !D.bat[p.id]&&!p.off;}).map(function(p){return esc(p.name);});
     if(dnb.length)h+='<p style="font-size:.85rem"><b>'+(D.closed?'Did not bat':'Yet to bat')+':</b> '+dnb.join(', ')+'</p>';
@@ -1578,6 +1583,82 @@ function chartsHTML(m){var S=E.summarize(m),bpo=S.inn[0].R.ballsPerOver,h='',W=3
         '<p class="csub">'+nrec+' of '+all+' scoring shots have a direction recorded.'+(pick?(lh?' Left-hander.':' Right-hander.'):' Left-handers are shown as right-handers, off side on the right.')+'</p>';});
     h+='</div>';}
   return h;}
+/* ---------- one batter's innings: every figure, and where the runs went ---------- */
+function batOpen(j,id){var p=document.querySelector('.page');ui.st.bi={j:j,id:id,y:p?p.scrollTop:0};go('batinn');}
+function hbar(label,val,max,col,txt){return '<div class="pb"><span class="pl w">'+label+'</span><span class="pbar"><i style="width:'+(val>0?Math.max(1,Math.round(100*val/(max||1))):0)+'%;background:'+col+'"></i></span><span class="pv">'+txt+'</span></div>';}
+VIEWS.batinn=function(){var m=cm(),bi=ui.st.bi||{},S=E.summarize(m),D=S.inn[bi.j],b=D&&D.bat[bi.id],id=bi.id;
+  var bar='<div class="bar">'+btn('\u2039 Back',function(){var y=bi.y||0;go('card');var p=document.querySelector('.page');if(p)p.scrollTop=y;})+'<div class="mid">'+brand()+'<div class="ttl">Innings</div></div></div>';
+  if(!b)return bar+'<div class="page"><p>That innings is no longer on the scorecard.</p></div>';
+  var po=playerObj(m,id)||{},lh=!!po.lh,rows=D.rows.filter(function(r){return r.ev==='ball';}),faced=rows.filter(function(r){return r.striker===id&&String(r.xtype||'').slice(0,2)!=='wd';}),
+    mine=rows.filter(function(r){return r.striker===id||r.nonStriker===id;}),h=bar+'<div class="page">';
+  /* headline */
+  var scored=0,cnt={0:0,1:0,2:0,3:0,4:0,6:0,o:0},rsum={0:0,1:0,2:0,3:0,4:0,6:0,o:0},bdRuns=0;
+  faced.forEach(function(r){var v=r.runsBat,k=(v===0||v===1||v===2||v===3||v===4||v===6)?v:'o';cnt[k]++;rsum[k]+=v;scored+=v;if(r.bd&&(v===4||v===6))bdRuns+=v;});
+  var first=mine[0],pos=D.batOrder.indexOf(id)+1,fw=null;D.fow.forEach(function(f){if(f.p===id)fw=f;});
+  var line=['No. '+pos+' for '+innName(m,S,bi.j)];
+  if(first&&scored===b.runs&&faced.length===b.balls)line.push('came in at '+(first.score-first.tot)+'/'+(first.wkts-(first.how?1:0)));
+  if(fw)line.push('out at '+fw.score+'/'+fw.n+' ('+fw.ov+' ov)');
+  var mins=null,ta=null,tb=null;mine.forEach(function(r){if(r.at){if(ta==null)ta=r.at;tb=r.at;}});
+  if(ta!=null&&tb>ta){var lost=0;D.delays.forEach(function(d){if(d.end!=null&&d.start>=ta&&d.end<=tb)lost+=(d.end-d.start)/60000;});mins=Math.max(1,Math.round((tb-ta)/60000-lost));}
+  h+='<div class="cbox"><h2>'+nm(m,id)+'</h2><p class="csub">'+esc(howOut(m,b))+' \u00b7 '+(lh?'left':'right')+'-hander<br>'+line.join(' \u00b7 ')+'</p>'+
+    '<div class="big"><b>'+b.runs+(b.status==='batting'||b.status==='retired'?'*':'')+'</b><span>off '+b.balls+' ball'+(b.balls===1?'':'s')+'</span></div><div class="tiles">'+
+    [['4s',b.fours],['6s',b.sixes],['Strike rate',b.balls?(b.runs/b.balls*100).toFixed(1):'\u2013'],['Minutes',mins==null?'\u2013':mins],
+     ['Dot balls',faced.length?cnt[0]+' ('+Math.round(100*cnt[0]/faced.length)+'%)':'\u2013'],['Scoring shots',faced.length?faced.length-cnt[0]:'\u2013'],['In boundaries',scored?bdRuns+' ('+Math.round(100*bdRuns/scored)+'%)':'\u2013'],['Other runs',scored?scored-bdRuns:'\u2013']]
+      .map(function(t){return '<div><b>'+t[1]+'</b><span>'+t[0]+'</span></div>';}).join('')+'</div>';
+  if(faced.length&&(scored!==b.runs||faced.length!==b.balls))h+='<p class="csub" style="margin-top:8px">Only '+scored+' of the '+b.runs+' runs ('+faced.length+' of '+b.balls+' balls) were scored ball by ball in this app, so the charts below cover that part of the innings.</p>';
+  if(mins!=null)h+='<p class="csub" style="margin-top:8px">Minutes run from the first ball after coming in to the last, with breaks and delays taken out.</p>';
+  h+='</div>';
+  if(!faced.length)return h+'<p>'+(b.balls?'These figures were entered as totals, so there is no ball-by-ball detail for this innings.':'No balls faced yet.')+'</p></div>';
+  /* how the runs came */
+  var mxc=1;[0,1,2,3,4,6,'o'].forEach(function(k){mxc=Math.max(mxc,cnt[k]);});
+  h+='<div class="cbox"><h2>How the runs came</h2><p class="csub">Balls faced by what was scored off the bat, with the runs they brought.</p>';
+  [[0,'Dots','#9aa5ad'],[1,'Ones',SER[0]],[2,'Twos',SER[0]],[3,'Threes',SER[0]],[4,'Fours',SER[1]],[6,'Sixes',SER[2]],['o','Other',SER[0]]].forEach(function(x){if(x[0]==='o'&&!cnt.o)return;
+    h+=hbar(x[1],cnt[x[0]],mxc,x[2],'<b>'+cnt[x[0]]+'</b>'+(x[0]===0?'':' \u00b7 '+rsum[x[0]]+' run'+(rsum[x[0]]===1?'':'s')));});
+  h+='</div>';
+  /* the innings as it grew */
+  if(faced.length>1){var W=360,L=30,Rm=12,H=204,T=10,B=40,pw=W-L-Rm,ph=H-T-B,nx=niceTop(faced.length),ny=niceTop(Math.max(1,scored)),run=0,pts=[[0,0]],ms='',next=50,g='';
+    var X=function(v){return (L+pw*v/nx.top).toFixed(1);},Y=function(v){return (T+ph-ph*v/ny.top).toFixed(1);};
+    for(var v=0;v<=ny.top+1e-9;v+=ny.step)g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="gr"/><text x="'+(L-5)+'" y="'+Y(v)+'" dy="4" text-anchor="end" class="ax">'+v+'</text>';
+    for(var u=0;u<=nx.top+1e-9;u+=nx.step)g+='<text x="'+X(u)+'" y="'+(H-24)+'" text-anchor="middle" class="ax">'+u+'</text>';
+    faced.forEach(function(r,i){run+=r.runsBat;pts.push([i+1,run]);while(run>=next){ms+='<circle cx="'+X(i+1)+'" cy="'+Y(run)+'" r="5" fill="#fff" stroke="'+SER[0]+'" stroke-width="2" data-tip="'+next+' reached off '+(i+1)+' balls"/><text x="'+X(i+1)+'" y="'+Y(run)+'" dx="-8" dy="-6" text-anchor="end" class="ax" style="font-weight:700;fill:#16212b">'+next+'</text>';next+=50;}});
+    var lastP=pts[pts.length-1];
+    h+='<div class="cbox"><h2>The innings as it grew</h2><p class="csub">Runs against balls faced. Tap a marker for the detail.</p><svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Runs against balls faced">'+g+
+      '<polyline fill="none" stroke="'+SER[0]+'" stroke-width="2" stroke-linejoin="round" points="'+pts.map(function(p){return X(p[0])+','+Y(p[1]);}).join(' ')+'"/>'+ms+
+      '<circle cx="'+X(lastP[0])+'" cy="'+Y(lastP[1])+'" r="5" fill="'+SER[0]+'" stroke="#fff" stroke-width="2" data-tip="'+lastP[1]+' off '+lastP[0]+' balls'+(b.status==='out'?', out':'')+'"/>'+
+      '<text x="'+((L+W-Rm)/2)+'" y="'+(H-6)+'" text-anchor="middle" class="ax">balls faced</text></svg><div class="tip">'+scored+' off '+faced.length+' balls</div></div>';}
+  /* where the runs went */
+  var shots=faced.filter(function(r){return r.z>0&&r.runsBat>0;}),nshot=faced.filter(function(r){return r.runsBat>0;}).length;
+  if(shots.length){var tot={},marks='',zo=zoneOrder(lh),heat={},hn={},hmax=1,dR=[0,0,0,0,0],dN=[0,0,0,0,0],off=0,leg=0,nd=0;
+    shots.forEach(function(r,i){var sec=zo.indexOf(r.z),v=r.runsBat;tot[r.z]=(tot[r.z]||0)+v;if(r.z>=5)off+=v;else leg+=v;
+      var ang=(sec*45+45*(((i*37)%29)+1)/30)*Math.PI/180,col=v>=6?SER[2]:(v>=4?SER[1]:SER[0]),jit=((i*53)%17)/17,R4=RING[4],
+        len=r.dp===4?R4:(r.dp?RING[r.dp-1]+(RING[r.dp]-RING[r.dp-1])*(0.25+0.5*jit):(v>=6?R4:(v>=4?R4*0.96:R4*(0.4+0.12*v)))),ex=(170+len*Math.sin(ang)).toFixed(1),ey=(170-len*Math.cos(ang)).toFixed(1);
+      marks+='<line x1="170" y1="170" x2="'+ex+'" y2="'+ey+'" stroke="'+col+'" stroke-width="2" stroke-linecap="round"/><circle cx="'+ex+'" cy="'+ey+'" r="3" fill="'+col+'" stroke="#fff" stroke-width="1"/>';
+      if(r.dp){nd++;dR[r.dp]+=v;dN[r.dp]++;heat[r.z]=heat[r.z]||[0,0,0,0,0];hn[r.z]=hn[r.z]||[0,0,0,0,0];heat[r.z][r.dp]+=v;hn[r.z][r.dp]++;hmax=Math.max(hmax,heat[r.z][r.dp]);}});
+    h+='<div class="cbox"><h2>Wagon wheel</h2><p class="csub">Each scoring shot, bowler\u2019s end at the top. A line ends in the ring the ball reached. Numbers are runs to each direction.</p>'+
+      '<div class="lg"><span><i style="background:'+SER[0]+'"></i>1 to 3</span><span><i style="background:'+SER[1]+'"></i>4</span><span><i style="background:'+SER[2]+'"></i>6</span></div>'+fieldSvg(lh,{marks:marks,tot:tot})+
+      '<div class="split" role="img" aria-label="Leg side '+leg+' runs, off side '+off+' runs">'+(lh?'<i style="flex:'+Math.max(off,0.001)+';background:'+SER[0]+'"></i><i style="flex:'+Math.max(leg,0.001)+';background:#9aa5ad"></i>':'<i style="flex:'+Math.max(leg,0.001)+';background:#9aa5ad"></i><i style="flex:'+Math.max(off,0.001)+';background:'+SER[0]+'"></i>')+'</div>'+
+      '<div class="lg" style="justify-content:space-between">'+(lh?'<span><i style="background:'+SER[0]+'"></i>Off side <b>'+off+'</b></span><span><i style="background:#9aa5ad"></i>Leg side <b>'+leg+'</b></span>':'<span><i style="background:#9aa5ad"></i>Leg side <b>'+leg+'</b></span><span><i style="background:'+SER[0]+'"></i>Off side <b>'+off+'</b></span>')+'</div>'+
+      '<p class="csub">'+shots.length+' of '+nshot+' scoring shots have a direction recorded.</p></div>';
+    if(nd){var dm=Math.max(dR[1],dR[2],dR[3],dR[4],1);
+      h+='<div class="cbox"><h2>Scoring areas</h2><p class="csub">Runs to each of the 32 areas of the field: eight directions, each split into short, mid-field, deep and boundary. Darker means more runs. Tap an area for the detail.</p>'+
+        fieldSvg(lh,{heat:heat,hn:hn,hmax:hmax,tot:tot})+'<div class="tip">'+(nd<shots.length?nd+' of '+shots.length+' recorded shots have a distance.':'Tap an area.')+'</div>'+
+        '<div class="lg"><span>Fewer</span>'+HEAT.slice(1).map(function(c){return '<i style="background:'+c+';margin-right:2px"></i>';}).join('')+'<span>More runs</span></div>'+
+        '<h3 class="sub">How far the shots went</h3>'+[1,2,3,4].map(function(d){return hbar(cap1(E.DEPTHS[d]),dR[d],dm,SER[0],'<b>'+dR[d]+'</b> \u00b7 '+dN[d]+' shot'+(dN[d]===1?'':'s'));}).join('')+'</div>';}}
+  else if(nshot)h+='<div class="cbox"><h2>Wagon wheel</h2><p class="csub">No shot directions were recorded for this innings. Turn on the wagon wheel under Match details and rules to record them.</p></div>';
+  /* against each bowler */
+  var bw={},bo=[];faced.forEach(function(r){var x=bw[r.bowler];if(!x){x=bw[r.bowler]={b:0,r:0,d:0,f:0,s:0,w:0};bo.push(r.bowler);}x.b++;x.r+=r.runsBat;if(!r.runsBat)x.d++;if(r.bd&&r.runsBat===4)x.f++;if(r.bd&&r.runsBat===6)x.s++;if(r.how&&r.out===id&&r.how!=='run out')x.w=1;});
+  h+='<div class="cbox"><h2>Against each bowler</h2><table class="st"><tr><th>Bowler</th><th>B</th><th>R</th><th>Dots</th><th>4s</th><th>6s</th><th>SR</th></tr>'+
+    bo.map(function(q){var x=bw[q];return '<tr><td>'+nm(m,q)+(x.w?'<small>took the wicket</small>':'')+'</td><td>'+x.b+'</td><td><b>'+x.r+'</b></td><td>'+x.d+'</td><td>'+x.f+'</td><td>'+x.s+'</td><td>'+(x.r/x.b*100).toFixed(0)+'</td></tr>';}).join('')+'</table></div>';
+  /* partnerships */
+  var pl=D.pships.filter(function(p){return (p.a===id||p.b===id)&&(p.why==='wkt'||p.runs||p.balls);}).map(function(p){return {n:p.wkt,runs:p.runs,balls:p.balls,o:p.a===id?p.b:p.a,live:false};});
+  if((D.striker===id||D.nonStriker===id)&&!D.closed)pl.push({n:D.wkts+1,runs:D.pship.runs,balls:D.pship.balls,o:D.striker===id?D.nonStriker:D.striker,live:true});
+  if(pl.length){var pm=1;pl.forEach(function(p){pm=Math.max(pm,p.runs);});
+    h+='<div class="cbox"><h2>Partnerships</h2><p class="csub">Runs the pair added together, with balls in brackets.</p>'+pl.map(function(p){return hbar(ord(p.n),p.runs,pm,SER[0],'<b>'+p.runs+'</b> ('+p.balls+')'+(p.live?'*':''))+'<div class="pn">with '+(p.o?lastName(m,p.o):'the next batter')+'</div>';}).join('')+'</div>';}
+  /* ball by ball */
+  var seq='';D.overs.forEach(function(o){var bs=o.balls.filter(function(x){return x.k!=null&&x.s===id&&!/wd/.test(x.lab);});if(!bs.length)return;
+    seq+='<span class="ovn">'+o.no+'</span>'+bs.map(function(x){return '<span class="bl'+(x.w?' w':(x.kind==='b4'?' f':(x.kind==='b6'?' s':'')))+'">'+esc(x.lab)+'</span>';}).join('');});
+  if(seq)h+='<div class="cbox"><h2>Ball by ball</h2><p class="csub">Every ball faced, in order. The small number is the over.</p><div class="bbb">'+seq+'</div></div>';
+  return h+'</div>';};
 VIEWS.charts=function(){var m=cm();return head('Charts','card')+'<div class="page">'+chartsHTML(m)+'</div>';};
 /* ---------- player statistics across the matches stored on this phone ---------- */
 function buildStats(){var T={};
