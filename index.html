@@ -478,7 +478,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='21',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='22',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -835,8 +835,14 @@ function rainInto(why,plan){var m=cm(),now=Date.now();curInn(m).ev.push({t:'resu
 function linkedRain(m,D){var r=D.rain,p=D.delays[D.delays.length-2];if(!r||r.plan==null||!p||p.why!=='rain'||p.end==null||p.less)return null;
   var ev=curInn(m).ev;for(var i=p.rk+1;i<r.k;i++)if(ev[i].t==='ball')return null;return p;}
 function mins(ms){return Math.max(0,Math.round(ms/60000));}
-function resumePlay(){var m=cm(),D=curD(),r=D.rain,now=Date.now(),p=linkedRain(m,D);
-  if(!p||(now-r.start)<=(r.plan+1)*60000){push({t:'resume',at:now},'ok');return;}
+function resumePlay(){var m=cm(),D=curD(),r=D.rain,now=Date.now(),p=linkedRain(m,D),due=r.plan!=null?r.start+r.plan*60000:null;
+  /* pressed before the interval is over, to get set up: record the whole interval or stop it here */
+  if(due!=null&&due-now>=60000){var nm=breakName(r),lo=nm.toLowerCase(),lf=Math.ceil((due-now)/60000);
+    sheet(function(){return '<h3>Full '+lo+', or cut short?</h3><p>'+nm+' began at <b>'+esc(tm(r.start))+'</b> and is due to end at <b>'+esc(tm(due))+'</b>, in '+lf+' minute'+(lf===1?'':'s')+'.</p><div class="opt one">'+
+      btn('Full '+lo+'<small>play resumes on time at '+esc(tm(due))+' \u00b7 '+r.plan+' min recorded</small>',function(){push({t:'resume',at:due},'ok');},'pri')+
+      btn('Cut short<small>play is resuming now, '+esc(tm(now))+' \u00b7 '+mins(now-r.start)+' min recorded</small>',function(){push({t:'resume',at:now},'ok');})+
+      '</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';});return;}
+  if(!p||(now-r.start)<=(r.plan+1)*60000){push({t:'resume',at:(due!=null&&due>now)?due:now},'ok');return;}
   var nm2=breakName(r).toLowerCase(),total=mins(now-p.start),rainAdj=Math.max(0,total-r.plan);
   sheet(function(){return '<h3>Apply the usual '+nm2+' break?</h3><p>Rain stopped play at <b>'+esc(tm(p.start))+'</b> and '+nm2+' was taken at <b>'+esc(tm(r.start))+'</b>. Play is resuming now, '+total+' minutes after it stopped.</p><div class="opt one">'+
     btn('Yes: '+nm2+' '+r.plan+' min, rain delay '+rainAdj+' min',function(){var x=curInn(m).ev[p.rk],old={k:p.rk,at:x.at};if(x.mins!=null)old.mins=x.mins;
@@ -1122,7 +1128,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p>'+
-  '<p><b>Break in play</b>, under <b>Other</b>, records rain, lunch, tea and, in a multi-day match, stumps. Other is also on the next-bowler and next-batter screens, so a break can be recorded at the change of an over. Each break records the time play stopped and the score, and runs a clock until you press Resume play. Lunch and tea start with their standard length, 40 and 20 minutes unless changed in the rules, and show when play is due back. Every time, and the minutes, can be edited afterwards from the same place.</p>'+
+  '<p><b>Break in play</b>, under <b>Other</b>, records rain, lunch, tea and, in a multi-day match, stumps. Other is also on the next-bowler and next-batter screens, so a break can be recorded at the change of an over. Each break records the time play stopped and the score, and runs a clock until you press Resume play. If you press Resume play before lunch or tea is over, to get set up, the app asks whether to record the full interval, with play resuming on time, or to cut it short at the time you pressed. Lunch and tea start with their standard length, 40 and 20 minutes unless changed in the rules, and show when play is due back. Every time, and the minutes, can be edited afterwards from the same place.</p>'+
   '<p>If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p>'+
   '<p>For a break taken between innings, start the next innings first, then record the break before the first ball.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
