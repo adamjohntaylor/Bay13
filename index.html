@@ -568,7 +568,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='29',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='30',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1004,8 +1004,9 @@ function rainPanel(m,D,S){var r=D.rain,st=r.why==='stumps',plan=r.plan;
     (plan!=null?'<br>'+plan+' minutes. Play is due to resume at <b>'+esc(tm(r.start+plan*60000))+'</b>.':'')+'</p>';
   if(!st)h+='<div class="rclock" id="rainT" data-start="'+r.start+'">'+dur(Date.now()-r.start)+'</div><p class="rsub">off the field'+(plan!=null?' \u00b7 <span id="rainL" data-due="'+(r.start+plan*60000)+'">'+left(r.start+plan*60000)+'</span>':'')+'</p>';
   h+='<div class="opt one">'+btn(st?'Start of play \u2013 day '+(S.day+1):'Resume play',resumePlay,'pri')+'</div>';
-  if(r.why==='rain')h+='<div class="lbl">Or the players go straight to an interval</div><div class="opt">'+
-    btn('Lunch taken<small>'+D.R.lunchMins+' minutes</small>',function(){rainInto('lunch',D.R.lunchMins);})+btn('Tea taken<small>'+D.R.teaMins+' minutes</small>',function(){rainInto('tea',D.R.teaMins);})+'</div>';
+  var gone=ivGone(S);
+  if(r.why==='rain'&&!(gone.lunch&&gone.tea))h+='<div class="lbl">Or the players go straight to an interval</div><div class="opt'+(gone.lunch||gone.tea?' one':'')+'">'+
+    (gone.lunch?'':btn('Lunch taken<small>'+D.R.lunchMins+' minutes</small>',function(){rainInto('lunch',D.R.lunchMins);}))+(gone.tea?'':btn('Tea taken<small>'+D.R.teaMins+' minutes</small>',function(){rainInto('tea',D.R.teaMins);}))+'</div>';
   if(plan!=null)h+='<div class="lbl">Or it is raining when '+breakName(r).toLowerCase()+' ends</div><div class="opt one">'+
     btn((linkedRain(m,D)?'Rain continues':'Rain delay follows')+'<small>'+breakName(r).toLowerCase()+' ends at '+esc(tm(r.start+plan*60000))+', rain delay from then</small>',function(){rainAfter(r.start+plan*60000);})+'</div>';
   return h+'<div class="foot">'+btn('Undo',undo)+btn('Edit',function(){rainEdit(D.delays.length-1);})+'</div></div>';}
@@ -1031,10 +1032,12 @@ function resumePlay(){var m=cm(),D=curD(),r=D.rain,now=Date.now(),p=linkedRain(m
     btn('No: keep '+nm2+' '+mins(now-r.start)+' min, rain delay '+p.mins+' min',function(){push({t:'resume',at:now},'ok');})+
     '</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';});}
 function left(due){var d=due-Date.now();return d>=0?dur(d)+' left':dur(-d)+' over';}
+/* intervals already taken today: lunch goes once taken, and tea being taken removes both */
+function ivGone(S){var t={};S.breaks.forEach(function(b){if(b.day===S.day)t[b.d.why]=1;});return {lunch:!!(t.lunch||t.tea),tea:!!t.tea};}
 function rainSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],R=D.R,h='<h3>Break in play</h3>';
   function go2(why,plan){var e={t:'rain',at:Date.now()};if(why!=='rain')e.why=why;if(plan!=null)e.plan=plan;push(e,'ok');}
   if(!D.rain&&!D.closed){h+='<div class="opt">'+btn('Rain<small>stopped play</small>',function(){go2('rain');},'pri')+
-    btn('Lunch<small>'+R.lunchMins+' minutes</small>',function(){go2('lunch',R.lunchMins);})+btn('Tea<small>'+R.teaMins+' minutes</small>',function(){go2('tea',R.teaMins);})+
+    (ivGone(S).lunch?'':btn('Lunch<small>'+R.lunchMins+' minutes</small>',function(){go2('lunch',R.lunchMins);}))+(ivGone(S).tea?'':btn('Tea<small>'+R.teaMins+' minutes</small>',function(){go2('tea',R.teaMins);}))+
     (m.multi?btn('Stumps<small>end of day '+S.day+'</small>',function(){go2('stumps');}):'')+'</div><p style="font-size:.85rem">The clock starts when you press. Times can be edited afterwards.</p>';}
   if(D.delays.length){h+='<div class="lbl">Breaks this innings</div>';
     D.delays.forEach(function(d,i){h+='<div class="rowbtn"><span class="nm" style="white-space:normal;font-weight:500">'+delayLine(d)+'</span>'+btn('Edit',function(){rainEdit(i);})+'</div>';});}
@@ -1065,8 +1068,8 @@ function chainVals(){var c=ui.st.ch,f=ui.form,v={w:(f.ch_w==='lunch'||f.ch_w==='
   return v;}
 function chainSheet(){var c=ui.st.ch,f=ui.form,R=curD().R;
   if(f.ch_w!==ui.st.chW){ui.st.chW=f.ch_w;if(f.ch_w){f.ch_p=String(f.ch_w==='lunch'?R.lunchMins:R.teaMins);if(!f.ch_b)f.ch_b=hhmm(Math.max(c.a,Math.min(Date.now(),c.r!=null?c.r:Date.now())));}}
-  var v=chainVals(),nmI=v.w==='lunch'?'Lunch':'Tea',h='<h3>Edit rain delay</h3><p>'+c.score+' after '+c.ov+' overs.</p>'+chTime('ch_a','Rain stopped play at')+
-    fSel('ch_w','Interval taken during the delay',[['','None'],['lunch','Lunch'],['tea','Tea']],true);
+  var gn=ivGone(E.summarize(cm())),v=chainVals(),nmI=v.w==='lunch'?'Lunch':'Tea',h='<h3>Edit rain delay</h3><p>'+c.score+' after '+c.ov+' overs.</p>'+chTime('ch_a','Rain stopped play at')+
+    fSel('ch_w','Interval taken during the delay',[['','None']].concat((!gn.lunch||c.w==='lunch')?[['lunch','Lunch']]:[],(!gn.tea||c.w==='tea')?[['tea','Tea']]:[]),true);
   if(v.w||f.ch_w){h+='<div class="two">'+chTime('ch_b',nmI+' was taken at')+'<label class="fld"><span>Length (minutes)</span><input type="number" inputmode="numeric" data-f="ch_p" data-rr="1" value="'+esc(f.ch_p||'')+'"></label></div>';
     if(!v.err&&v.due!=null){var cont=(c.r!=null)?(v.r>v.due+30000):(Date.now()>=v.due);
       h+='<div class="box" style="font-size:.95rem">'+nmI+' ends at <b>'+esc(tm(v.due))+'</b>, '+v.p+' minutes after it was taken.<br>'+
