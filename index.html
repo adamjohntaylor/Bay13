@@ -15,7 +15,8 @@
 html,body{margin:0;height:100%;font-family:system-ui,Roboto,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior:none}
 body{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 input,textarea,select{user-select:text;-webkit-user-select:text;font:inherit;color:inherit}
-#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
+html,body{overflow:hidden}
+#app{height:100vh;height:100dvh;height:var(--appH,100dvh);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
 button{font:inherit;color:inherit;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #0003,0 2px 0 #0002;touch-action:manipulation;cursor:pointer;padding:6px 10px}
 button:active{filter:brightness(.8);transform:scale(.96)}
 button[disabled],button.dis{opacity:.4}
@@ -582,7 +583,7 @@ root.Engine={ZONES:ZONES,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLE
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='33',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='34',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1652,6 +1653,11 @@ try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
   else go('home');
   try{history.pushState({cs:1},'');}catch(e){}});}catch(e){}
 load();
+/* size the screen to the area the phone reports as visible, so nothing is left to scroll and the scoring buttons take up the slack */
+function fitApp(){try{var vv=window.visualViewport,h=Math.floor(vv&&vv.height?vv.height:window.innerHeight);if(h>200)document.documentElement.style.setProperty('--appH',h+'px');
+  if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}catch(e){}}
+fitApp();window.addEventListener('resize',fitApp);window.addEventListener('orientationchange',function(){setTimeout(fitApp,250);});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitApp);window.visualViewport.addEventListener('scroll',fitApp);}
 if(hosted&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(function(){});
   navigator.serviceWorker.ready.then(function(){offlineReady=true;if(ui.view==='home'&&!ui.sheet)render();}).catch(function(){});
