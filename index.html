@@ -568,7 +568,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='28',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='29',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1039,7 +1039,50 @@ function rainSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],R=D.R,h
   if(D.delays.length){h+='<div class="lbl">Breaks this innings</div>';
     D.delays.forEach(function(d,i){h+='<div class="rowbtn"><span class="nm" style="white-space:normal;font-weight:500">'+delayLine(d)+'</span>'+btn('Edit',function(){rainEdit(i);})+'</div>';});}
   return h+'<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
-function rainEdit(i){var D=curD(),d=D.delays[i];if(!d)return;ui.form.rs=hhmm(d.start);ui.form.re=d.end?hhmm(d.end):'';ui.form.rm=d.end?String(d.mins):'';ui.form.rp=d.plan!=null?String(d.plan):'';
+/* ---------- one editor for a rain delay and any lunch or tea taken during it ---------- */
+function chainOf(D,i){var ds=D.delays,s=i,e=i;if(!ds[i])return null;
+  function adj(a,b){return a&&b&&a.rk!=null&&b.k===a.rk+1;}
+  while(s>0&&adj(ds[s-1],ds[s]))s--;while(e<ds.length-1&&adj(ds[e],ds[e+1]))e++;
+  var c=ds.slice(s,e+1),iv=c[1]&&(c[1].why==='lunch'||c[1].why==='tea');
+  if(c[0].why!=='rain'||c[0].after||c.length>3||(c.length>1&&!iv)||(c.length===3&&c[2].why!=='rain'))return null;
+  var k0=c[0].k,k1=k0;c.forEach(function(d){k1=Math.max(k1,d.rk!=null?d.rk:d.k);});
+  var ev=curInn(cm()).ev;for(var k=k0;k<=k1;k++)if(ev[k].t!=='rain'&&ev[k].t!=='resume')return null;
+  var last=c[c.length-1],o={k0:k0,k1:k1,a:c[0].start,w:'',b:null,p:null,r:null,score:c[0].score,ov:c[0].ov};
+  if(c.length===1)o.r=c[0].end;
+  else{o.w=c[1].why;o.b=c[1].start;o.p=c[1].plan;o.r=c.length===3?last.end:(c[0].less?c[0].end:c[1].end);}
+  return o;}
+function chainEdit(c){var f=ui.form,R=curD().R;ui.st.ch=c;f.ch_a=hhmm(c.a);f.ch_w=c.w;f.ch_b=c.b!=null?hhmm(c.b):'';f.ch_p=c.p!=null?String(c.p):'';f.ch_r=c.r!=null?hhmm(c.r):'';ui.st.chW=c.w;sheet(chainSheet);}
+function chTime(k,l){return '<label class="fld"><span>'+l+'</span><input type="time" data-f="'+k+'" data-rr="1" value="'+esc(ui.form[k]||'')+'"></label>';}
+function chainVals(){var c=ui.st.ch,f=ui.form,v={w:(f.ch_w==='lunch'||f.ch_w==='tea')?f.ch_w:'',err:''};
+  v.a=setHM(c.a,f.ch_a);if(v.a==null){v.err='Enter the time rain stopped play.';return v;}
+  if(v.w){v.b=setHM(v.a,f.ch_b);v.p=Math.round(Number(f.ch_p));
+    if(v.b==null){v.err='Enter the time '+v.w+' was taken.';return v;}
+    if(!(v.p>0)||v.p>600){v.err='Enter the length of '+v.w+' in minutes.';return v;}
+    if(v.b<v.a){v.err=(v.w==='lunch'?'Lunch':'Tea')+' cannot be taken before rain stopped play.';return v;}
+    v.due=v.b+v.p*60000;}
+  if(c.r!=null){v.r=setHM(v.a,f.ch_r);if(v.r==null){v.err='Enter the time play resumed.';return v;}
+    if(v.r<(v.w?v.b:v.a)){v.err='Play cannot resume before it stopped.';return v;}}
+  return v;}
+function chainSheet(){var c=ui.st.ch,f=ui.form,R=curD().R;
+  if(f.ch_w!==ui.st.chW){ui.st.chW=f.ch_w;if(f.ch_w){f.ch_p=String(f.ch_w==='lunch'?R.lunchMins:R.teaMins);if(!f.ch_b)f.ch_b=hhmm(Math.max(c.a,Math.min(Date.now(),c.r!=null?c.r:Date.now())));}}
+  var v=chainVals(),nmI=v.w==='lunch'?'Lunch':'Tea',h='<h3>Edit rain delay</h3><p>'+c.score+' after '+c.ov+' overs.</p>'+chTime('ch_a','Rain stopped play at')+
+    fSel('ch_w','Interval taken during the delay',[['','None'],['lunch','Lunch'],['tea','Tea']],true);
+  if(v.w||f.ch_w){h+='<div class="two">'+chTime('ch_b',nmI+' was taken at')+'<label class="fld"><span>Length (minutes)</span><input type="number" inputmode="numeric" data-f="ch_p" data-rr="1" value="'+esc(f.ch_p||'')+'"></label></div>';
+    if(!v.err&&v.due!=null){var cont=(c.r!=null)?(v.r>v.due+30000):(Date.now()>=v.due);
+      h+='<div class="box" style="font-size:.95rem">'+nmI+' ends at <b>'+esc(tm(v.due))+'</b>, '+v.p+' minutes after it was taken.<br>'+
+        (cont?'The rain delay continues from <b>'+esc(tm(v.due))+'</b>'+(c.r!=null?' until play resumed.':'.'):(c.r!=null?'Play resumed without a further delay.':nmI+' is still on; the rain delay will continue from then if it is still raining.'))+'</div>';}}
+  if(c.r!=null)h+=chTime('ch_r','Play resumed at');
+  if(v.err)h+='<div class="cyl bad">\u2717 '+esc(v.err)+'</div>';
+  return h+'<div class="opt">'+btn('Save',chainSave,'pri')+btn('Cancel',closeSheet)+'</div>';}
+function chainSave(){var c=ui.st.ch,v=chainVals(),m=cm(),ev=curInn(m).ev,out;
+  if(v.err){toast(v.err);buzz('err');return;}
+  out=[{t:'rain',at:v.a}];
+  if(!v.w){if(c.r!=null)out.push({t:'resume',at:v.r});}
+  else{out.push({t:'resume',at:v.b},{t:'rain',at:v.b,why:v.w,plan:v.p});
+    if(c.r!=null){if(v.r>v.due+30000)out.push({t:'resume',at:v.due},{t:'rain',at:v.due,after:v.w,cont:true},{t:'resume',at:v.r});else out.push({t:'resume',at:v.r});}
+    else if(Date.now()>=v.due)out.push({t:'resume',at:v.due},{t:'rain',at:v.due,after:v.w,cont:true});}
+  ev.splice.apply(ev,[c.k0,c.k1-c.k0+1].concat(out));save();buzz('ok');toast('Saved');ui.sheet=null;render();}
+function rainEdit(i){var D=curD(),d=D.delays[i];if(!d)return;var ch=chainOf(D,i);if(ch){chainEdit(ch);return;}ui.form.rs=hhmm(d.start);ui.form.re=d.end?hhmm(d.end):'';ui.form.rm=d.end?String(d.mins):'';ui.form.rp=d.plan!=null?String(d.plan):'';
   ui.st.re={i:i,rs0:ui.form.rs,re0:ui.form.re,rm0:ui.form.rm};sheet(rainEditSheet);}
 function rainEditSheet(){var m=cm(),D=curD(),st=ui.st.re,d=D.delays[st.i];
   if(!d)return '<h3>Break in play</h3><div class="foot">'+btn('Close',closeSheet)+'</div>';
@@ -1420,7 +1463,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p>'+
   '<p><b>Break in play</b>, under <b>Other</b>, records rain, lunch, tea and, in a multi-day match, stumps. Other is also on the next-bowler and next-batter screens, so a break can be recorded at the change of an over. Each break records the time play stopped and the score, and runs a clock until you press Resume play. If you press Resume play before lunch or tea is over, to get set up, the app asks whether to record the full interval, with play resuming on time, or to cut it short at the time you pressed. Lunch and tea start with their standard length, 40 and 20 minutes unless changed in the rules, and show when play is due back. Every time, and the minutes, can be edited afterwards from the same place.</p>'+
-  '<p>If it is still raining when lunch or tea ends, press <b>Rain continues</b> on the interval screen: the interval is recorded at its usual length and a rain delay starts from that moment, marked as continuing after lunch or tea with the time the interval was taken. If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p>'+
+  '<p>To correct the times of a rain delay, press <b>Edit</b>: enter when rain stopped play and, if lunch or tea was taken during the delay, when it was taken and how long it was. The app ends the interval that many minutes later and continues the rain delay from then. If it is still raining when lunch or tea ends, press <b>Rain continues</b> on the interval screen: the interval is recorded at its usual length and a rain delay starts from that moment, marked as continuing after lunch or tea with the time the interval was taken. If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p>'+
   '<p>For a break taken between innings, start the next innings first, then record the break before the first ball.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Corrections</h2><p>Menu \u2192 <b>Correct a batter</b> moves a whole innings to the right player. Menu \u2192 <b>Correct a bowler</b> changes who bowled one over. Menu \u2192 <b>Team lists</b> renames a player or brings in a substitute.</p>'+
