@@ -106,7 +106,7 @@ button[disabled],button.dis{opacity:.4}
 .prow .pn{color:var(--mut);font-weight:700;font-size:.85rem;text-align:right}
 .prow .px{min-height:44px;padding:0;background:#e7ece8;font-weight:700}
 .prow.hd span{font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}
 .warn{background:#fde2e1;border:1.5px solid var(--red);color:#7a1414;border-radius:10px;padding:8px 10px;font-weight:600;margin:8px 0}
 .ok{color:var(--g2);font-weight:700}
@@ -590,7 +590,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='50',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='51',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -2036,7 +2036,7 @@ VIEWS.rules=function(){var isM=ui.rulesFor==='match',h=head(isM?'Match details a
   h+='<div class="box"><div class="lbl">Batting and bowling limits</div>'+fNum('r_battersPerSide','Batters per side (innings ends one wicket short of this)')+
     '<div class="two">'+fNum('r_retireAtRuns','Retire at this score (0 = off)')+fNum('r_retireAtBalls','Retire after balls faced (0 = off)')+'</div>'+fChk('r_retiredCanReturn','Retired batters may come back in')+
     fNum('r_maxOversPerBowler','Most overs per bowler (0 = no limit)')+'</div>';
-  h+='<div class="box"><div class="lbl">Intervals</div><div class="two">'+fNum('r_lunchMins','Lunch (minutes)')+fNum('r_teaMins','Tea (minutes)')+'</div><div class="two">'+fNum('r_dinnerMins','Dinner (minutes)')+fNum('r_inningsMins','Change of innings (minutes)')+'</div><div class="two">'+fNum('r_drinksMins','Drinks (minutes)')+'<span></span></div></div>';
+  h+='<div class="box"><div class="lbl">Intervals</div><div class="two">'+fNum('r_lunchMins','Lunch (minutes)')+fNum('r_teaMins','Tea (minutes)')+'</div><div class="two">'+fNum('r_dinnerMins','Dinner (minutes)')+fNum('r_inningsMins','Change of innings (min)')+'</div><div class="two">'+fNum('r_drinksMins','Drinks (minutes)')+'<span></span></div></div>';
   h+='<div class="box"><div class="lbl">Results</div>'+fNum('r_followOnLead','Lead needed to enforce the follow-on')+
     fSel('r_rainRule','Rain rule for revised targets',[['runrate','Run rate'],['dls','Duckworth\u2013Lewis\u2013Stern, Standard Edition'],['manual','Target entered by hand']])+fNum('r_g50','G50 (for DLS)')+'</div>';
   if(!isM)h+='<div class="box"><div class="lbl">This phone</div>'+fChk('u_haptics','Vibrate on every button press')+fChk('u_sound','Click sound')+fChk('u_awake','Keep the screen on while scoring')+'</div>';
