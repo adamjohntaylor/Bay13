@@ -402,7 +402,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='13',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='14',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -478,7 +478,7 @@ function boom(n,rect){clearTimeout(boomT);
   var x=rect?rect.left+rect.width/2:window.innerWidth/2,y=rect?rect.top+rect.height/2:window.innerHeight/2;
   boomEl.className='';boomEl.style.transformOrigin=Math.round(x)+'px '+Math.round(y)+'px';
   boomEl.innerHTML=n===0?'<span class="bdot" role="img" aria-label="Dot ball"></span>':'<span class="bnum">'+n+'</span>';
-  void boomEl.offsetWidth;boomEl.className='on k'+n;boomT=setTimeout(boomOff,2000);}
+  void boomEl.offsetWidth;boomEl.className='on k'+n;boomT=setTimeout(boomOff,1500);}
 boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
 function run(n,el){if(!tapOK())return;var rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
   push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));boom(n,rect);}
@@ -937,7 +937,7 @@ VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){
 
 /* ---------- help ---------- */
 VIEWS.help=function(){return head('Help')+'<div class="page">'+
-  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen for two seconds to confirm it; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen for a second and a half to confirm it; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
   '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
