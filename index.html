@@ -584,7 +584,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='41',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='42',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -952,13 +952,39 @@ function keypad(){
     '<button class="kx" '+on(function(){sheet(function(){return byeSheet('lb');});})+' aria-label="Leg bye"><span class="two-line">Leg<br>bye</span></button></div>'+
     '<div class="row"><button class="kw" '+on(function(){ui.st.w={step:'how'};sheet(wicketSheet);})+'>WICKET</button>'+
     '<button class="ko" '+on(function(){sheet(otherSheet);})+'>Other</button><button class="ku" '+on(undo)+'>Undo</button></div></div>';}
+/* ---------- the wrong team is shown as batting ---------- */
+function batSwitch(m){var n=m.innings.length,inn=curInn(m),ips=Number(m.ips)||1,to=1-inn.bat,cnt=[0,0],o={ok:false,to:to,from:inn.bat};
+  if(m.done||!n)return o;m.innings.forEach(function(x,i){cnt[i===n-1?to:x.bat]++;});if(cnt[0]>ips||cnt[1]>ips)return o;
+  var evs=inn.ev.concat(inn.hold||[]);o.ok=true;o.scored=evs.some(function(e){return e.t==='ball'||e.t==='ret'||e.t==='carry'||e.t==='pen'||e.t==='end';});
+  o.chosen=evs.some(function(e){return e.t==='bat'||e.t==='bowl';});
+  /* players are matched by position in the two team lists */
+  var A=m.teams[inn.bat].players,B=m.teams[to].players,map={},need=[0,0];
+  A.forEach(function(p,i){map[p.id]={i:i,t:0};});B.forEach(function(p,i){map[p.id]={i:i,t:1};});
+  o.map=function(id){var x=map[id];if(!x)return id;var other=x.t?A:B;return other[x.i]?other[x.i].id:null;};
+  (function walk(v){if(typeof v==='string'){var x=map[v];if(x)need[1-x.t]=Math.max(need[1-x.t],x.i+1);}else if(v&&typeof v==='object')for(var k in v)walk(v[k]);})(evs);
+  o.short=o.scored?(need[0]>A.length?{team:inn.bat,need:need[0],has:A.length}:(need[1]>B.length?{team:to,need:need[1],has:B.length}:null)):null;
+  return o;}
+function batSwitchAsk(){var m=cm(),o=batSwitch(m);if(!o.ok){toast('The batting team cannot be changed for this innings');return;}
+  var a=esc(m.teams[o.from].name),b=esc(m.teams[o.to].name);
+  if(o.short){sheet(function(){return '<h3>Change the batting team</h3><p>To move the scoring across, <b>'+esc(m.teams[o.short.team].name)+'</b> needs at least '+o.short.need+' players in its list and has '+o.short.has+'. Add players under Team lists in the Menu, then try again.</p><div class="opt one">'+btn('Close',closeSheet)+'</div>';});return;}
+  sheet(function(){return '<h3>Change the batting team</h3><p><b>'+b+'</b> will bat this innings instead of '+a+'.</p>'+
+    (o.scored?'<p>The scoring so far is kept and moved across. Each player is matched by position in the team lists: the first player listed for '+a+' becomes the first listed for '+b+', and so on, for batters, bowlers and fielders alike. Afterwards, fix any names with <b>Correct a batter</b> and <b>Correct a bowler</b> in the Menu.</p>'
+      :(o.chosen?'<p>The batters and bowler chosen so far are cleared, so you pick them again.</p>':''))+
+    '<p style="font-size:.9rem">Doing this again changes it back.</p><div class="opt">'+btn('Cancel',closeSheet)+btn(b+' to bat',batSwitchDo,'pri')+'</div>';});}
+function batSwitchDo(){var m=cm(),o=batSwitch(m),inn=curInn(m);if(!o.ok||o.short){closeSheet();return;}
+  function fix(list){if(!o.scored)return list.filter(function(e){return e.t!=='bat'&&e.t!=='bowl'&&e.t!=='swap';});
+    (function walk(v){for(var k in v){var x=v[k];if(typeof x==='string'){var y=o.map(x);if(y)v[k]=y;}else if(x&&typeof x==='object')walk(x);}})(list);return list;}
+  inn.ev=fix(inn.ev);if(inn.hold)inn.hold=fix(inn.hold);inn.bat=o.to;
+  var tossNote='';if(m.innings.length===1&&m.toss&&tossFirst(m.toss.w,m.toss.d)!==inn.bat){m.toss.d=m.toss.d==='bowl'?'bat':'bowl';tossNote='. Toss now reads: '+m.teams[m.toss.w].name+' chose to '+(m.toss.d==='bowl'?'bowl':'bat');}
+  ui.st.cyDraft=null;save();ui.sheet=null;buzz('ok');render();toast(m.teams[o.to].name+' now batting'+tossNote);}
 function batterPanel(m,D){
   var av=D.available(),t=D.batOrder.length===0?'Opening batter \u2013 facing first ball':(D.batOrder.length===1?'Opening batter \u2013 non-striker':'Next batter in'),fresh=curInn(m).ev.length===0;
   var le=curInn(m).ev,li=le.length-1;while(li>=0&&le[li].t==='bat')li--;
   if(li>=0&&le[li].t==='carry')t=(D.striker==null&&D.nonStriker==null)?'Batter on strike':'Batter at the other end';
   var h='<div class="panel"><h3>'+t+'</h3><div class="opt pick'+(av.length>8?' three':'')+'">';
   av.forEach(function(a){var b=D.bat[a.id];h+=btn(nm(m,a.id)+(a.retired?'<small>retired, '+b.runs+' ('+b.balls+')</small>':''),function(){push({t:'bat',p:a.id},'ok');});});
-  h+='</div>'+(fresh?'<div class="opt one">'+btn((ui.st.cyDraft?'Back to the carried-in position':'Start part-way through')+'<small>carry in the score so far, then score on</small>',carryOpen)+'</div>':'')+'<div class="foot">'+btn('Undo',undo)+btn('Other',function(){sheet(otherSheet);})+(D.batOrder.length>=2?btn('No batter \u2013 end innings',function(){push({t:'end',why:'allout'},'over');}):'')+'</div></div>';return h;}
+  var bs=fresh?batSwitch(m):null;
+  h+='</div>'+(fresh?'<div class="opt'+(bs.ok?'':' one')+'">'+btn((ui.st.cyDraft?'Back to the carried-in position':'Start part-way through')+'<small>carry in the score so far'+(bs.ok?'':', then score on')+'</small>',carryOpen)+(bs.ok?btn('Wrong team batting?<small>change to '+esc(m.teams[bs.to].name)+'</small>',batSwitchAsk):'')+'</div>':'')+'<div class="foot">'+btn('Undo',undo)+btn('Other',function(){sheet(otherSheet);})+(D.batOrder.length>=2?btn('No batter \u2013 end innings',function(){push({t:'end',why:'allout'},'over');}):'')+'</div></div>';return h;}
 function bowlerPanel(m,D,mid){
   var R=D.R,bpo=R.ballsPerOver,any=ui.st.anyBowler,h='<div class="'+(mid?'':'panel')+'"><h3>'+(mid?'Replacement bowler (rest of this over)':'Bowler for over '+(D.overNo+1))+'</h3><div class="opt pick'+(m.teams[D.bowlIdx].players.filter(function(p){return !p.off;}).length>8?' three':'')+'">';
   m.teams[D.bowlIdx].players.forEach(function(p){if(p.off)return;var b=D.bowl[p.id],note=b?figs(b,bpo):'',dis=false;
@@ -1293,6 +1319,7 @@ function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m
   var gp=openGap(D);if(live&&gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+' were not scored</small>',function(){backfillAsk(gp);});
   if(curInn(m).hold)h+=btn('Finish backfilling<small>bring back the later scoring</small>',function(){backfillFinish(false);});
   h+=btn('Team lists<small>rename a player, substitute, add or drop</small>',function(){ui.st.tl={team:D.batIdx};sheet(teamListSheet);});
+  if(batSwitch(m).ok)h+=btn('Change the batting team<small>'+esc(m.teams[D.batIdx].name)+' is shown as batting this innings</small>',batSwitchAsk);
   if(live&&m.format==='limited')h+=btn('Reduce overs<small>rain or late start</small>',function(){ui.form.lim=D.limit;sheet(limitSheet);});
   if(live&&S.inn.length>1)h+=btn('Set a revised target',function(){targetForm(m,S);sheet(targetSheet);});
   if(live)h+=btn('Declare or close the innings',function(){sheet(endInningsSheet);});
