@@ -154,6 +154,33 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 #boom .phases .p2{opacity:0;animation:phIn .1s linear 1.34s forwards}
 @keyframes phOut{to{opacity:0}}@keyframes phIn{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#boom.on{animation:none}.umpire .u-armL,.umpire .u-armR,.umpire .u-sweep,.umpire .u-thigh,.umpire .u-shin{animation:none}}
+#boom.cel{flex-direction:column;gap:.6vh;text-align:center;padding:0 12px}
+#boom.c-maiden{background:#dcf3e2}#boom.c-fifty{background:#fff0bd}#boom.c-ton{background:#ffdf7e}#boom.c-pship{background:#dcecff}
+#boom .cfig{height:min(40vh,92vw);width:auto;flex:none;position:relative;z-index:1}
+#boom .pals{display:flex;justify-content:center;flex:none;position:relative;z-index:1}#boom .pals .cfig{height:min(34vh,46vw)}#boom .pals .flip{transform:scaleX(-1)}
+#boom .cbig{font-size:min(15vh,30vw);font-weight:800;line-height:.95;position:relative;z-index:1}
+#boom .clab{font-size:min(5vh,9.6vw);font-weight:800;letter-spacing:.06em;line-height:1.05;position:relative;z-index:1}
+#boom .cname{font-size:min(4vh,7.4vw);font-weight:700;margin-top:.8vh;position:relative;z-index:1}
+#boom .csub{font-size:min(2.7vh,4.9vw);font-weight:600;color:#3a4650;position:relative;z-index:1}
+#boom .cquip{font-size:min(2.9vh,5.2vw);font-style:italic;margin-top:.8vh;position:relative;z-index:1}
+#boom .cballs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:.6vh;position:relative;z-index:1}
+#boom .cballs i{font-style:normal;font-weight:800;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+#boom .cballs i.w{background:#b3261e;border-color:#b3261e;color:#fff}
+#boom .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#boom .confetti i{position:absolute;top:-6vh;width:10px;height:16px;border-radius:2px;animation:cfall linear infinite}
+@keyframes cfall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(112vh) rotate(700deg)}}
+.b-armL,.b-armR,.b-all,.m-dot{transform-box:view-box}
+.b-armL{transform-origin:70px 84px;transform:rotate(8deg)}.b-armR{transform-origin:130px 84px;transform:rotate(-8deg)}
+.bt.fifty .b-armR,.bt.ton .b-armR{transform:rotate(-158deg);animation:bUpR .5s cubic-bezier(.3,1.5,.5,1) .15s both,bWaveR .45s ease-in-out .7s infinite alternate}
+.bt.ton .b-armL{transform:rotate(158deg);animation:bUpL .5s cubic-bezier(.3,1.5,.5,1) .15s both,bWaveL .45s ease-in-out .7s infinite alternate}
+@keyframes bUpR{from{transform:rotate(-8deg)}to{transform:rotate(-158deg)}}@keyframes bWaveR{from{transform:rotate(-148deg)}to{transform:rotate(-168deg)}}
+@keyframes bUpL{from{transform:rotate(8deg)}to{transform:rotate(158deg)}}@keyframes bWaveL{from{transform:rotate(148deg)}to{transform:rotate(168deg)}}
+.bt.ton .b-all{animation:bHop .45s ease-in-out .7s infinite alternate}@keyframes bHop{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.bt.pal .b-armR{transform:rotate(-98deg);animation:bOut .4s cubic-bezier(.3,1.4,.5,1) .15s both}@keyframes bOut{from{transform:rotate(-8deg)}to{transform:rotate(-98deg)}}
+.bt.pal .b-all{animation:bPunch .38s ease-in-out .6s infinite alternate}@keyframes bPunch{from{transform:translateX(-9px)}to{transform:translateX(3px)}}
+.m-dot{transform-origin:center;transform-box:fill-box;animation:mPop .28s cubic-bezier(.3,1.8,.5,1) both}@keyframes mPop{from{transform:scale(0)}to{transform:scale(1)}}
+.m-line{stroke-dasharray:420;stroke-dashoffset:0;animation:mDraw .75s ease-in-out .85s both}@keyframes mDraw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#boom .confetti{display:none}.bt .b-armL,.bt .b-armR,.bt .b-all,.m-dot,.m-line{animation:none}}
 #toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
@@ -478,7 +505,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='22',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='23',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -503,7 +530,7 @@ function on(fn){H.push(fn);return 'data-h="'+(H.length-1)+'"';}
 function hold(fn){H.push(fn);return 'data-hold="'+(H.length-1)+'"';}
 function btn(label,fn,cls,extra){return '<button class="'+(cls||'')+'" '+on(fn)+' '+(extra||'')+'>'+label+'</button>';}
 function toast(t){toastEl.textContent=t;toastEl.className='show';clearTimeout(toast.t);toast.t=setTimeout(function(){toastEl.className='';},1600);}
-var VIB={tick:28,four:[35,45,35],six:[35,45,35,45,35],extra:[22,35,22],wicket:[160,70,160],undo:70,over:[60,80,60],err:[220],ok:40};
+var VIB={cheer:[30,50,30,50,30,50,130],tick:28,four:[35,45,35],six:[35,45,35,45,35],extra:[22,35,22],wicket:[160,70,160],undo:70,over:[60,80,60],err:[220],ok:40};
 function buzz(k){if(DB.ui.haptics&&navigator.vibrate){try{navigator.vibrate(VIB[k]||28);}catch(e){}}
   if(DB.ui.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();
     o.frequency.value=k==='wicket'?220:(k==='err'?150:880);g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(k==='wicket'?.25:.05));}catch(e){}}}
@@ -550,7 +577,57 @@ function push(ev,vib,rect){var m=cm(),b=curD();if(ev.t==='ball'&&ev.at==null)ev.
   if(a.overNo>b.overNo&&!a.closed){toast('End of over '+a.overNo);if(v!=='wicket')v='over';}
   if(a.closed&&!b.closed)v=(v==='wicket')?'wicket':'over';
   buzz(v);ui.sheet=null;ui.sheetLock=false;render();
-  if(ev.t==='ball'&&ev.x&&!ev.w)boomExtra(ev,a.R,rect||null);}
+  boomQ=(ev.t==='ball')?cheers(m,b,a):[];
+  if(ev.t==='ball'&&ev.x&&!ev.w)boomExtra(ev,a.R,rect||null);
+  if(boomQ.length)setTimeout(function(){if(boomT==null&&boomQ.length)boomOff();},0);}
+/* ---------- celebrations: maiden overs, batter milestones, partnership milestones ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function fullName(m,id){for(var i=0;i<m.teams.length;i++){var p=m.teams[i].players.filter(function(p){return p.id===id;})[0];if(p)return esc(p.first?p.first+' '+p.last:p.name);}return '?';}
+function lastName(m,id){for(var i=0;i<m.teams.length;i++){var p=m.teams[i].players.filter(function(p){return p.id===id;})[0];if(p)return esc(p.last||p.name);}return '?';}
+function confetti(n){var c=['#e4572e','#17bebb','#ffc914','#2e86ab','#76b041','#b56576','#ffffff'],h='<div class="confetti" aria-hidden="true">';
+  for(var i=0;i<n;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+c[i%c.length]+';animation-duration:'+(1.9+Math.random()*1.6).toFixed(2)+'s;animation-delay:-'+(Math.random()*2.6).toFixed(2)+'s;width:'+(7+Math.round(Math.random()*6))+'px"></i>';
+  return h+'</div>';}
+function batterFig(mode,flip){
+  var skin='#d8a47a',wh='#fbfaf4',line='#aab5ac',lid='#0d5c3c',wood='#e3c38e',edge='#b08a4e',shoe='<rect x="-13" y="0" width="27" height="12" rx="6" fill="#f4f4f0" stroke="'+line+'"/>';
+  function arm(cls,x,bat){return '<g class="'+cls+'"><rect x="'+(x-8)+'" y="80" width="16" height="64" rx="8" fill="'+wh+'" stroke="'+line+'" stroke-width="1.5"/>'+
+    (bat?'<rect x="'+(x-3.5)+'" y="150" width="7" height="30" rx="3" fill="#2d3a4a"/><rect x="'+(x-10)+'" y="176" width="20" height="'+(mode==='pal'?54:66)+'" rx="5" fill="'+wood+'" stroke="'+edge+'" stroke-width="1.5"/>':'')+
+    '<circle cx="'+x+'" cy="148" r="10" fill="#f4f4f0" stroke="'+line+'" stroke-width="1.5"/></g>';}
+  function leg(x){return '<rect x="'+x+'" y="150" width="19" height="84" rx="6" fill="'+wh+'" stroke="'+line+'" stroke-width="1.5"/><rect x="'+(x-3)+'" y="178" width="25" height="54" rx="8" fill="#fff" stroke="'+line+'" stroke-width="1.5"/>'+
+    '<path d="M'+(x-3)+' 196h25M'+(x-3)+' 212h25" stroke="'+line+'" stroke-width="1.5"/><g transform="translate('+(x+9)+' 228)">'+shoe+'</g>';}
+  var pal=mode==='pal',vb=pal?'-44 -16 252 268':'-44 -84 288 336';
+  return '<svg class="cfig bt '+mode+(flip?' flip':'')+'" viewBox="'+vb+'" aria-hidden="true"><ellipse cx="100" cy="243" rx="46" ry="5" fill="#000" opacity=".12"/><g class="b-all">'+leg(78)+leg(103)+
+    arm('b-armL',70,pal)+arm('b-armR',130,!pal)+
+    '<path d="M64 84q0-12 14-12h44q14 0 14 12v70q0 8-8 8H72q-8 0-8-8z" fill="'+wh+'" stroke="'+line+'" stroke-width="1.5"/><path d="M90 72l10 14 10-14" fill="none" stroke="'+lid+'" stroke-width="3"/>'+
+    '<rect x="92" y="60" width="16" height="14" fill="'+skin+'"/><circle cx="100" cy="50" r="17" fill="'+skin+'"/>'+
+    '<path d="M81 46v-9q0-22 19-22t19 22v9z" fill="'+lid+'"/><path d="M98 40h26q4 0 4 5H98z" fill="'+lid+'"/>'+
+    '<path d="M85 51h30M86 57h28M89 63h22" stroke="#7d8891" stroke-width="2" fill="none"/></g></svg>';}
+function maidenFig(wk){var red='#b3261e',ink='#16212b',col=wk?red:ink,
+  pts=wk?[[30,30],[48,76],[65,120],[135,120],[152,76],[170,30]]:[[40,120],[40,75],[40,30],[160,30],[160,75],[160,120]],
+  d=wk?'M30 30L65 120L100 62L135 120L170 30':'M40 120L40 30L100 92L160 30L160 120';
+  return '<svg class="cfig" viewBox="0 0 200 150" aria-hidden="true"><path class="m-line" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+    pts.map(function(p,i){return '<circle class="m-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="'+col+'" style="animation-delay:'+(0.1+i*0.11).toFixed(2)+'s"/>';}).join('')+'</svg>';}
+function cheers(m,b,a){var out=[],bpo=a.R.ballsPerOver,MS=3600;
+  function crossed(was,now){var x=Math.floor(now/50)*50;return (x>0&&x>Math.floor(was/50)*50)?x:0;}
+  /* batter: every 50 */
+  var sid=b.striker,was=sid&&b.bat[sid]?b.bat[sid].runs:0,rec=sid&&a.bat[sid],hit=rec?crossed(was,rec.runs):0;
+  if(hit){var ton=hit>=100,lab={50:'HALF CENTURY',100:'CENTURY',200:'DOUBLE CENTURY',300:'TRIPLE CENTURY'}[hit]||(hit+' UP');
+    out.push({ms:MS,cls:'cel '+(ton?'c-ton':'c-fifty'),html:confetti(ton?46:26)+batterFig(ton?'ton':'fifty')+'<div class="cbig">'+hit+'</div><div class="clab">'+lab+'</div><div class="cname">'+fullName(m,sid)+'</div>'+
+      '<div class="csub">'+rec.runs+(rec.status==='batting'?' not out':'')+' off '+rec.balls+' ball'+(rec.balls===1?'':'s')+' \u00b7 '+rec.fours+' \u00d7 4 \u00b7 '+rec.sixes+' \u00d7 6</div>'+
+      '<div class="cquip">'+pick(ton?['Raise the bat and soak it in.','Three figures. Take a bow.','A ton! Bat up, arms up.','That is a hundred to remember.']:['Raise the bat!','Half way to a hundred.','Bat up to the pavilion.','Well batted. Now go big.'])+'</div>'});}
+  /* partnership: every 50 */
+  var ended=a.pships.length>b.pships.length?a.pships[b.pships.length]:null,pn=ended||a.pship,ph=crossed(b.pship.runs,pn.runs);
+  if(ph&&b.striker&&b.nonStriker)out.push({ms:MS,cls:'cel c-pship',html:confetti(22)+'<div class="pals">'+batterFig('pal')+batterFig('pal',true)+'</div><div class="cbig">'+ph+'</div><div class="clab">PARTNERSHIP</div>'+
+    '<div class="cname">'+lastName(m,b.striker)+' &amp; '+lastName(m,b.nonStriker)+'</div><div class="csub">'+pn.runs+' off '+pn.balls+' balls \u00b7 '+ord(b.wkts+1)+' wicket</div>'+
+    '<div class="cquip">'+pick(['Glove punch in the middle.','These two are settling in.','Building nicely.','The bowlers need a plan.'])+'</div>'});
+  /* bowler: a maiden over just completed */
+  var bid=b.bowler,mw=bid&&b.bowl[bid]?b.bowl[bid].maidens:0,br=bid&&a.bowl[bid];
+  if(br&&br.maidens>mw){var ov=null;a.overs.forEach(function(o){if(o.no===b.overNo+1)ov=o;});var wk=ov?ov.wk:0,
+    lab2=wk>=3?'TRIPLE-WICKET MAIDEN':(wk===2?'DOUBLE-WICKET MAIDEN':(wk===1?'WICKET MAIDEN':'MAIDEN OVER'));
+    out.push({ms:MS,cls:'cel c-maiden',html:confetti(wk?34:20)+maidenFig(wk>0)+'<div class="clab">'+lab2+'</div>'+
+      (ov?'<div class="cballs">'+ov.balls.map(function(x){return '<i class="'+(x.kind==='w'?'w':'')+'">'+esc(x.lab)+'</i>';}).join('')+'</div>':'')+
+      '<div class="cname">'+fullName(m,bid)+'</div><div class="csub">'+figs(br,bpo)+' \u00b7 '+br.maidens+' maiden'+(br.maidens===1?'':'s')+'</div>'+
+      '<div class="cquip">'+pick(wk?['Nothing off it, and a scalp.','Could not ask for more.','Take a bow, that is an over.']:['Not a run to be had.','Tight as a drum.','Six balls, nothing off the bat.','Dot, dot, dot, dot, dot, dot.','The batters are going nowhere.'])+'</div>'});}
+  return out;}
 function tapOK(){var t=Date.now();if(t-lastTap<280)return false;lastTap=t;return true;}
 var boomEl=document.getElementById('boom'),boomT=null;
 var SIGNAL={four:'four',six:'six',wide:'wide',noball:'no ball',bye:'bye',legbye:'leg bye'};
@@ -570,7 +647,8 @@ function umpire(kind,extra){
     '<path d="M80 37v-9q0-12 20-12t20 12v9z" fill="#f6f1e2" stroke="'+line+'" stroke-width="1.5"/><rect x="80" y="30" width="40" height="5" fill="'+dark+'"/>';
   if(kind==='four')h+='<g class="u-sweep"><rect x="126" y="82" width="64" height="16" rx="8" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/><circle cx="192" cy="90" r="8.5" fill="'+skin+'"/></g>';
   return h+'</svg>';}
-function boomOff(){clearTimeout(boomT);boomT=null;boomEl.className='';}
+var boomQ=[];
+function boomOff(){clearTimeout(boomT);boomT=null;boomEl.className='';if(boomQ.length){var q=boomQ.shift();boomShow(q.html,q.cls,q.ms,null);buzz('cheer');}}
 function boomShow(html,cls,ms,rect){clearTimeout(boomT);
   var x=rect?rect.left+rect.width/2:window.innerWidth/2,y=rect?rect.top+rect.height/2:window.innerHeight/2;
   boomEl.className='';boomEl.style.transformOrigin=Math.round(x)+'px '+Math.round(y)+'px';boomEl.innerHTML=html;
@@ -590,7 +668,7 @@ function boomExtra(ev,R,rect){var x=ev.x,r=ev.r||0,xr=ev.xr||0,kind,then=null,to
 boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
 function run(n,el){if(!tapOK())return;var rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
   push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));boom(n,rect);}
-function undo(){var m=cm();if(!m)return;
+function undo(){var m=cm();if(!m)return;boomQ=[];
   if(m.done){m.done=false;m.result='';save();buzz('undo');render();return;}
   var inn=curInn(m);if(inn.ev.length){var gone=inn.ev.pop();if(gone&&gone.adj){var x=inn.ev[gone.adj.k];if(x&&x.t==='resume'){x.at=gone.adj.at;if(gone.adj.mins==null)delete x.mins;else x.mins=gone.adj.mins;delete x.less;}}}
   else if(m.innings.length>1)m.innings.pop();else{toast('Nothing to undo');buzz('err');return;}
@@ -1124,7 +1202,7 @@ VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){
 
 /* ---------- help ---------- */
 VIEWS.help=function(){return head('Help')+'<div class="page">'+
-  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen briefly to confirm it. A four, a six, a wide, a no ball, byes and leg byes show the umpire\u2019s signal with the runs that ball added; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen briefly to confirm it. A four, a six, a wide, a no ball, byes and leg byes show the umpire\u2019s signal with the runs that ball added; tap it to clear it sooner. A maiden over, every 50 runs for a batter and every 50 runs for a partnership are followed by a full-screen congratulation; tap to clear that too. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
   '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p>'+
