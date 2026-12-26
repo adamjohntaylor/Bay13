@@ -584,7 +584,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='42',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='43',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -964,19 +964,27 @@ function batSwitch(m){var n=m.innings.length,inn=curInn(m),ips=Number(m.ips)||1,
   (function walk(v){if(typeof v==='string'){var x=map[v];if(x)need[1-x.t]=Math.max(need[1-x.t],x.i+1);}else if(v&&typeof v==='object')for(var k in v)walk(v[k]);})(evs);
   o.short=o.scored?(need[0]>A.length?{team:inn.bat,need:need[0],has:A.length}:(need[1]>B.length?{team:to,need:need[1],has:B.length}:null)):null;
   return o;}
-function batSwitchAsk(){var m=cm(),o=batSwitch(m);if(!o.ok){toast('The batting team cannot be changed for this innings');return;}
+function batSwitchAsk(lead){var m=cm(),o=batSwitch(m);if(!o.ok){toast('The batting team cannot be changed for this innings');return;}lead=(typeof lead==='string')?lead:'';
   var a=esc(m.teams[o.from].name),b=esc(m.teams[o.to].name);
-  if(o.short){sheet(function(){return '<h3>Change the batting team</h3><p>To move the scoring across, <b>'+esc(m.teams[o.short.team].name)+'</b> needs at least '+o.short.need+' players in its list and has '+o.short.has+'. Add players under Team lists in the Menu, then try again.</p><div class="opt one">'+btn('Close',closeSheet)+'</div>';});return;}
-  sheet(function(){return '<h3>Change the batting team</h3><p><b>'+b+'</b> will bat this innings instead of '+a+'.</p>'+
+  if(o.short){sheet(function(){return '<h3>Change the batting team</h3>'+lead+'<p>To move the scoring across, <b>'+esc(m.teams[o.short.team].name)+'</b> needs at least '+o.short.need+' players in its list and has '+o.short.has+'. Add players under Team lists in the Menu, then try again.</p><div class="opt one">'+btn('Close',closeSheet)+'</div>';});return;}
+  sheet(function(){return '<h3>Change the batting team</h3>'+lead+'<p><b>'+b+'</b> will bat this innings instead of '+a+'.</p>'+
     (o.scored?'<p>The scoring so far is kept and moved across. Each player is matched by position in the team lists: the first player listed for '+a+' becomes the first listed for '+b+', and so on, for batters, bowlers and fielders alike. Afterwards, fix any names with <b>Correct a batter</b> and <b>Correct a bowler</b> in the Menu.</p>'
       :(o.chosen?'<p>The batters and bowler chosen so far are cleared, so you pick them again.</p>':''))+
-    '<p style="font-size:.9rem">Doing this again changes it back.</p><div class="opt">'+btn('Cancel',closeSheet)+btn(b+' to bat',batSwitchDo,'pri')+'</div>';});}
-function batSwitchDo(){var m=cm(),o=batSwitch(m),inn=curInn(m);if(!o.ok||o.short){closeSheet();return;}
+    '<p style="font-size:.9rem">'+(lead?'Cancel leaves '+a+' batting.':'Doing this again changes it back.')+'</p><div class="opt">'+btn('Cancel',closeSheet)+btn(b+' to bat',batSwitchDo,'pri')+'</div>';});}
+/* the toss was edited in Match details: the side batting first follows it while the first innings is the only one */
+function tossFollow(m,was){if(!m||!m.toss||m.done||!m.innings.length)return;var first=tossFirst(m.toss.w,m.toss.d);
+  if(m.innings[0].bat===first||(was&&was.w===m.toss.w&&was.d===m.toss.d))return;
+  var line=m.teams[m.toss.w].name+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat');
+  if(m.innings.length>1){toast('Toss saved. The first innings is finished, so the batting order stays as scored');return;}
+  var o=batSwitch(m);if(!o.ok)return;
+  if(!o.scored&&!o.chosen){batSwitchDo('Toss saved: '+line+', so '+m.teams[first].name+' now batting');return;}
+  batSwitchAsk('<p>The toss now reads: '+esc(line)+'.</p>');}
+function batSwitchDo(note){var m=cm(),o=batSwitch(m),inn=curInn(m);if(!o.ok||o.short){closeSheet();return;}
   function fix(list){if(!o.scored)return list.filter(function(e){return e.t!=='bat'&&e.t!=='bowl'&&e.t!=='swap';});
     (function walk(v){for(var k in v){var x=v[k];if(typeof x==='string'){var y=o.map(x);if(y)v[k]=y;}else if(x&&typeof x==='object')walk(x);}})(list);return list;}
   inn.ev=fix(inn.ev);if(inn.hold)inn.hold=fix(inn.hold);inn.bat=o.to;
   var tossNote='';if(m.innings.length===1&&m.toss&&tossFirst(m.toss.w,m.toss.d)!==inn.bat){m.toss.d=m.toss.d==='bowl'?'bat':'bowl';tossNote='. Toss now reads: '+m.teams[m.toss.w].name+' chose to '+(m.toss.d==='bowl'?'bowl':'bat');}
-  ui.st.cyDraft=null;save();ui.sheet=null;buzz('ok');render();toast(m.teams[o.to].name+' now batting'+tossNote);}
+  ui.st.cyDraft=null;save();ui.sheet=null;buzz('ok');render();toast(typeof note==='string'?note:(m.teams[o.to].name+' now batting'+tossNote));}
 function batterPanel(m,D){
   var av=D.available(),t=D.batOrder.length===0?'Opening batter \u2013 facing first ball':(D.batOrder.length===1?'Opening batter \u2013 non-striker':'Next batter in'),fresh=curInn(m).ev.length===0;
   var le=curInn(m).ev,li=le.length-1;while(li>=0&&le[li].t==='bat')li--;
@@ -1825,7 +1833,7 @@ VIEWS.past=function(){var h=head('Past matches')+'<div class="page">',list=DB.ma
 /* ---------- rules / settings ---------- */
 function rulesForm(r){ui.form={};var d=E.DEFAULT_RULES;for(var k in d)ui.form['r_'+k]=(r&&r[k]!=null)?r[k]:d[k];ui.form.u_haptics=DB.ui.haptics;ui.form.u_sound=DB.ui.sound;ui.form.u_awake=DB.ui.awake;}
 VIEWS.rules=function(){var isM=ui.rulesFor==='match',h=head(isM?'Match details and rules':'Default rules and settings',isM?'score':'home')+'<div class="page">';
-  if(isM)h+='<div class="box"><div class="lbl">Match details</div>'+fText('mdate','Date','','date')+fText('mcomp','Competition')+fText('mvenue','Venue')+fChk('mmulti','Multi-day match (adds Stumps and a day count)')+'<div class="two">'+fSel('mtossw','Toss won by',[['','Not recorded'],['0',cm().teams[0].name],['1',cm().teams[1].name]])+fSel('mtossd','and chose to',[['bat','Bat'],['bowl','Bowl']])+'</div></div><p style="font-size:.88rem">Changing a rule below re-scores this match from the first ball under the new rule.</p>';
+  if(isM)h+='<div class="box"><div class="lbl">Match details</div>'+fText('mdate','Date','','date')+fText('mcomp','Competition')+fText('mvenue','Venue')+fChk('mmulti','Multi-day match (adds Stumps and a day count)')+'<div class="two">'+fSel('mtossw','Toss won by',[['','Not recorded'],['0',cm().teams[0].name],['1',cm().teams[1].name]])+fSel('mtossd','and chose to',[['bat','Bat'],['bowl','Bowl']])+'</div><p style="font-size:.85rem;margin:2px 2px 0">While the first innings is under way, changing the toss here also changes which team is batting.</p></div><p style="font-size:.88rem">Changing a rule below re-scores this match from the first ball under the new rule.</p>';
   else h+='<p style="font-size:.9rem">These start as the standard Laws of Cricket. Change them to suit your competition; each new match copies them.</p>';
   h+='<div class="box"><div class="lbl">Overs and extras</div><div class="two">'+fNum('r_ballsPerOver','Balls per over')+fNum('r_maxBallsPerOver','Most deliveries in an over (0 = no cap)')+'</div>'+
     '<div class="two">'+fNum('r_wideRuns','Runs for a wide')+fNum('r_noBallRuns','Runs for a no ball')+'</div>'+fChk('r_rebowlWide','Wides are bowled again')+fChk('r_rebowlNoBall','No balls are bowled again')+
@@ -1840,9 +1848,9 @@ VIEWS.rules=function(){var isM=ui.rulesFor==='match',h=head(isM?'Match details a
   if(!isM)h+='<div class="box"><div class="lbl">This phone</div>'+fChk('u_haptics','Vibrate on every button press')+fChk('u_sound','Click sound')+fChk('u_awake','Keep the screen on while scoring')+'</div>';
   h+='<div class="opt">'+btn('Save',function(){var d=E.DEFAULT_RULES,r={};for(var k in d){var v=ui.form['r_'+k];r[k]=typeof d[k]==='number'?(Number(v)||0):(typeof d[k]==='boolean'?!!v:v);}
     if(r.ballsPerOver<1)r.ballsPerOver=6;if(r.battersPerSide<2)r.battersPerSide=2;
-    if(isM){var m=cm();m.rules=r;m.date=ui.form.mdate||m.date;m.comp=(ui.form.mcomp||'').trim();m.venue=(ui.form.mvenue||'').trim();m.multi=!!ui.form.mmulti;m.toss=(ui.form.mtossw==='0'||ui.form.mtossw==='1')?{w:Number(ui.form.mtossw),d:ui.form.mtossd==='bowl'?'bowl':'bat'}:null;}
+    if(isM){var m=cm(),tossWas=m.toss?{w:m.toss.w,d:m.toss.d}:null;m.rules=r;m.date=ui.form.mdate||m.date;m.comp=(ui.form.mcomp||'').trim();m.venue=(ui.form.mvenue||'').trim();m.multi=!!ui.form.mmulti;m.toss=(ui.form.mtossw==='0'||ui.form.mtossw==='1')?{w:Number(ui.form.mtossw),d:ui.form.mtossd==='bowl'?'bowl':'bat'}:null;}
     else{DB.rules=r;DB.ui={haptics:!!ui.form.u_haptics,sound:!!ui.form.u_sound,awake:!!ui.form.u_awake};}
-    save();buzz('ok');toast('Saved');go(isM?'score':'home');},'pri')+
+    save();buzz('ok');toast('Saved');go(isM?'score':'home');if(isM)tossFollow(cm(),tossWas);},'pri')+
     btn('Reset to standard Laws',function(){var keep=ui.form;rulesForm(null);['mdate','mcomp','mvenue','mmulti','mtossw','mtossd'].forEach(function(k){ui.form[k]=keep[k];});render();})+'</div></div>';
   return h;};
 
