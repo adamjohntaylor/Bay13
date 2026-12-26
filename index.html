@@ -566,7 +566,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='26',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='27',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -847,6 +847,8 @@ VIEWS.new=function(){var f=ui.form;
   h+='</div>';
   h+='<div class="box">'+fChk('multi','Multi-day match<br><small style="font-weight:500;color:#56615a">adds Stumps and a day count</small>')+'</div>';
   h+='<div class="opt one">'+btn('Start match',startMatch,'pri')+'</div></div>';return h;};
+function xLine(x){return x.wd+'W, '+x.nb+'NB, '+x.b+'B, '+x.lb+'LB'+(x.pen?', '+x.pen+'P':'');}
+function xSum(x){return x.wd+x.nb+x.b+x.lb+x.pen;}
 function tossFirst(w,d){w=Number(w);return d==='bowl'?1-w:w;}
 function tossLine(m){return m.toss?esc(m.teams[m.toss.w].name)+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat'):'';}
 function teamName(k){var t=DB.teams.filter(function(x){return x.id===ui.form[k];})[0];return t?t.name:(ui.form[k+'name']||'').trim();}
@@ -879,7 +881,7 @@ VIEWS.score=function(){
   else l4=(m.format==='limited'?(D.oversDec>0&&D.limit?'Projected '+Math.round(D.rr*D.limit):''):'Unlimited overs');
   h+=backfillBar(m,D)+'<div class="board"><div class="l1"><span>'+esc(bt.name)+'</span><span>'+(m.multi?'Day '+S.day+' \u00b7 ':'')+(ips>1?ord(innNo)+' innings':(n===1?'1st innings':'2nd innings'))+'</span></div>'+
     '<div class="l2"><span class="sc">'+D.total+'/'+D.wkts+'</span><span class="ov">'+D.oversTxt+(D.limit?' / '+D.limit:'')+' ov</span>'+(D.freeHit?'<span class="fh">FREE HIT</span>':'')+(D.rain?'<span class="fh rn">'+breakName(D.rain).toUpperCase()+'</span>':'')+'</div>'+
-    '<div class="l3">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div></div>';
+    '<div class="l3">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3">Extras '+xSum(D.extras)+' ('+xLine(D.extras)+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div></div>';
   function bl(id,onS){var b=id&&D.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+(onS?'\u25cf':'')+'</span><span class="nm">'+(id?nm(m,id):'\u2014')+'</span><b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
   var bw=D.bowler&&D.bowl[D.bowler],lastO=D.overs[D.overs.length-1],chips='';
   var liveInn=!m.done&&!D.closed;
@@ -1229,7 +1231,7 @@ function cardHTML(m){var S=E.summarize(m),h='';
     if(!D.carry&&D.gaps.length&&D.carryGap!==0)h+='<p style="font-size:.85rem">'+D.carryGap+' run'+(D.carryGap===1?' is':'s are')+' not credited to a batter or to extras.</p>';
     h+='<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
     D.batOrder.forEach(function(id){var b=D.bat[id];h+='<tr><td>'+nm(m,id)+'<small>'+esc(howOut(m,b))+'</small></td><td><b>'+b.runs+'</b></td><td>'+b.balls+'</td><td>'+b.fours+'</td><td>'+b.sixes+'</td><td>'+(b.balls?(b.runs/b.balls*100).toFixed(0):'-')+'</td></tr>';});
-    h+='<tr><td>Extras<small>wd '+x.wd+', nb '+x.nb+', b '+x.b+', lb '+x.lb+(x.pen?', pen '+x.pen:'')+'</small></td><td><b>'+xt+'</b></td><td colspan="4"></td></tr></table>';
+    h+='<tr><td>Extras<small>('+xLine(x)+')</small></td><td><b>'+xt+'</b></td><td colspan="4"></td></tr></table>';
     var dnb=bt.players.filter(function(p){return !D.bat[p.id]&&!p.off;}).map(function(p){return esc(p.name);});
     if(dnb.length)h+='<p style="font-size:.85rem"><b>'+(D.closed?'Did not bat':'Yet to bat')+':</b> '+dnb.join(', ')+'</p>';
     if(D.fow.length)h+='<p style="font-size:.85rem"><b>Fall of wickets:</b> '+D.fow.map(function(f){return f.n+'-'+f.score+' ('+nm(m,f.p)+', '+f.ov+')';}).join(', ')+'</p>';
@@ -1264,7 +1266,7 @@ function carryOpen(){var m=cm(),D=curD(),bpo=D.R.ballsPerOver,d=ui.st.cyDraft,e=
   f.cy_s=e&&e.s?e.s:'';f.cy_bw=e&&e.bw?e.bw:'';f.cy_pr=e&&e.pr!=null?e.pr:'';f.cy_pb=e&&e.pr!=null?e.pb:'';go('carry');}
 function cyNum(v){v=String(v==null?'':v).trim();if(v==='')return 0;var n=Math.round(Number(v));return (isFinite(n)&&n>=0)?n:NaN;}
 function cyBalls(v,bpo){var mm=/^(\d{1,4})(?:\.(\d))?$/.exec(String(v==null?'':v).trim());if(!mm)return NaN;var b=mm[2]?Number(mm[2]):0;return b>=bpo?NaN:Number(mm[1])*bpo+b;}
-function cyIn(k,l,ph){return '<label class="fld"><span>'+l+'</span><input type="text" inputmode="'+(k==='cy_ov'||k==='cw_o'?'decimal':'numeric')+'" data-f="'+k+'" value="'+esc(ui.form[k]==null?'':ui.form[k])+'" placeholder="'+esc(ph||'')+'"></label>';}
+function cyIn(k,l,ph){return '<label class="fld"><span>'+l+'</span><input type="text" inputmode="'+(k==='cy_ov'||k==='cw_o'?'decimal':'numeric')+'" data-f="'+k+'" value="'+esc(ui.form[k]==null?'':ui.form[k])+'" placeholder="'+esc(ph==null?'':String(ph))+'"></label>';}
 function cyState(){var m=cm(),D=curD(),bpo=D.R.ballsPerOver,f=ui.form,c=ui.st.cy,catchUp=c.mode==='catch',x={},st={bpo:bpo,err:[],warn:[],ok:[],catchUp:catchUp};
   st.total=cyNum(f.cy_total);st.wkts=cyNum(f.cy_wkts);st.balls=cyBalls(f.cy_ov,bpo);
   ['wd','nb','b','lb','pen'].forEach(function(k){var v=String(f['cy_'+k]==null?'':f['cy_'+k]).trim();if(v===''){if(!catchUp)x[k]=0;}else x[k]=cyNum(v);});st.x=x;
@@ -1307,7 +1309,7 @@ VIEWS.carry=function(){var m=cm(),D=curD(),c=ui.st.cy,f=ui.form,bt=m.teams[D.bat
   if(!c){ui.view='score';return VIEWS.score();}
   var cu=c.mode==='catch',h=head(cu?'Catch up':'Start part-way through','score')+'<div class="page"><p style="font-size:.92rem">'+(cu?'You stopped at <b>'+D.total+'/'+D.wkts+'</b> after '+D.oversTxt+' overs. Enter where <b>'+esc(bt.name)+'</b> are now. The overs in between stay blank and can be backfilled later from the Menu.':'Enter <b>'+esc(bt.name)+'</b>\u2019s innings as it stands now, from a scorecard or the scoreboard. Only the score is needed; batters and bowlers make the scorecard complete.')+'</p>';
   h+='<div class="box"><div class="lbl">Score</div><div class="g3">'+cyIn('cy_total','Runs')+cyIn('cy_wkts','Wickets')+cyIn('cy_ov','Overs','24.2')+'</div>';
-  h+='<div class="lbl">Extras'+(cu?' now, if you know them':'')+'</div><div class="g5">'+cyIn('cy_wd','Wd')+cyIn('cy_nb','Nb')+cyIn('cy_b','B')+cyIn('cy_lb','Lb')+cyIn('cy_pen','Pen')+'</div></div>';
+  h+='<div class="lbl">Extras'+(cu?' now, if you know them':'')+'</div><div class="g5">'+cyIn('cy_wd','W',cu?D.extras.wd:'')+cyIn('cy_nb','NB',cu?D.extras.nb:'')+cyIn('cy_b','B',cu?D.extras.b:'')+cyIn('cy_lb','LB',cu?D.extras.lb:'')+cyIn('cy_pen','Pen',cu?D.extras.pen:'')+'</div></div>';
   h+='<div class="box"><div class="lbl">'+(cu?'Batters whose scores have changed':'Batters, in batting order')+'</div>';
   c.bat.forEach(function(b,i){h+='<div class="rowbtn"><span class="nm" style="white-space:normal">'+(i+1)+'. '+nm(m,b.p)+'<small style="display:block;font-weight:500">'+cyBatLine(m,b)+'</small></span>'+btn('Edit',function(){cyBatEdit(i);})+'</div>';});
   if(c.bat.length<bt.players.filter(function(p){return !p.off;}).length)h+='<div class="opt one">'+btn('Add a batter',function(){cyBatEdit(-1);})+'</div>';
