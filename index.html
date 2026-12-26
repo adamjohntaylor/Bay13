@@ -109,7 +109,14 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .rowbtn{display:flex;gap:6px;align-items:center;margin:6px 0}
 .rowbtn .nm{flex:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowbtn button{min-height:44px;font-weight:700;font-size:.9rem}
-#toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#boom{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;background:#fff;color:var(--ink);overflow:hidden}
+#boom.on{display:flex;animation:boom .24s cubic-bezier(.2,.9,.3,1.2) both}
+#boom.k0{background:#eef2ee}#boom.k4{background:#dbe8ff}#boom.k6{background:#ecd9f8}
+#boom .bnum{font-size:min(80vw,64vh);font-weight:800;line-height:1}
+#boom .bdot{width:min(48vw,38vh);height:min(48vw,38vh);border-radius:50%;background:var(--ink)}
+@keyframes boom{0%{transform:scale(.1);opacity:.6;border-radius:48px}100%{transform:scale(1);opacity:1;border-radius:0}}
+@media (prefers-reduced-motion:reduce){#boom.on{animation:none}}
+#toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:var(--g);color:#fff;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;text-align:center;padding:20px}
@@ -121,6 +128,7 @@ textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;borde
 <div id="app"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
+<div id="boom" aria-live="polite"></div>
 <div id="rot"><div><svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><use href="#ball"></use></svg><br>Bay13<br><br>Turn the phone upright.<br>This app is portrait only.</div></div>
 
 <script id="engine">
@@ -394,7 +402,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='11',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='12',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -464,7 +472,16 @@ function push(ev,vib){var m=cm(),b=curD();curInn(m).ev.push(ev);save();var a=cur
   if(a.closed&&!b.closed)v=(v==='wicket')?'wicket':'over';
   buzz(v);ui.sheet=null;ui.sheetLock=false;render();}
 function tapOK(){var t=Date.now();if(t-lastTap<280)return false;lastTap=t;return true;}
-function run(n){if(!tapOK())return;push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));}
+var boomEl=document.getElementById('boom'),boomT=null;
+function boomOff(){clearTimeout(boomT);boomT=null;boomEl.className='';}
+function boom(n,rect){clearTimeout(boomT);
+  var x=rect?rect.left+rect.width/2:window.innerWidth/2,y=rect?rect.top+rect.height/2:window.innerHeight/2;
+  boomEl.className='';boomEl.style.transformOrigin=Math.round(x)+'px '+Math.round(y)+'px';
+  boomEl.innerHTML=n===0?'<span class="bdot" role="img" aria-label="Dot ball"></span>':'<span class="bnum">'+n+'</span>';
+  void boomEl.offsetWidth;boomEl.className='on k'+n;boomT=setTimeout(boomOff,2000);}
+boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
+function run(n,el){if(!tapOK())return;var rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
+  push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));boom(n,rect);}
 function undo(){var m=cm();if(!m)return;
   if(m.done){m.done=false;m.result='';save();buzz('undo');render();return;}
   var inn=curInn(m);if(inn.ev.length)inn.ev.pop();else if(m.innings.length>1)m.innings.pop();else{toast('Nothing to undo');buzz('err');return;}
@@ -604,7 +621,7 @@ VIEWS.score=function(){
     h+=keypad();}
   return h;};
 function keypad(){
-  function k(n,c){return '<button class="'+(c||'')+'" '+(n===0?'aria-label="Dot ball" ':'')+on(function(){run(n);})+'>'+(n===0?'<span class="dot"></span>':n)+'</button>';}
+  function k(n,c){return '<button class="'+(c||'')+'" '+(n===0?'aria-label="Dot ball" ':'')+on(function(el){run(n,el);})+'>'+(n===0?'<span class="dot"></span>':n)+'</button>';}
   return '<div class="pad"><div class="row">'+k(0)+k(1)+k(2)+'</div><div class="row">'+k(3)+k(4,'k4')+k(6,'k6')+'</div>'+
     '<div class="row"><button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'wd',xr:0},'extra');})+' '+hold(function(){sheet(wideSheet);})+'>Wide<small>hold: + runs</small></button>'+
     '<button class="kx" '+on(function(){if(tapOK())push({t:'ball',r:0,x:'nb',xr:0},'extra');})+' '+hold(function(){ui.st.nb='bat';sheet(nbSheet);})+'>No ball<small>hold: + runs</small></button>'+
@@ -900,7 +917,7 @@ VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){
 
 /* ---------- help ---------- */
 VIEWS.help=function(){return head('Help')+'<div class="page">'+
-  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen for two seconds to confirm it; tap it to clear it sooner. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p>'+
   '<p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p>'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
