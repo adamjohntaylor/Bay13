@@ -150,6 +150,8 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 #boom .cap{flex-wrap:wrap;justify-content:center;text-align:center;padding:0 10px;row-gap:4px}
 #boom .phases{position:relative;height:min(66vh,150vw);width:100%;flex:none}
 #boom .phases .umpire{position:absolute;left:0;right:0;top:0;margin:0 auto}
+#boom .caps{display:grid;justify-items:center;width:100%}#boom .caps .cap{grid-area:1/1}
+#boom .caps .p1{animation:phOut .1s linear 1.3s forwards}#boom .caps .p2{opacity:0;animation:phIn .1s linear 1.34s forwards}
 #boom .phases .p1{animation:phOut .1s linear 1.3s forwards}
 #boom .phases .p2{opacity:0;animation:phIn .1s linear 1.34s forwards}
 @keyframes phOut{to{opacity:0}}@keyframes phIn{to{opacity:1}}
@@ -580,7 +582,7 @@ root.Engine={ZONES:ZONES,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLE
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='32',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='33',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -743,7 +745,9 @@ function boomExtra(ev,R,rect){var x=ev.x,r=ev.r||0,xr=ev.xr||0,kind,then=null,to
   else if(x==='nb'){kind='noball';total=R.noBallRuns+r+xr;if(ev.bd&&(r===4||r===6))then=(r===4?'four':'six');
     label='NO BALL'+(r?' + '+r:(xr?' + '+xr+(ev.nbx==='lb'?' LEG BYE':' BYE')+(xr>1?'S':''):''));}
   else if(x==='b'){kind='bye';total=xr;label=xr===1?'BYE':'BYES';}
-  else if(x==='lb'){kind='legbye';total=xr;label=xr===1?'LEG BYE':'LEG BYES';}
+  else if(x==='lb'){kind='legbye';total=xr;label=xr===1?'LEG BYE':'LEG BYES';
+    /* four leg byes: the leg-bye signal first, then the boundary, with the caption following the umpire */
+    if(xr===4&&!ev.w){boomShow('<div class="phases">'+umpire('legbye','p1')+umpire('four','p2 late')+'</div><div class="caps"><div class="cap p1"><span>LEG BYES</span></div><div class="cap p2"><b>4</b><span>LEG BYES</span></div></div>','kx ump',3900,rect);return;}}
   else return;
   boomShow((then?'<div class="phases">'+umpire(kind,'p1')+umpire(then,'p2 late')+'</div>':umpire(kind))+boomCap(total,label),'kx ump',then?3700:2600,rect);}
 boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
