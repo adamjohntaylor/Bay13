@@ -584,7 +584,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='39',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='40',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -867,8 +867,8 @@ function teamBlock(k,label){var f=ui.form,opts=DB.teams.map(function(t){return [
   var h='<div class="box">'+(DB.teams.length?fSel(k,label,opts,true):'<div class="lbl">'+label+'</div>')+fText(k+'name','Team name',k==='t1'?'e.g. Australia':'e.g. New Zealand');
   if(!t){h+='<label class="fld"><span>Players, in the order to list them: Surname, First names; Surname, First names; \u2026</span>'+
       '<textarea data-f="'+k+'bulk" style="min-height:96px" autocapitalize="words" autocomplete="off" placeholder="Head, Travis; Smith, Steve; Green, Cameron">'+esc(f[k+'bulk']||'')+'</textarea></label>'+
-      fNum(k+'n','With no names entered, number of players (2 to 13), shown as Player 1, Player 2\u2026');}
-  else{h+='<div class="lbl">Tick who is playing (up to 13)</div>';t.players.forEach(function(p,i){var key=k+'_'+p.id;if(f[key]===undefined)f[key]=i<11;h+=fChk(key,esc(p.name));});
+      fNum(k+'n','With no names entered, number of players (2 to 14), shown as Player 1, Player 2\u2026');}
+  else{h+='<div class="lbl">Tick who is playing (up to 14)</div>';t.players.forEach(function(p,i){var key=k+'_'+p.id;if(f[key]===undefined)f[key]=i<11;h+=fChk(key,esc(p.name));});
     if(!t.players.length)h+='<p>This team has no players yet. Add them under Team lists.</p>';}
   return h+'</div>';}
 VIEWS.new=function(){var f=ui.form;
@@ -894,13 +894,13 @@ function buildTeam(k,pre){var f=ui.form,t=DB.teams.filter(function(x){return x.i
   else{var typed=parseBulk(f[k+'bulk']),seen={},dup=null;
     typed.forEach(function(sp){var q=fixPlayer({last:sp.last,first:sp.first}),key=q.name.toLowerCase();if(seen[key])dup=dup||q.name;seen[key]=1;players.push({name:q.name,last:q.last,first:q.first});});
     if(dup)return {err:dup+' is listed twice in '+((f[k+'name']||'').trim()||(pre==='A'?'Team 1':'Team 2'))};
-    if(!typed.length){var n=Math.max(2,Math.min(13,parseInt(f[k+'n'],10)||11));for(var i=1;i<=n;i++)players.push({name:'Player '+i,last:'Player '+i,first:''});}}
+    if(!typed.length){var n=Math.max(2,Math.min(14,parseInt(f[k+'n'],10)||11));for(var i=1;i<=n;i++)players.push({name:'Player '+i,last:'Player '+i,first:''});}}
   players.forEach(function(p,i){p.id=pre+(i+1);});
   return {name:(f[k+'name']||'').trim()||(t?t.name:(pre==='A'?'Team 1':'Team 2')),teamId:t?t.id:null,players:players,seq:players.length};}
 function startMatch(){var f=ui.form,A=buildTeam('t1','A'),B=buildTeam('t2','B');
   if(A.err||B.err){toast(A.err||B.err);buzz('err');return;}
   if(A.players.length<2||B.players.length<2){toast((A.players.length<2?A.name:B.name)+' needs at least 2 players');return;}
-  if(A.players.length>13||B.players.length>13){var big=A.players.length>13?A:B;toast(big.name+' has '+big.players.length+' players; 13 is the most');return;}
+  if(A.players.length>14||B.players.length>14){var big=A.players.length>14?A:B;toast(big.name+' has '+big.players.length+' players; 14 is the most');return;}
   if(A.name===B.name)B.name+=' (2)';
   var overs=parseInt(f.overs,10)||0;if(f.format==='limited'&&overs<1){toast('Enter the number of overs');return;}
   var m={id:(f.date||today())+'-'+uid().slice(-5),date:f.date||today(),comp:(f.comp||'').trim(),venue:(f.venue||'').trim(),format:f.format,overs:overs,ips:parseInt(f.ips,10)||1,
@@ -1331,12 +1331,12 @@ function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'
   t.players.forEach(function(p){
     if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(l||f){p.last=l;p.first=f;fixPlayer(p);save();}tl.edit=null;render();},'')+'</div>';}
     else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+'</span>'+btn('Rename',function(){tl.edit=p.id;ui.form.pl=p.last;ui.form.pf=p.first;render();})+
-      btn(p.off?'Bring in':'Take out',function(){if(p.off&&active>=13){toast('13 players is the limit');return;}p.off=!p.off;save();render();})+'</div>';});
+      btn(p.off?'Bring in':'Take out',function(){if(p.off&&active>=14){toast('14 players is the limit');return;}p.off=!p.off;save();render();})+'</div>';});
   h+='<div class="lbl">Add a player (substitute or late arrival)</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.addl||'')+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.addf||'')+'">'+
-    btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;if(active>=13){toast('13 players is the limit \u2013 take one out first');return;}t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
+    btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;if(active>=14){toast('14 players is the limit \u2013 take one out first');return;}t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
   var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];
   if(sq){var rest=sq.players.filter(function(p){return !t.players.some(function(q){return q.name===p.name;});});
-    if(rest.length){h+='<div class="lbl">From the saved squad</div><div class="opt">';rest.forEach(function(p){h+=btn(esc(p.name),function(){if(active>=13){toast('13 players is the limit');return;}t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh)np.lh=true;t.players.push(np);save();render();});});h+='</div>';}}
+    if(rest.length){h+='<div class="lbl">From the saved squad</div><div class="opt">';rest.forEach(function(p){h+=btn(esc(p.name),function(){if(active>=14){toast('14 players is the limit');return;}t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh)np.lh=true;t.players.push(np);save();render();});});h+='</div>';}}
   return h+'<p style="font-size:.85rem;color:#555">A player taken out stays on the scorecard but is no longer offered as a batter, bowler or fielder.</p><div class="foot">'+btn('Done',closeSheet)+'</div>';}
 function limitSheet(){var D=curD();
   function apply(later){var n=parseInt(ui.form.lim,10);if(!(n>0)){toast('Enter the new number of overs');return;}
