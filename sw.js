@@ -1,5 +1,5 @@
 /* Bay13 offline cache. Serves the saved copy first, refreshes it in the background when online. */
-const VERSION = 'v27';
+const VERSION = 'v28';
 const CACHE = 'bay13-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 

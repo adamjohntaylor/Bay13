@@ -359,6 +359,8 @@ function derive(m,idx,ctx){
       case 'rain':{if(D.rain){D.ignored++;break;}
         var why=BREAKS.indexOf(e.why)>=0?e.why:'rain';
         var dl={k:k,rk:null,why:why,start:Number(e.at)||0,end:null,mins:null,plan:null,ov:D.overNo+'.'+D.inOver,score:D.total+'/'+D.wkts};
+        if(why==='rain'&&(e.after==='lunch'||e.after==='tea')){var pv=D.delays[D.delays.length-1],pv2=D.delays[D.delays.length-2];dl.after=e.after;dl.cont=!!e.cont;
+          if(pv&&pv.why===e.after){dl.afterAt=pv.start;if(dl.cont&&pv2&&pv2.why==='rain')dl.firstAt=pv2.start;}}
         if(why==='lunch'||why==='tea')dl.plan=(e.plan!=null)?Math.max(0,Math.round(Number(e.plan)||0)):(why==='lunch'?R.lunchMins:R.teaMins);
         dl.row={ev:why==='rain'?'rain_delay':why,over:D.overNo+1,ball:'',deliv:'',striker:D.striker||'',nonStriker:D.nonStriker||'',bowler:D.bowler||'',runsBat:0,xtype:'',xruns:0,tot:0,bd:false,how:'',out:'',fielder:'',dStart:dl.start,dEnd:null,dMins:null};
         row(dl.row);D.delays.push(dl);D.rain=dl;break;}
@@ -420,7 +422,7 @@ function sessionsOf(S){
       cur.runs+=r.tot;cur.wkts+=w;cur.balls+=r.cnt||0;p.runs+=r.tot;p.wkts+=w;p.balls+=r.cnt||0;p.end=r.score+'/'+r.wkts;if(r.at)cur.lastAt=r.at;return;}
     var d=null;for(var j=0;j<D.delays.length;j++)if(D.delays[j].row===r)d=D.delays[j];if(!d)return;
     breaks.push({inn:i,team:D.batIdx,day:day,d:d});
-    if(d.why==='rain'){if(d.mins!=null)rainLost+=d.mins;if(cur)cur.rains.push(d);if(d.end!=null)lastRainEnd=d.end;return;}
+    if(d.why==='rain'){if(d.mins!=null)rainLost+=d.mins;if(cur)cur.rains.push(d);else if(pend!=null&&d.end!=null&&d.end>pend)pend=d.end;if(d.end!=null)lastRainEnd=d.end;return;}
     if(!cur)open(null);cur.to=d.why;cur.endAt=d.start;cur=null;from=d.why;
     pend=d.end;if(pend!=null&&lastRainEnd!=null&&lastRainEnd>pend)pend=lastRainEnd;
     if(d.why==='stumps'&&d.end!=null){day++;nDay=0;}
@@ -500,7 +502,7 @@ function cleanEv(e){if(!e||typeof e!=='object')return null;var p,o;
     case 'pen':return {t:'pen',r:cInt(e.r,0,99,0),to:e.to==='field'?'field':'bat'};
     case 'ret':p=cPid(e.p);if(!p||p==='sub')return null;o={t:'ret',p:p,out:!!e.out};if(o.out)o.how=HOWS.indexOf(e.how)>=0?e.how:'retired out';return o;
     case 'swap':return {t:'swap'};
-    case 'rain':o={t:'rain',at:cInt(e.at,0,1e14,0)};if(BREAKS.indexOf(e.why)>0)o.why=e.why;if(e.plan!=null)o.plan=cInt(e.plan,0,100000,0);return o;
+    case 'rain':o={t:'rain',at:cInt(e.at,0,1e14,0)};if(BREAKS.indexOf(e.why)>0)o.why=e.why;if(e.plan!=null)o.plan=cInt(e.plan,0,100000,0);if(e.after==='lunch'||e.after==='tea'){o.after=e.after;if(e.cont)o.cont=true;}return o;
     case 'resume':o={t:'resume',at:cInt(e.at,0,1e14,0)};if(e.mins!=null)o.mins=cInt(e.mins,0,100000,0);if(e.less==='lunch'||e.less==='tea')o.less=e.less;
       if(e.adj&&typeof e.adj==='object'){o.adj={k:cInt(e.adj.k,0,1e6,0),at:cInt(e.adj.at,0,1e14,0)};if(e.adj.mins!=null)o.adj.mins=cInt(e.adj.mins,0,100000,0);}return o;
     case 'end':return {t:'end',why:['declared','forfeited','closed','allout'].indexOf(e.why)>=0?e.why:'closed'};
@@ -566,7 +568,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='27',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='28',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -992,15 +994,23 @@ function hhmm(ms){var d=new Date(ms);return ('0'+d.getHours()).slice(-2)+':'+('0
 function setHM(ms,v){var p=String(v||'').split(':');if(p.length<2||isNaN(+p[0])||isNaN(+p[1])||p[0]===''||p[1]==='')return null;var d=new Date(ms);d.setHours(+p[0],+p[1],0,0);return d.getTime();}
 function dur(ms){var x=Math.max(0,Math.floor(ms/1000)),hh=Math.floor(x/3600),mm=Math.floor(x%3600/60),ss=x%60;return (hh?hh+':'+('0'+mm).slice(-2):mm)+':'+('0'+ss).slice(-2);}
 function breakName(d){return d.why==='lunch'?'Lunch':d.why==='tea'?'Tea':d.why==='stumps'?'Stumps':'Rain';}
-function delayLine(d){return '<b>'+breakName(d)+'</b>: '+d.score+' after '+d.ov+' ov \u00b7 '+esc(tm(d.start))+(d.end?' \u2013 '+esc(tm(d.end))+(d.why==='stumps'?'':' \u00b7 '+d.mins+' min'+(d.less?' (excluding '+d.less+')':'')):' \u2013 still off');}
+function rainName(d){return d.after?('Rain '+(d.cont?'continued after ':'after ')+d.after):breakName(d);}
+function delayLine(d){return '<b>'+rainName(d)+'</b>'+(d.afterAt?' ('+d.after+' taken '+esc(tm(d.afterAt))+')':'')+': '+d.score+' after '+d.ov+' ov \u00b7 '+esc(tm(d.start))+(d.end?' \u2013 '+esc(tm(d.end))+(d.why==='stumps'?'':' \u00b7 '+d.mins+' min'+(d.less?' (excluding '+d.less+')':'')):' \u2013 still off');}
 function rainPanel(m,D,S){var r=D.rain,st=r.why==='stumps',plan=r.plan;
-  var h='<div class="panel"><h3>'+(st?'Stumps \u2013 end of day '+S.day:(r.why==='rain'?'Rain delay':breakName(r)))+'</h3><p>Play stopped at <b>'+esc(tm(r.start))+'</b>, '+r.score+' after '+r.ov+' overs.'+
+  var nmA=r.after?(r.after==='lunch'?'Lunch':'Tea'):'';
+  var h='<div class="panel"><h3>'+(st?'Stumps \u2013 end of day '+S.day:(r.why==='rain'?(r.after?(r.cont?'Rain delay continues':'Rain delay after '+r.after):'Rain delay'):breakName(r)))+'</h3><p>'+
+    (r.after?((r.firstAt?'Rain stopped play at <b>'+esc(tm(r.firstAt))+'</b>. ':'')+nmA+' was taken at <b>'+esc(tm(r.afterAt!=null?r.afterAt:r.start))+'</b> and ended at <b>'+esc(tm(r.start))+'</b>'+(r.cont?', and it is still raining. ':', and rain has kept the players off. ')+r.score+' after '+r.ov+' overs.'):
+    'Play stopped at <b>'+esc(tm(r.start))+'</b>, '+r.score+' after '+r.ov+' overs.')+
     (plan!=null?'<br>'+plan+' minutes. Play is due to resume at <b>'+esc(tm(r.start+plan*60000))+'</b>.':'')+'</p>';
   if(!st)h+='<div class="rclock" id="rainT" data-start="'+r.start+'">'+dur(Date.now()-r.start)+'</div><p class="rsub">off the field'+(plan!=null?' \u00b7 <span id="rainL" data-due="'+(r.start+plan*60000)+'">'+left(r.start+plan*60000)+'</span>':'')+'</p>';
   h+='<div class="opt one">'+btn(st?'Start of play \u2013 day '+(S.day+1):'Resume play',resumePlay,'pri')+'</div>';
   if(r.why==='rain')h+='<div class="lbl">Or the players go straight to an interval</div><div class="opt">'+
     btn('Lunch taken<small>'+D.R.lunchMins+' minutes</small>',function(){rainInto('lunch',D.R.lunchMins);})+btn('Tea taken<small>'+D.R.teaMins+' minutes</small>',function(){rainInto('tea',D.R.teaMins);})+'</div>';
+  if(plan!=null)h+='<div class="lbl">Or it is raining when '+breakName(r).toLowerCase()+' ends</div><div class="opt one">'+
+    btn((linkedRain(m,D)?'Rain continues':'Rain delay follows')+'<small>'+breakName(r).toLowerCase()+' ends at '+esc(tm(r.start+plan*60000))+', rain delay from then</small>',function(){rainAfter(r.start+plan*60000);})+'</div>';
   return h+'<div class="foot">'+btn('Undo',undo)+btn('Edit',function(){rainEdit(D.delays.length-1);})+'</div></div>';}
+/* the interval runs its usual length, and a rain delay begins the moment it ends */
+function rainAfter(due){var m=cm(),D=curD(),ev={t:'rain',at:due,after:D.rain.why};if(linkedRain(m,D))ev.cont=true;curInn(m).ev.push({t:'resume',at:due});push(ev,'ok');}
 function rainInto(why,plan){var m=cm(),now=Date.now();curInn(m).ev.push({t:'resume',at:now});push({t:'rain',at:now,why:why,plan:plan},'ok');}
 /* a rain delay that ran straight into this lunch or tea, with no ball bowled in between */
 function linkedRain(m,D){var r=D.rain,p=D.delays[D.delays.length-2];if(!r||r.plan==null||!p||p.why!=='rain'||p.end==null||p.less)return null;
@@ -1410,7 +1420,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> asks how out, then who comes in. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p>'+
   '<p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p>'+
   '<p><b>Break in play</b>, under <b>Other</b>, records rain, lunch, tea and, in a multi-day match, stumps. Other is also on the next-bowler and next-batter screens, so a break can be recorded at the change of an over. Each break records the time play stopped and the score, and runs a clock until you press Resume play. If you press Resume play before lunch or tea is over, to get set up, the app asks whether to record the full interval, with play resuming on time, or to cut it short at the time you pressed. Lunch and tea start with their standard length, 40 and 20 minutes unless changed in the rules, and show when play is due back. Every time, and the minutes, can be edited afterwards from the same place.</p>'+
-  '<p>If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p>'+
+  '<p>If it is still raining when lunch or tea ends, press <b>Rain continues</b> on the interval screen: the interval is recorded at its usual length and a rain delay starts from that moment, marked as continuing after lunch or tea with the time the interval was taken. If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p>'+
   '<p>For a break taken between innings, start the next innings first, then record the break before the first ball.</p>'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Corrections</h2><p>Menu \u2192 <b>Correct a batter</b> moves a whole innings to the right player. Menu \u2192 <b>Correct a bowler</b> changes who bowled one over. Menu \u2192 <b>Team lists</b> renames a player or brings in a substitute.</p>'+
