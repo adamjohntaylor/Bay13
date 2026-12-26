@@ -155,9 +155,9 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 @keyframes phOut{to{opacity:0}}@keyframes phIn{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#boom.on{animation:none}.umpire .u-armL,.umpire .u-armR,.umpire .u-sweep,.umpire .u-thigh,.umpire .u-shin{animation:none}}
 #boom.cel{flex-direction:column;gap:.6vh;text-align:center;padding:0 12px}
-#boom.c-maiden{background:#dcf3e2}#boom.c-fifty{background:#fff0bd}#boom.c-ton{background:#ffdf7e}#boom.c-pship{background:#dcecff}
+#boom.c-maiden{background:#dcf3e2}#boom.c-fifty{background:#fff0bd}#boom.c-ton{background:#ffdf7e}#boom.c-pship{background:#dcecff}#boom.c-pship2{background:#bcd9ff}#boom.c-pship3{background:#a9c6ff}
 #boom .cfig{height:min(40vh,92vw);width:auto;flex:none;position:relative;z-index:1}
-#boom .pals{display:flex;justify-content:center;flex:none;position:relative;z-index:1}#boom .pals .cfig{height:min(34vh,46vw)}#boom .pals .flip{transform:scaleX(-1)}
+#boom .pals{display:flex;justify-content:center;flex:none;position:relative;z-index:1}#boom .pals .cfig{height:min(34vh,46vw)}#boom .pals .flip{transform:scaleX(-1)}#boom .pals.big{animation:bHop .45s ease-in-out .7s infinite alternate}
 #boom .cbig{font-size:min(15vh,30vw);font-weight:800;line-height:.95;position:relative;z-index:1}
 #boom .clab{font-size:min(5vh,9.6vw);font-weight:800;letter-spacing:.06em;line-height:1.05;position:relative;z-index:1}
 #boom .cname{font-size:min(4vh,7.4vw);font-weight:700;margin-top:.8vh;position:relative;z-index:1}
@@ -180,7 +180,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .bt.pal .b-all{animation:bPunch .38s ease-in-out .6s infinite alternate}@keyframes bPunch{from{transform:translateX(-9px)}to{transform:translateX(3px)}}
 .m-dot{transform-origin:center;transform-box:fill-box;animation:mPop .28s cubic-bezier(.3,1.8,.5,1) both}@keyframes mPop{from{transform:scale(0)}to{transform:scale(1)}}
 .m-line{stroke-dasharray:420;stroke-dashoffset:0;animation:mDraw .75s ease-in-out .85s both}@keyframes mDraw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){#boom .confetti{display:none}.bt .b-armL,.bt .b-armR,.bt .b-all,.m-dot,.m-line{animation:none}}
+@media (prefers-reduced-motion:reduce){#boom .pals.big{animation:none}#boom .confetti{display:none}.bt .b-armL,.bt .b-armR,.bt .b-all,.m-dot,.m-line{animation:none}}
 #toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
@@ -505,7 +505,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='23',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='24',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -610,15 +610,16 @@ function cheers(m,b,a){var out=[],bpo=a.R.ballsPerOver,MS=3600;
   function crossed(was,now){var x=Math.floor(now/50)*50;return (x>0&&x>Math.floor(was/50)*50)?x:0;}
   /* batter: every 50 */
   var sid=b.striker,was=sid&&b.bat[sid]?b.bat[sid].runs:0,rec=sid&&a.bat[sid],hit=rec?crossed(was,rec.runs):0;
-  if(hit){var ton=hit>=100,lab={50:'HALF CENTURY',100:'CENTURY',200:'DOUBLE CENTURY',300:'TRIPLE CENTURY'}[hit]||(hit+' UP');
+  if(hit){var ton=hit>=100,lab={50:'HALF CENTURY',100:'CENTURY',200:'DOUBLE CENTURY',300:'TRIPLE CENTURY'}[hit]||'RUNS';
     out.push({ms:MS,cls:'cel '+(ton?'c-ton':'c-fifty'),html:confetti(ton?46:26)+batterFig(ton?'ton':'fifty')+'<div class="cbig">'+hit+'</div><div class="clab">'+lab+'</div><div class="cname">'+fullName(m,sid)+'</div>'+
       '<div class="csub">'+rec.runs+(rec.status==='batting'?' not out':'')+' off '+rec.balls+' ball'+(rec.balls===1?'':'s')+' \u00b7 '+rec.fours+' \u00d7 4 \u00b7 '+rec.sixes+' \u00d7 6</div>'+
-      '<div class="cquip">'+pick(ton?['Raise the bat and soak it in.','Three figures. Take a bow.','A ton! Bat up, arms up.','That is a hundred to remember.']:['Raise the bat!','Half way to a hundred.','Bat up to the pavilion.','Well batted. Now go big.'])+'</div>'});}
+      '<div class="cquip">'+pick(hit>200?['An innings for the honour board.','Still there, still scoring.','The scorers need a bigger book.']:hit===200?['A double hundred. Everyone on their feet.','Two hundred! Stand and applaud.','An innings for the honour board.']:hit>=150?['A daddy hundred.','A hundred and fifty, and not done yet.','Still going. This is a big one.']:ton?['Raise the bat and soak it in.','Three figures. Take a bow.','A ton! Bat up, arms up.','That is a hundred to remember.']:['Raise the bat!','Half way to a hundred.','Bat up to the pavilion.','Well batted. Now go big.'])+'</div>'});}
   /* partnership: every 50 */
   var ended=a.pships.length>b.pships.length?a.pships[b.pships.length]:null,pn=ended||a.pship,ph=crossed(b.pship.runs,pn.runs);
-  if(ph&&b.striker&&b.nonStriker)out.push({ms:MS,cls:'cel c-pship',html:confetti(22)+'<div class="pals">'+batterFig('pal')+batterFig('pal',true)+'</div><div class="cbig">'+ph+'</div><div class="clab">PARTNERSHIP</div>'+
+  var plab={100:'CENTURY PARTNERSHIP',200:'DOUBLE-CENTURY PARTNERSHIP',300:'TRIPLE-CENTURY PARTNERSHIP'}[ph]||'PARTNERSHIP';
+  if(ph&&b.striker&&b.nonStriker)out.push({ms:MS,cls:'cel '+(ph>=200?'c-pship3':(ph>=100?'c-pship2':'c-pship')),html:confetti(ph>=200?56:(ph>=100?40:22))+'<div class="pals'+(ph>=100?' big':'')+'">'+batterFig('pal')+batterFig('pal',true)+'</div><div class="cbig">'+ph+'</div><div class="clab">'+plab+'</div>'+
     '<div class="cname">'+lastName(m,b.striker)+' &amp; '+lastName(m,b.nonStriker)+'</div><div class="csub">'+pn.runs+' off '+pn.balls+' balls \u00b7 '+ord(b.wkts+1)+' wicket</div>'+
-    '<div class="cquip">'+pick(['Glove punch in the middle.','These two are settling in.','Building nicely.','The bowlers need a plan.'])+'</div>'});
+    '<div class="cquip">'+pick(ph>200?['One for the record books.','The fielders have stopped counting.','A stand people will talk about for years.']:ph===200?['Two hundred together. Remarkable.','One for the record books.','The fielders have stopped counting.']:ph>=150?['A hundred and fifty together.','This pair is not going anywhere.','The bowlers are out of ideas.']:ph>=100?['A hundred together.','Three figures for the pair.','A stand to build an innings on.']:['Glove punch in the middle.','These two are settling in.','Building nicely.','The bowlers need a plan.'])+'</div>'});
   /* bowler: a maiden over just completed */
   var bid=b.bowler,mw=bid&&b.bowl[bid]?b.bowl[bid].maidens:0,br=bid&&a.bowl[bid];
   if(br&&br.maidens>mw){var ov=null;a.overs.forEach(function(o){if(o.no===b.overNo+1)ov=o;});var wk=ov?ov.wk:0,
