@@ -402,7 +402,7 @@ root.Engine={DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='12',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='13',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -488,6 +488,24 @@ function undo(){var m=cm();if(!m)return;
   save();buzz('undo');ui.sheet=null;render();}
 function startInnings(team){var m=cm();m.innings.push({bat:team,ev:[],lim0:m.format==='limited'?Number(m.overs)||0:0});save();buzz('ok');ui.sheet=null;render();}
 
+/* ---------- updates ---------- */
+function checkUpdate(){
+  if(!hosted||!('serviceWorker' in navigator)){toast('This copy does not update itself');return;}
+  if(navigator.onLine===false){toast('No connection \u2013 try again when online');buzz('err');return;}
+  toast('Checking for an update\u2026');
+  var done=false;
+  function reload(){if(done)return;done=true;try{sessionStorage.setItem('bay13.updated','1');}catch(e){}location.reload();}
+  navigator.serviceWorker.addEventListener('controllerchange',reload);
+  navigator.serviceWorker.getRegistration().then(function(reg){if(!reg)throw new Error('none');return reg.update().then(function(){return reg;});})
+  .then(function(reg){
+    if(reg.installing||reg.waiting){setTimeout(reload,8000);return;}
+    var w=reg.active||navigator.serviceWorker.controller;if(!w){toast('Up to date: Version '+APP_VERSION);return;}
+    var ch=new MessageChannel(),timer=setTimeout(function(){toast('Up to date: Version '+APP_VERSION);},6000);
+    ch.port1.onmessage=function(ev){clearTimeout(timer);var v=ev.data&&ev.data.version;if(v&&v!==APP_VERSION)reload();else toast('Up to date: Version '+APP_VERSION);};
+    w.postMessage({type:'refresh'},[ch.port2]);
+  }).catch(function(){toast('Could not check \u2013 is the phone online?');buzz('err');});
+}
+
 /* ---------- home ---------- */
 VIEWS.home=function(){
   var live=DB.matches.filter(function(m){return !m.done;}),h='<div class="bar"><div class="mid">'+brand(true)+'</div></div><div class="page">';
@@ -501,6 +519,7 @@ VIEWS.home=function(){
   h+=btn('Default rules and settings',function(){ui.rulesFor='default';rulesForm(DB.rules);go('rules');});
   h+=btn('Backup and restore',function(){go('backup');});
   h+=btn('Help',function(){go('help');});
+  if(hosted)h+=btn('Check for update<small>Version '+APP_VERSION+' installed</small>',checkUpdate);
   h+='</div><p class="'+(storageOK?'ok':'')+'" style="margin-top:14px;font-size:.9rem">'+(storageOK?'\u2713 Saving to this phone':'')+(hosted?(offlineReady?'<br>\u2713 Ready to use with no connection':'<br><span style="color:#a86200">Preparing to work with no connection\u2026</span>'):'')+
     '<br><span style="color:#56615a;font-weight:500">Version '+APP_VERSION+'</span></p></div>';
   return h;};
@@ -748,6 +767,7 @@ function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m
   if(!m.done)h+=btn('End match\u2026',function(){endMatchSheet(S);});
   h+=btn('Export match CSV',function(){exportMatch(m);});
   h+=btn('Match details and rules',function(){ui.rulesFor='match';rulesForm(m.rules);ui.form.mdate=m.date;ui.form.mcomp=m.comp;ui.form.mvenue=m.venue;go('rules');});
+  if(hosted)h+=btn('Check for update<small>Version '+APP_VERSION+' installed</small>',function(){closeSheet();checkUpdate();});
   h+=btn('Home',function(){go('home');});
   return h+'</div><div class="foot">'+btn('Close',closeSheet)+'</div>';}
 function fixBatterSheet(){var m=cm(),D=curD(),f=ui.st.fb,h;
@@ -923,7 +943,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Corrections</h2><p>Menu \u2192 <b>Correct a batter</b> moves a whole innings to the right player. Menu \u2192 <b>Correct a bowler</b> changes who bowled one over. Menu \u2192 <b>Team lists</b> renames a player or brings in a substitute.</p>'+
   '<h2>After the match</h2><p>Finish the match, then <b>Export match CSV</b>. The file has one row per delivery with the match details on every row, ready to stack with other matches. A few rows at the end, marked <b>app_data</b>, hold the game record; leave them out of any statistics.</p><p><b>Import a match</b> on the Home screen reads one of these CSV files back in, so a match can be moved to another phone or restored later.</p>'+
-  '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>An update is picked up when the app is opened with a connection and takes effect the next time it is opened. The version number is at the foot of the Home screen.</p>'+
+  '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>To update, press <b>Check for update</b> on the Home screen or in the match Menu while online. The app fetches the latest version and restarts on it; a match in progress carries on where it was. The version number is at the foot of the Home screen.</p>'+
   '</div>';};
 
 try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
@@ -941,7 +961,8 @@ if(hosted&&'serviceWorker' in navigator){
 }
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
 if(DB.cur&&cm()&&!cm().done){ui.view='score';}
-render();if(ui.view==='score')keepAwake();
+render();
+try{if(sessionStorage.getItem('bay13.updated')){sessionStorage.removeItem('bay13.updated');setTimeout(function(){toast('Updated to Version '+APP_VERSION);},400);}}catch(e){}if(ui.view==='score')keepAwake();
 window.__cs={DB:function(){return DB;},render:render};
 })();
 </script>

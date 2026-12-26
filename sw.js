@@ -1,5 +1,5 @@
 /* Bay13 offline cache. Serves the saved copy first, refreshes it in the background when online. */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'bay13-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
@@ -30,5 +30,22 @@ self.addEventListener('fetch', (e) => {
       .catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || new Response('Bay13 is offline and has not been saved to this phone yet.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+  })());
+});
+
+/* The app's "Check for update" button asks for a fresh copy of every file. */
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'refresh') return;
+  e.waitUntil((async () => {
+    let version = null;
+    try {
+      const cache = await caches.open(CACHE);
+      await Promise.all(ASSETS.map(async (u) => {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (res && res.ok && !res.redirected) await cache.put(u, res.clone());
+        if (u === 'index.html' && res && res.ok) { const m = (await res.text()).match(/var APP_VERSION='(\d+)'/); version = m ? m[1] : null; }
+      }));
+    } catch (err) { /* offline or blocked: report nothing new */ }
+    if (e.ports && e.ports[0]) e.ports[0].postMessage({ version });
   })());
 });
