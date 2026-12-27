@@ -591,7 +591,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='56',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='57',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1110,27 +1110,27 @@ function otherSheet(){var m=cm(),D=curD(),ball=!D.need&&!D.closed&&!D.rain,two=D
     btn('Penalty 5<small>to batting side</small>',function(){push({t:'pen',r:5,to:'bat'},'extra');})+
     btn('Penalty 5<small>to fielding side</small>',function(){push({t:'pen',r:5,to:'field'},'extra');});
   if(two)h+=btn('Swap strike<small>batters at wrong ends</small>',function(){push({t:'swap'},'ok');});
-  if(!curInn(m).hold&&m.innings.some(function(x){return x.ev.some(function(e){return e.t==='ball';});}))h+=btn('Add missed ball<small>put in a ball that was left out</small>',missPick);
   if(D.segs.length&&!D.closed)h+=btn('Swap bowler<small>'+(D.bowler?'wrong bowler recorded for this over':'wrong bowler recorded for the over just bowled')+'</small>',function(){ui.st.fo={seg:D.segs[D.segs.length-1]};sheet(fixBowlerSheet);});
   if(two)h+=btn('Retire batter\u2026',function(){sheet(retireSheet);});
   if(!D.closed&&!D.rain&&!curInn(m).hold&&curInn(m).ev.length)h+=btn('Catch up\u2026<small>after time away: enter the score now</small>',carryOpen);
   var gp=openGap(D);if(gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+'</small>',function(){backfillAsk(gp);});
   return h+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
 /* ---------- add a ball that was missed ---------- */
-function missPick(){var m=cm();ui.st.mp={inn:m.innings.length-1,no:0};sheet(missPickSheet);}
+function missPick(idx,no){var m=cm();ui.st.mp={inn:idx!=null?idx:m.innings.length-1,no:no||0};sheet(missPickSheet);}
+function missBack(){var mp=ui.st.mp||{};ui.st.bp={inn:mp.inn||0,no:mp.no||0,mv:null};sheet(ballPickSheet);}
 function missPickSheet(){var m=cm(),S=E.summarize(m),mp=ui.st.mp,h='<h3>Add a missed ball</h3>';if(mp.inn>=S.inn.length)mp.inn=S.inn.length-1;
   var D=S.inn[mp.inn],ovs=D.overs,i=-1,ev=m.innings[mp.inn].ev;
   if(S.inn.length>1)h+='<div class="opt">'+S.inn.map(function(d,j){return btn(esc(m.teams[d.batIdx].name)+'<small>'+ord(j+1)+' innings of the match</small>',function(){mp.inn=j;mp.no=0;render();},j===mp.inn?'sel':'');}).join('')+'</div>';
-  if(!ovs.length)return h+'<p>No balls have been scored in this innings.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';
+  if(!ovs.length)return h+'<p>No balls have been scored in this innings.</p><div class="foot">'+btn('Back to Edit a ball',missBack)+btn('Close',closeSheet)+'</div>';
   ovs.forEach(function(o,j){if(o.no===mp.no)i=j;});if(i<0)i=ovs.length-1;var o=ovs[i];mp.no=o.no;
   h+='<div class="ovnav">'+(i>0?btn('\u2039',function(){mp.no=ovs[i-1].no;render();}):'<button disabled>\u2039</button>')+'<span><b>Over '+o.no+'</b><small>'+o.bowlers.map(function(id){return nm(m,id);}).join(' / ')+' \u00b7 '+o.balls.map(function(b){return esc(b.lab);}).join(' ')+'</small></span>'+
     (i<ovs.length-1?btn('\u203a',function(){mp.no=ovs[i+1].no;render();}):'<button disabled>\u203a</button>')+'</div>';
   var real=o.balls.filter(function(b){return b.k!=null;});
-  if(!real.length)return h+'<p>'+(o.balls.length?'This over was not scored ball by ball, so a ball cannot be placed in it.':'No balls have been scored in this over yet. Score the ball with the buttons.')+'</p><div class="foot">'+btn('Close',closeSheet)+'</div>';
+  if(!real.length)return h+'<p>'+(o.balls.length?'This over was not scored ball by ball, so a ball cannot be placed in it.':'No balls have been scored in this over yet. Score the ball with the buttons.')+'</p><div class="foot">'+btn('Back to Edit a ball',missBack)+btn('Close',closeSheet)+'</div>';
   function after(k){var x=k+1;while(ev[x]&&ev[x].t==='bat')x++;return x;}
   h+='<div class="lbl">Where does the missed ball go?</div><div class="list">'+btn('At the start of the over<small>before '+esc(real[0].lab)+'</small>',function(){missEdit(mp.inn,o.no,real[0].k,'at the start');});
   real.forEach(function(b,j){h+=btn('After the '+ord(j+1)+' ball<small>'+esc(b.lab)+(j<real.length-1?', and before '+esc(real[j+1].lab):(o.done?', as the last ball of the over':', the latest ball'))+'</small>',function(){missEdit(mp.inn,o.no,after(b.k),'after the '+ord(j+1)+' ball');});});
-  return h+'</div><p style="font-size:.85rem">'+(o.done?'This over is finished, so it keeps the balls it was scored with and gains this one.':'If this makes six balls, the over ends.')+' A missed wicket cannot be added this way: use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
+  return h+'</div><p style="font-size:.85rem">'+(o.done?'This over is finished, so it keeps the balls it was scored with and gains this one.':'If this makes six balls, the over ends.')+' A missed wicket cannot be added this way: use Undo back to that ball.</p><div class="foot">'+btn('Back to Edit a ball',missBack)+btn('Close',closeSheet)+'</div>';}
 function missEdit(idx,no,ins,where){ui.st.be={add:true,inn:idx,no:no,ins:ins,where:where,kind:'bat',nbx:'bat',n:0,follow:false,oldSw:false,other:false,z:0};ui.form.be_how='';ui.form.be_f='';ui.form.be_z='0';ui.form.be_d='0';sheet(missEditSheet);}
 /* puts the ball (with a swap of strike either side when the other batter faced it) into a match object; returns its index */
 function missApply(m,be,ne){var inn=m.innings[be.inn],D0=E.summarize(m).inn[be.inn],ov=null;D0.overs.forEach(function(o){if(o.no===be.no)ov=o;});
@@ -1166,7 +1166,7 @@ function missSave(){var m=cm(),be=ui.st.be,inn=m.innings[be.inn],keep=JSON.strin
     S1.inn.every(function(d,j){return j===be.inn||(d.closed===S0.inn[j].closed&&d.rows.length===S0.inn[j].rows.length);});
   if(ok&&wkOff(D1)>wkOff(D0)){inn.ev=JSON.parse(keep);toast('Changing ends there would have a later wicket fall to the wrong batter. Choose \u201cLeave later balls as scored\u201d');buzz('err');return;}
   if(!ok){inn.ev=JSON.parse(keep);toast('A ball there would not fit the balls scored after it');buzz('err');return;}
-  save();buzz('ok');ui.sheet=null;render();toast('Ball added to over '+be.no+(D1.overs.length&&!D0.closed&&D1.need==='bowl'&&D0.need!=='bowl'?'. End of over '+be.no:''));}
+  save();buzz('ok');ui.st.bp={inn:be.inn,no:be.no,mv:null};sheet(ballPickSheet);toast('Ball added to over '+be.no+(D1.overs.length&&!D0.closed&&D1.need==='bowl'&&D0.need!=='bowl'?'. End of over '+be.no:''));}
 /* ---------- edit any earlier ball ---------- */
 function ballPick(idx,no){var m=cm();ui.st.bp={inn:idx!=null?idx:m.innings.length-1,no:no||0,mv:null};sheet(ballPickSheet);}
 function ballPickSheet(){var m=cm(),S=E.summarize(m),bp=ui.st.bp,h='<h3>Edit a ball</h3>';if(bp.inn>=S.inn.length)bp.inn=S.inn.length-1;
@@ -1182,6 +1182,7 @@ function ballPickSheet(){var m=cm(),S=E.summarize(m),bp=ui.st.bp,h='<h3>Edit a b
     if(mvk!=null)return btn(esc(b.lab),function(){ballMove(bp.inn,o.no,mvk,b.k);},(b.kind==='w'?'wkb':'')+(b.k===mvk?' sel':''),'data-bk="'+b.k+'"');
     return btn(esc(b.lab),function(){ballEdit(bp.inn,b.k);},b.kind==='w'?'wkb':'','data-bk="'+b.k+'" '+hold(function(el){ballDrag(el,bp.inn,o.no,b.k);}));}).join('')+'</div>';
   if(mvk!=null)return h+'<div class="foot">'+btn('Cancel the move',function(){bp.mv=null;render();})+'</div>';
+  if(!curInn(m).hold)h+='<div class="opt one" style="margin-top:8px">'+btn('Add a missed ball<small>put a ball that was left out into over '+o.no+'</small>',function(){missPick(bp.inn,o.no);})+'</div>';
   return h+'<p style="font-size:.85rem">Tap a ball to correct it or delete it. Hold a ball, then drag it to change the order of the over. To add or remove a wicket, use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
 /* wickets that fall to a batter who was not facing (other than run outs): a reorder or an added ball must not create one */
 function wkOff(D){return D.rows.filter(function(r){return r.ev==='ball'&&r.how&&r.how!=='run out'&&r.out&&r.out!==r.striker;}).length;}
@@ -1498,7 +1499,7 @@ function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m
   h+=btn('Correct a batter<small>wrong name recorded \u2013 fix the whole innings</small>',function(){ui.st.fb={};sheet(fixBatterSheet);});
   h+=btn('Correct a bowler<small>wrong name recorded \u2013 fix one over</small>',function(){ui.st.fo={};sheet(fixBowlerSheet);});
   h+=btn('Correct a fielder<small>wrong catcher, keeper or run-out fielder</small>',function(){ui.st.ff={};sheet(fixFielderSheet);});
-  h+=btn('Edit a ball<small>correct any earlier delivery</small>',function(){ballPick();});
+  h+=btn('Edit a ball<small>correct, delete or add a delivery</small>',function(){ballPick();});
   if(live&&D.bowler&&D.delivInOver>0)h+=btn('Change bowler mid-over<small>injury or suspension</small>',function(){sheet(function(){return bowlerPanel(cm(),curD(),true);});});
   var gp=openGap(D);if(live&&gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+' were not scored</small>',function(){backfillAsk(gp);});
   if(curInn(m).hold)h+=btn('Finish backfilling<small>bring back the later scoring</small>',function(){backfillFinish(false);});
