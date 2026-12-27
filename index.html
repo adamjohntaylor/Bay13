@@ -78,7 +78,7 @@ button[disabled],button.dis{opacity:.4}
 .opt button small{display:block;font-size:.76rem;font-weight:500;color:var(--mut)}
 .opt button.pri{background:var(--g);color:#fff}.opt button.pri small{color:#dfe}
 .opt button.sel{background:var(--g2);color:#fff}
-.opt button.red{background:var(--red);color:#fff}
+.opt button.red{background:var(--red);color:#fff}button.red small{color:#fff;opacity:.92}
 .opt.big button{min-height:76px;font-size:1.7rem}
 .foot{display:flex;gap:8px;margin-top:10px}
 .foot button{flex:1;min-height:50px;font-weight:700;background:#dfe5e0}
@@ -591,7 +591,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='55',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='56',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1182,7 +1182,7 @@ function ballPickSheet(){var m=cm(),S=E.summarize(m),bp=ui.st.bp,h='<h3>Edit a b
     if(mvk!=null)return btn(esc(b.lab),function(){ballMove(bp.inn,o.no,mvk,b.k);},(b.kind==='w'?'wkb':'')+(b.k===mvk?' sel':''),'data-bk="'+b.k+'"');
     return btn(esc(b.lab),function(){ballEdit(bp.inn,b.k);},b.kind==='w'?'wkb':'','data-bk="'+b.k+'" '+hold(function(el){ballDrag(el,bp.inn,o.no,b.k);}));}).join('')+'</div>';
   if(mvk!=null)return h+'<div class="foot">'+btn('Cancel the move',function(){bp.mv=null;render();})+'</div>';
-  return h+'<p style="font-size:.85rem">Tap a ball to correct it. Hold a ball, then drag it to change the order of the over. To add or remove a wicket, use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
+  return h+'<p style="font-size:.85rem">Tap a ball to correct it or delete it. Hold a ball, then drag it to change the order of the over. To add or remove a wicket, use Undo back to that ball.</p><div class="foot">'+btn('Close',closeSheet)+'</div>';}
 /* wickets that fall to a batter who was not facing (other than run outs): a reorder or an added ball must not create one */
 function wkOff(D){return D.rows.filter(function(r){return r.ev==='ball'&&r.how&&r.how!=='run out'&&r.out&&r.out!==r.striker;}).length;}
 /* the balls of an over as units that can change places: each ball with the next-batter choice that follows a wicket */
@@ -1233,7 +1233,31 @@ function ballEditSheet(){var m=cm(),be=ui.st.be,old=m.innings[be.inn].ev[be.k],D
   if(shots&&ne.r>0){var rope=ne.bd&&(ne.r===4||ne.r===6);h+='<div class="two">'+fSel('be_z','Where it went',[['0','Not recorded']].concat([1,2,3,4,5,6,7,8].map(function(z){return [String(z),E.ZONES[z].charAt(0).toUpperCase()+E.ZONES[z].slice(1)];})))+
     (rope?'<label class="fld"><span>How far</span><input value="Boundary" disabled></label>':fSel('be_d','How far',[['0','Not recorded'],['1','Short'],['2','Mid-field'],['3','Deep']]))+'</div>';}
   if(ne._nat!==be.oldSw&&!(old.w&&old.w.ns!=null))h+='<div class="lbl">The batters\u2019 ends after this ball</div><div class="opt">'+btn('Leave later balls as scored',function(){be.follow=false;render();},be.follow?'':'sel')+btn('Change ends to match',function(){be.follow=true;render();},be.follow?'sel':'')+'</div>';
-  return h+'<div class="opt">'+btn('Save',ballEditSave,'pri')+btn('Cancel',function(){ui.st.bp={inn:be.inn,no:be.no};sheet(ballPickSheet);})+'</div>';}
+  return h+'<div class="opt">'+btn('Save',ballEditSave,'pri')+btn('Cancel',function(){ui.st.bp={inn:be.inn,no:be.no};sheet(ballPickSheet);})+'</div><div class="opt one" style="margin-top:8px">'+btn('Delete this ball\u2026',ballDeleteAsk,'red')+'</div>';}
+/* delete a ball: it leaves the over and the figures. A finished over stays finished, one ball shorter. */
+function ballDeleteAsk(){var m=cm(),be=ui.st.be,inn=m.innings[be.inn],old=inn.ev[be.k],back=function(){sheet(ballEditSheet);};
+  if(old.w){toast('A wicket ball cannot be deleted here. To remove a wicket, use Undo back to that ball');buzz('err');return;}
+  var later=inn.ev.some(function(e,i){return i>be.k&&e.t==='ball';});
+  sheet(function(){var h='<h3>Delete ball '+be.no+'.'+be.pos+'?</h3><p>'+nm(m,be.b)+' to '+nm(m,be.s)+', scored as <b>'+esc(be.was)+'</b>. It comes out of the over and out of the batter\u2019s and bowler\u2019s figures.</p>';
+    if(be.oldSw&&later)h+='<p>The batters changed ends on this ball, and more balls were scored after it.</p><div class="opt one">'+
+      btn('Delete \u2013 leave later balls as scored<small>each later ball stays with the batter it was scored to</small>',function(){ballDelete(true);},'red')+
+      btn('Delete \u2013 later balls change ends<small>the other batter faced what followed</small>',function(){ballDelete(false);})+'</div>';
+    else h+='<div class="opt one">'+btn('Delete the ball',function(){ballDelete(false);},'red')+'</div>';
+    return h+'<div class="foot">'+btn('Keep the ball',back)+'</div>';});}
+function ballDelete(keepEnds){var m=cm(),be=ui.st.be,inn=m.innings[be.inn],keep=JSON.stringify(inn.ev),S0=E.summarize(m),D0=S0.inn[be.inn],ov=null,back=function(){sheet(ballEditSheet);};
+  D0.overs.forEach(function(o){if(o.balls.some(function(b){return b.k===be.k;}))ov=o;});if(!ov||inn.ev[be.k].w){back();return;}
+  var ks=ov.balls.map(function(b){return b.k;}).filter(function(x){return x!=null&&x!==be.k;});
+  if(ov.done&&!ks.length){toast('That is the only ball left in over '+ov.no+', so it cannot be deleted');buzz('err');back();return;}
+  var who={};D0.overs.forEach(function(o){o.balls.forEach(function(b){if(b.k!=null&&b.k>be.k)who[b.k]=b.s;});});
+  if(keepEnds)inn.ev[be.k]={t:'swap'};else{inn.ev.splice(be.k,1);ks=ks.map(function(x){return x>be.k?x-1:x;});}
+  if(ov.done)ks.forEach(function(kk,j){var ev=inn.ev[kk];delete ev.eo;delete ev.ko;if(j===ks.length-1)ev.eo=true;else ev.ko=true;});
+  var S1=E.summarize(m),D1=S1.inn[be.inn],sh=keepEnds?0:1,same=true;
+  D1.overs.forEach(function(o){o.balls.forEach(function(b){if(b.k!=null&&who[b.k+sh]!=null&&who[b.k+sh]!==b.s)same=false;});});
+  var ok=D1.ignored===D0.ignored&&D1.overs.length===D0.overs.length&&S1.inn.length===S0.inn.length&&D1.wkts===D0.wkts&&D1.batOrder.join()===D0.batOrder.join()&&
+    D1.overs.filter(function(o){return o.done;}).length===D0.overs.filter(function(o){return o.done;}).length&&
+    S1.inn.every(function(d,j){return d.closed===S0.inn[j].closed;})&&wkOff(D1)<=wkOff(D0)&&(!keepEnds||same);
+  if(!ok){inn.ev=JSON.parse(keep);toast('That ball cannot be deleted: the balls scored after it would not fit');buzz('err');back();return;}
+  save();buzz('ok');toast('Ball deleted');ui.st.bp={inn:be.inn,no:be.no};sheet(ballPickSheet);}
 function ballEditSave(){var m=cm(),be=ui.st.be,inn=m.innings[be.inn],keep=JSON.stringify(inn.ev),S0=E.summarize(m),D0=S0.inn[be.inn],ov=null;
   var ne=beEvent(be,inn.ev[be.k]),nat=ne._nat;delete ne._nat;
   if(nat!==be.oldSw&&!be.follow&&!(ne.w&&ne.w.ns!=null))ne.sw=be.oldSw;
