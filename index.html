@@ -591,7 +591,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='54',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='55',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1473,6 +1473,7 @@ function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m
   h+=btn('Scorecard',function(){go('card');});
   h+=btn('Correct a batter<small>wrong name recorded \u2013 fix the whole innings</small>',function(){ui.st.fb={};sheet(fixBatterSheet);});
   h+=btn('Correct a bowler<small>wrong name recorded \u2013 fix one over</small>',function(){ui.st.fo={};sheet(fixBowlerSheet);});
+  h+=btn('Correct a fielder<small>wrong catcher, keeper or run-out fielder</small>',function(){ui.st.ff={};sheet(fixFielderSheet);});
   h+=btn('Edit a ball<small>correct any earlier delivery</small>',function(){ballPick();});
   if(live&&D.bowler&&D.delivInOver>0)h+=btn('Change bowler mid-over<small>injury or suspension</small>',function(){sheet(function(){return bowlerPanel(cm(),curD(),true);});});
   var gp=openGap(D);if(live&&gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+' were not scored</small>',function(){backfillAsk(gp);});
@@ -1520,6 +1521,30 @@ function fixBowlerSheet(){var m=cm(),D=curD(),f=ui.st.fo,h;
     if(frest.length){h+='<div class="lbl">Others in the saved squad</div><div class="opt">';
       frest.forEach(function(p){h+=btn(esc(p.name)+'<small>joins this match</small>',function(){var np=squadAdd(ft,D.bowlIdx?'B':'A',p);E.setBowler(m,D.idx,f.seg.ev,np.id);save();toast('Bowler corrected');buzz('ok');closeSheet();},'sq');});h+='</div>';}}
   return h+'<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
+/* change who took the catch, made the stumping or effected the run-out, for any dismissal in the match */
+var FIELD_HOWS=['caught','stumped','run out'];
+function fieldOuts(m,S){var out=[];
+  m.innings.forEach(function(inn,i){var D=S.inn[i];if(!D)return;
+    inn.ev.forEach(function(e,k){
+      if(e.t==='ball'&&e.w&&FIELD_HOWS.indexOf(e.w.how)>=0)out.push({i:i,k:k,p:e.w.p||null,how:e.w.how,f:e.w.f||null,get:function(){return e.w;},sub:true});
+      if(e.t==='carry')(e.bat||[]).forEach(function(c){if(c&&c.st==='out'&&FIELD_HOWS.indexOf(c.how)>=0)out.push({i:i,k:k,p:c.p,how:c.how,f:c.f||null,get:function(){return c;},sub:false});});});});
+  return out;}
+function fixFielderSheet(){var m=cm(),S=E.summarize(m),f=ui.st.ff,outs=fieldOuts(m,S),h;
+  var verb={caught:'caught by',stumped:'stumped by','run out':'run out by'};
+  if(!f.o){h='<h3>Which dismissal has the wrong fielder?</h3><div class="list">';var last=-1;
+    outs.slice().reverse().forEach(function(o){var D=S.inn[o.i],b=o.p&&D.bat[o.p];
+      if(S.inn.length>1&&o.i!==last){h+='<div class="lbl">'+innName(m,S,o.i)+'</div>';last=o.i;}
+      h+=btn((o.p?nm(m,o.p):'Batter')+'<small>'+esc(b&&b.out?howOut(m,b):o.how)+(o.f?'':' \u2013 fielder not recorded')+'</small>',function(){f.o={i:o.i,k:o.k,p:o.p};render();});});
+    if(!outs.length)h+='<p>No catches, stumpings or run-outs yet.</p>';h+='</div>';}
+  else{var o=outs.filter(function(x){return x.i===f.o.i&&x.k===f.o.k&&x.p===f.o.p;})[0];if(!o){ui.st.ff={};return fixFielderSheet();}
+    var D2=S.inn[o.i],ft=m.teams[D2.bowlIdx],more=squadRest(ft),shown=ft.players.filter(function(p){return !p.off||p.id===o.f;});
+    var set=function(id){var w=o.get();if(id)w.f=id;else delete w.f;save();toast('Fielder corrected');buzz('ok');closeSheet();};
+    h='<h3>'+(o.p?nm(m,o.p):'Batter')+' \u2013 '+verb[o.how]+'\u2026</h3><div class="opt pick'+(shown.length+more.length>8?' three':'')+'">';
+    shown.forEach(function(p){h+=btn(esc(p.name),function(){set(p.id);},p.id===o.f?'sel':'');});
+    more.forEach(function(p){h+=btn(esc(p.name),function(){set(squadAdd(ft,D2.bowlIdx?'B':'A',p).id);},'sq');});
+    if(o.sub)h+=btn('Sub fielder',function(){set('sub');},o.f==='sub'?'sel':'');
+    h+=btn('Not recorded',function(){set(null);},o.f?'':'sel')+'</div>';}
+  return h+'<div class="foot">'+(f.o?btn('Back',function(){ui.st.ff={};render();}):'')+btn('Cancel',closeSheet)+'</div>';}
 function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'B':'A',h='<h3>Team lists</h3><div class="opt">'+
     btn(esc(m.teams[0].name),function(){tl.team=0;tl.edit=null;render();},tl.team===0?'sel':'')+btn(esc(m.teams[1].name),function(){tl.team=1;tl.edit=null;render();},tl.team===1?'sel':'')+'</div>';
   var active=t.players.filter(function(p){return !p.off;}).length;
