@@ -591,7 +591,7 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='58',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='59',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1498,7 +1498,6 @@ function wicketSheet(){var m=cm(),D=curD(),w=ui.st.w,s=D.striker,ns=D.nonStriker
 
 /* ---------- menu and corrections ---------- */
 function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m.done&&!D.closed,h='<h3>Menu</h3><div class="list">';
-  h+=btn('Scorecard',function(){go('card');});
   h+=btn('Correct a batter<small>wrong name recorded \u2013 fix the whole innings</small>',function(){ui.st.fb={};sheet(fixBatterSheet);});
   h+=btn('Correct a bowler<small>wrong name recorded \u2013 fix one over</small>',function(){ui.st.fo={};sheet(fixBowlerSheet);});
   h+=btn('Correct a fielder<small>wrong catcher, keeper or run-out fielder</small>',function(){ui.st.ff={};sheet(fixFielderSheet);});
