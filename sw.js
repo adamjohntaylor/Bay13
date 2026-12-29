@@ -1,5 +1,5 @@
 /* Bay13 offline cache. Serves the saved copy first, refreshes it in the background when online. */
-const VERSION = 'v60';
+const VERSION = 'v2.0.0';
 const CACHE = 'bay13-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
@@ -43,7 +43,7 @@ self.addEventListener('message', (e) => {
       await Promise.all(ASSETS.map(async (u) => {
         const res = await fetch(new Request(u, { cache: 'reload' }));
         if (res && res.ok && !res.redirected) await cache.put(u, res.clone());
-        if (u === 'index.html' && res && res.ok) { const m = (await res.text()).match(/var APP_VERSION='(\d+)'/); version = m ? m[1] : null; }
+        if (u === 'index.html' && res && res.ok) { const m = (await res.text()).match(/var APP_VERSION='(\d+\.\d+\.\d+)'/); version = m ? m[1] : null; }
       }));
     } catch (err) { /* offline or blocked: report nothing new */ }
     if (e.ports && e.ports[0]) e.ports[0].postMessage({ version });

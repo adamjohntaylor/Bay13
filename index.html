@@ -21,7 +21,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 #app{height:100vh;height:100dvh;height:var(--appH,100dvh);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
 button{font:inherit;color:inherit;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #0003,0 2px 0 #0002;touch-action:manipulation;cursor:pointer;padding:6px 10px}
 button:active{filter:brightness(.8);transform:scale(.96)}
-button[disabled],button.dis{opacity:.4}
+button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .bar{display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:6px 8px;flex:none}
 .bar.ctr{position:relative}.bar.ctr .brand{position:absolute;left:50%;top:5px;transform:translateX(-50%)}.bar.ctr .mid{justify-content:flex-end}
 .bar .ttl{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -313,7 +313,7 @@ function derive(m,idx,ctx){
   }
 
   inn.ev.forEach(function(e,k){
-    if(D.closed&&e.t==='carry'&&e.pick)D.closed=null; /* backfilled overs that closed the innings early give way to the position scoring was picked up at */
+    if(D.closed&&e.t==='carry'&&(e.pick||e.imp))D.closed=null; /* backfilled overs that closed the innings early give way to the position scoring was picked up at */
     if(D.closed){D.ignored++;return;}
     switch(e.t){
       case 'bat':{var ex=D.bat[e.p];if(ex&&ex.status==='out'){D.ignored++;break;}
@@ -332,7 +332,7 @@ function derive(m,idx,ctx){
         /* a stated position: at the first event it is where scoring was picked up; later it is a catch-up after overs that were not scored.
            pick marks the position scoring was picked up at once overs have been backfilled ahead of it: what it states stands, and what it
            leaves blank (a zero that was never filled in, a batter or bowler not listed) comes from the backfilled balls */
-        var first=(k===0),pk=!first&&!!e.pick,nx=[],lack=0,cx=e.x||{},bowlTeam=m.teams[1-T],p0={total:D.total,wkts:D.wkts,balls:D.balls},s0=D.striker,n0=D.nonStriker,outs=[],nOut=0,told={},toldB={};
+        var first=(k===0),pk=!first&&!!e.pick,fil=pk||(!first&&!!e.imp),nx=[],lack=0,cx=e.x||{},bowlTeam=m.teams[1-T],p0={total:D.total,wkts:D.wkts,balls:D.balls},s0=D.striker,n0=D.nonStriker,outs=[],nOut=0,told={},toldB={};
         if(pk){for(var q1=k+1;inn.ev[q1]&&inn.ev[q1].t==='bat';q1++)nx.push(inn.ev[q1].p);
           lack=Number(e.total)||0;(e.bat||[]).forEach(function(c){lack-=Number(c&&c.r)||0;});for(var q3 in cx)lack-=Number(cx[q3])||0;}
         function has(team,id){return !!id&&team.players.some(function(p){return p.id===id;});}
@@ -341,13 +341,13 @@ function derive(m,idx,ctx){
         D.overNo=Math.floor(D.balls/bpo);D.inOver=D.balls%bpo;if(!aligned)D.delivInOver=D.inOver;
         ['wd','nb','b','lb','pen'].forEach(function(kk){if(cx[kk]!=null&&!(pk&&lack&&!Number(cx[kk])))D.extras[kk]=Math.max(0,Number(cx[kk])||0);});
         (e.bat||[]).forEach(function(c){if(!c||!has(batTeam,c.p))return;
-          var br=batRec(c.p),was=br.status,wo=(pk&&was==='out'&&br.out)||{};toldB[c.p]=1;br.runs=Number(c.r)||0;br.balls=Number(c.b)||(pk?br.balls:0);br.fours=Number(c.f4)||(pk?br.fours:0);br.sixes=Number(c.s6)||(pk?br.sixes:0);
+          var br=batRec(c.p),was=br.status,wo=(fil&&was==='out'&&br.out)||{};toldB[c.p]=1;br.runs=Number(c.r)||0;br.balls=Number(c.b)||(fil?br.balls:0);br.fours=Number(c.f4)||(fil?br.fours:0);br.sixes=Number(c.s6)||(fil?br.sixes:0);
           if(c.st==='out'){if(was!=='out'){nOut++;if(c.fs!=null)outs.push({p:c.p,score:Number(c.fs)||0});}
             if(c.how&&c.how!==wo.how)wo={};br.status='out';br.out={how:c.how||wo.how||'out',bowler:has(bowlTeam,c.bw)?c.bw:(wo.bowler||null),f:has(bowlTeam,c.f)?c.f:(wo.f||null)};}
           else{br.status='batting';br.out=null;}});
         if(outs.length&&outs.length===nOut&&nOut===D.wkts-p0.wkts)outs.sort(function(a,b2){return a.score-b2.score;}).forEach(function(o,i2){D.fow.push({n:p0.wkts+i2+1,score:o.score,p:o.p,ov:'\u2013'});});
         (e.bowl||[]).forEach(function(c){if(!c||!has(bowlTeam,c.p))return;var cb=bowlRec(c.p);told[c.p]=1;
-          cb.balls=Number(c.b)||(pk?cb.balls:0);cb.maidens=Number(c.m)||(pk?cb.maidens:0);cb.runs=Number(c.r)||0;cb.wkts=Number(c.w)||0;cb.wd=Number(c.wd)||(pk?cb.wd:0);cb.nb=Number(c.nb)||(pk?cb.nb:0);cb.ovs=Math.ceil(cb.balls/bpo);});
+          cb.balls=Number(c.b)||(fil?cb.balls:0);cb.maidens=Number(c.m)||(fil?cb.maidens:0);cb.runs=Number(c.r)||0;cb.wkts=Number(c.w)||0;cb.wd=Number(c.wd)||(fil?cb.wd:0);cb.nb=Number(c.nb)||(fil?cb.nb:0);cb.ovs=Math.ceil(cb.balls/bpo);});
         function live(id){return !!id&&D.bat[id]&&D.bat[id].status==='batting';}
         D.striker=null;D.nonStriker=null;
         if(e.s||e.ns){if(live(e.s))D.striker=e.s;if(live(e.ns)&&e.ns!==e.s)D.nonStriker=e.ns;}
@@ -489,8 +489,9 @@ function stamp(ms){if(ms==null||ms==='')return '';var d=new Date(Number(ms));if(
 function q(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 /* the balls being backfilled followed by what was set aside. A start that has had nothing backfilled into it goes back exactly as it was */
 function joinHold(ev,hold){var h0=hold[0],any=ev.some(function(e){return e.t!=='bat'&&e.t!=='bowl'&&e.t!=='swap';});return (!any&&h0&&h0.t==='carry'&&h0.pick)?hold.slice():ev.concat(hold);}
-function whole(m){if(!m.innings.some(function(x){return x.hold&&x.hold.length;}))return m;var c={},k;for(k in m)c[k]=m[k];
-  c.innings=m.innings.map(function(x){return (x.hold&&x.hold.length)?{bat:x.bat,ev:joinHold(x.ev,x.hold),lim0:x.lim0}:x;});return c;}
+/* after holds the innings that followed, while an innings that has ended is being backfilled */
+function whole(m){var a=m.after||[];if(!a.length&&!m.innings.some(function(x){return x.hold&&x.hold.length;}))return m;var c={},k;for(k in m)if(k!=='after')c[k]=m[k];
+  c.innings=m.innings.map(function(x){return (x.hold&&x.hold.length)?{bat:x.bat,ev:joinHold(x.ev,x.hold),lim0:x.lim0}:x;}).concat(a);return c;}
 function csv(m){m=whole(m);
   var S=summarize(m),ips=Number(m.ips)||1,res=m.result||S.result||(m.done?'':'in progress');
   var head=['match_id','date','competition','venue','format','overs_per_innings','innings_per_side','innings','team_batting','team_bowling',
@@ -530,7 +531,7 @@ function cleanEv(e){if(!e||typeof e!=='object')return null;var p,o;
         o.bowl.push({p:id,b:cInt(c.b,0,99999,0),m:cInt(c.m,0,9999,0),r:cInt(c.r,0,9999,0),w:cInt(c.w,0,20,0),wd:cInt(c.wd,0,9999,0),nb:cInt(c.nb,0,9999,0)});});
       if(pid(e.s))o.s=pid(e.s);if(pid(e.ns))o.ns=pid(e.ns);if(pid(e.bw))o.bw=pid(e.bw);
       if(e.pr!=null&&e.pr!==''){o.pr=cInt(e.pr,0,9999,0);o.pb=cInt(e.pb,0,99999,0);}
-      if(e.at!=null)o.at=cInt(e.at,0,1e14,0);if(e.pick)o.pick=true;return o;}
+      if(e.at!=null)o.at=cInt(e.at,0,1e14,0);if(e.pick)o.pick=true;if(e.imp)o.imp=true;return o;}
     case 'ball':o={t:'ball',r:cInt(e.r,0,99,0),bd:!!e.bd};if(e.at!=null)o.at=cInt(e.at,0,1e14,0);
       if(['wd','nb','b','lb'].indexOf(e.x)>=0){o.x=e.x;o.xr=cInt(e.xr,0,99,0);if(e.nbx==='b'||e.nbx==='lb')o.nbx=e.nbx;}
       if(e.sw===true||e.sw===false)o.sw=e.sw;if(e.eo)o.eo=true;if(e.ko)o.ko=true;if(e.z!=null){var zz=Number(e.z),dd=Number(e.d);if(zz>=1&&zz<=8&&zz===Math.floor(zz)){o.z=zz;if(dd>=1&&dd<=4&&dd===Math.floor(dd))o.d=dd;}}
@@ -594,7 +595,202 @@ function rainTarget(method,a){
     return a.s1+1;}
   return null;
 }
-root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf,ov:ov,pname:pname,derive:derive,summarize:summarize,
+/* ---------- catching up a match on this phone from a match file ----------
+   Nothing scored on the phone is ever removed: the file's score goes in after it as a catch-up, and innings the phone has not reached are added whole.
+   ph is the match on the phone and is not changed; the result holds a copy with the file's score added, or the reason there is nothing to add. */
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function nrm(s){s=String(s||'').toLowerCase();var t=s;try{t=s.normalize('NFD');}catch(e){}t=t.replace(/[^a-z0-9]/g,'');return t||s.trim();}
+function editDist(a,b){var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var d=p[0];p[0]=i;for(j=1;j<=b.length;j++){var t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a.charAt(i-1)===b.charAt(j-1)?0:1));d=t;}}return p[b.length];}
+/* the file's players found among the phone's, by name: the same number can be a different player once a substitute has come in */
+function matchPlayers(ft,pt,same){var map={},used={};
+  function pass(test){ft.players.forEach(function(a){if(map[a.id])return;var hit=pt.players.filter(function(b){return !used[b.id]&&test(a,b);});if(hit.length!==1)return;
+    if(ft.players.filter(function(c){return !map[c.id]&&test(c,hit[0]);}).length!==1)return;map[a.id]=hit[0].id;used[hit[0].id]=1;});}
+  function L(p){return nrm(p.last);}function F(p){return nrm(p.first);}function full(p){return L(p)+'|'+F(p);}
+  pass(function(a,b){return same&&a.id===b.id&&full(a)===full(b);});
+  pass(function(a,b){return full(a)===full(b);});
+  pass(function(a,b){var x=F(a),y=F(b);return L(a)===L(b)&&!!x&&!!y&&(x.indexOf(y)===0||y.indexOf(x)===0);});
+  pass(function(a,b){var x=F(a),y=F(b);return L(a)===L(b)&&(!x||!y||x.charAt(0)===y.charAt(0));});
+  pass(function(a,b){return same&&a.id===b.id&&editDist(full(a),full(b))<=3;});
+  return map;}
+function teamOrder(ph,fl){var a=ph.teams.map(function(t){return nrm(t.name);}),b=fl.teams.map(function(t){return nrm(t.name);});
+  if(a[0]===b[0]&&a[1]===b[1])return [0,1];if(a[0]===b[1]&&a[1]===b[0])return [1,0];return ph.id===fl.id?[0,1]:null;}
+/* a match started on the phone rather than from a file has a number of its own: the same two teams within a few days, still going, is taken to be the same match */
+function sameGame(ph,fl){if(ph.done||ph.id===fl.id||!teamOrder(ph,fl)||(Number(ph.ips)||1)!==(Number(fl.ips)||1)||ph.format!==fl.format)return false;
+  var a=Date.parse(ph.date),b=Date.parse(fl.date);return !isNaN(a)&&!isNaN(b)&&Math.abs(a-b)<=6*864e5;}
+function choice(e){return e.t==='bat'||e.t==='bowl'||e.t==='swap';}
+function ballCount(m){var n=0;m.innings.concat(m.after||[]).forEach(function(x){x.ev.concat(x.hold||[]).forEach(function(e){if(e.t==='ball')n++;});});return n;}
+/* the position an innings has reached in the file, as a catch-up. What the file does not say is left out or at nought, and the engine takes it from the balls ahead of it */
+function positionEv(f,raw,at){var e={t:'carry',total:f.total,wkts:f.wkts,balls:f.balls,x:{},bat:[],bowl:[],at:at,imp:true},c0=raw[0]&&raw[0].t==='carry'?raw[0]:null,fell={};
+  ['wd','nb','b','lb','pen'].forEach(function(k){if(f.extras[k]||(c0?c0.x&&c0.x[k]!=null&&f.carryGap===0:true))e.x[k]=f.extras[k];});
+  f.fow.forEach(function(w){fell[w.p]=w.score;});
+  f.batOrder.forEach(function(id){var b=f.bat[id],c={p:id,r:b.runs,b:b.balls,f4:b.fours,s6:b.sixes,st:b.status==='out'?'out':'no'};
+    if(c.st==='out'){var w=b.out||{};c.how=(w.how&&w.how!=='out')?w.how:'';if(w.bowler)c.bw=w.bowler;if(w.f)c.f=w.f;if(fell[id]!=null)c.fs=fell[id];}
+    e.bat.push(c);});
+  f.bowlOrder.forEach(function(id){var b=f.bowl[id];if(!b.balls&&!b.runs)return;e.bowl.push({p:id,b:b.balls,m:b.maidens,r:b.runs,w:b.wkts,wd:b.wd,nb:b.nb});});
+  if(f.striker)e.s=f.striker;if(f.nonStriker)e.ns=f.nonStriker;var bw=f.inOver>0?f.bowler:f.lastOverBowler;if(bw)e.bw=bw;
+  if((f.pship.runs||f.pship.balls)&&(!c0||c0.pr!=null||f.wkts>c0.wkts)){e.pr=f.pship.runs;e.pb=f.pship.balls;}
+  return e;}
+/* what the phone has scored that the file puts lower or does not have: none of these can go down as an innings goes on */
+function clashes(p,f,part){var out=[];
+  p.batOrder.forEach(function(id){var a=p.bat[id],b=f.bat[id],o=a.status==='out';if(!f.batOrder.length)return;
+    if(!b){if(part&&f.closed)return;if(a.runs||a.balls||o)out.push({p:id,ph:a.runs+(o?' out':''),fl:null});}
+    else if(a.runs>b.runs||(o&&b.status!=='out'))out.push({p:id,ph:a.runs+(o?' out':' not out'),fl:b.runs+(b.status==='out'?' out':' not out')});});
+  p.bowlOrder.forEach(function(id){var a=p.bowl[id],b=f.bowl[id];if(!f.bowlOrder.length||(!a.balls&&!a.runs))return;
+    if(!b||(!b.balls&&!b.runs)){if(!part)out.push({p:id,bowl:true,ph:a.wkts+'/'+a.runs,fl:null});}else if(a.runs>b.runs||a.wkts>b.wkts)out.push({p:id,bowl:true,ph:a.wkts+'/'+a.runs,fl:b.wkts+'/'+b.runs});});
+  function xt(d){return d.extras.wd+d.extras.nb+d.extras.b+d.extras.lb+d.extras.pen;}
+  if(f.carryGap===0&&xt(p)>xt(f))out.push({x:true,ph:xt(p),fl:xt(f)});return out;}
+function catchUp(ph,fl,now){
+  var ord=teamOrder(ph,fl),same=ph.id===fl.id,out={kind:'no',why:'',balls:ballCount(ph),clash:[],earlier:[],added:[],gaps:[],later:0,fresh:false,brk:null,lim:0,paused:null};
+  function stop(kind,why){out.kind=kind;out.why=why||'';delete out.match;return out;}
+  if(!ord)return stop('no','teams');
+  var m=clone(ph),maps=ord.map(function(pi,fi){return matchPlayers(fl.teams[fi],m.teams[pi],same);});
+  m.innings.forEach(function(x,xi){if(!x.hold||!x.hold.length)return;var b=x.ev.some(function(e){return !choice(e);}),j;j=joinHold(x.ev,x.hold);
+    if(b)out.paused={i:xi};x.hold.forEach(function(e){if(e.adj)e.adj.k+=j.length-x.hold.length;});x.ev=j;delete x.hold;delete x.holdAt;});if(m.after){m.innings=m.innings.concat(m.after);delete m.after;}
+  function id(v){if(v==null||v==='sub')return v;var fi=v.charAt(0)==='B'?1:0,mp=maps[fi];if(mp[v])return mp[v];
+    var fp=fl.teams[fi].players.filter(function(p){return p.id===v;})[0],t=m.teams[ord[fi]];if(!fp)return v;
+    var np=clone(fp);t.seq=(t.seq||t.players.length)+1;np.id=(ord[fi]?'B':'A')+t.seq;delete np.off;t.players.push(np);out.added.push(np.id);return mp[v]=np.id;}
+  function conv(e){e=clone(e);if(e.t==='bat'||e.t==='bowl'||e.t==='ret')e.p=id(e.p);if(e.t==='ball'&&e.w){if(e.w.p)e.w.p=id(e.w.p);if(e.w.f)e.w.f=id(e.w.f);}
+    if(e.t==='carry'){(e.bat||[]).forEach(function(c){c.p=id(c.p);if(c.bw)c.bw=id(c.bw);if(c.f)c.f=id(c.f);});(e.bowl||[]).forEach(function(c){c.p=id(c.p);});['s','ns','bw'].forEach(function(k){if(e[k])e[k]=id(e[k]);});}
+    return e;}
+  var fm={};for(var k in fl)fm[k]=fl[k];fm.innings=fl.innings.map(function(x){return {bat:ord[x.bat],ev:joinHold(x.ev,x.hold||[]).map(conv),lim0:x.lim0};});fm.teams=m.teams;
+  var F=summarize(fm),P=summarize(m),p=m.innings.length,n=fm.innings.length,i;
+  function pos(d){return {team:d.batIdx,total:d.total,wkts:d.wkts,ov:d.oversTxt,closed:d.closed};}
+  out.ph=p?pos(P.inn[p-1]):null;out.fl=pos(F.inn[n-1]);out.inn=p-1;
+  if(ph.done)return stop('done');
+  if(rulesOf(ph).ballsPerOver!==rulesOf(fl).ballsPerOver)return stop('no','rules');
+  for(i=0;i<Math.min(p,n);i++)if(m.innings[i].bat!==fm.innings[i].bat)return stop('no','order');
+  function differs(a,b){return a.total!==b.total||a.wkts!==b.wkts||a.balls!==b.balls;}
+  for(i=0;i<Math.min(p-1,n);i++)if(differs(P.inn[i],F.inn[i]))out.earlier.push({i:i,ph:pos(P.inn[i]),fl:pos(F.inn[i])});
+  if(n<p)return stop('ahead');
+  if(p){
+    var a=P.inn[p-1],b=F.inn[p-1],inn=m.innings[p-1],ev=inn.ev,raw=fm.innings[p-1].ev,later=n>p,
+      all=b.carryGap===0&&(b.bowlOrder.length>0||!a.bowlOrder.length),bare=ev.every(function(e,k){return choice(e)||(k===0&&e.t==='carry');}),own=!bare||(!all&&ev.some(function(e){return e.t==='carry';}));
+    out.at={ph:pos(a),fl:pos(b)};
+    if(!own){
+      if(!later&&b.balls<a.balls)return stop('ahead');
+      if(!later&&!differs(a,b)&&!!a.closed===!!b.closed&&JSON.stringify(raw[0]||0)===JSON.stringify(ev[0]||0))return stop('level');
+      out.fresh=true;inn.ev=raw;}
+    else if(a.closed){
+      if(later){if(differs(a,b))out.earlier.push({i:p-1,ph:pos(a),fl:pos(b)});}
+      else if(!differs(a,b)||(a.closed&&b.closed)){if(differs(a,b))out.earlier.push({i:p-1,ph:pos(a),fl:pos(b)});if(!fl.done)return stop('level');}
+      else return b.balls>a.balls?stop('no','closed'):stop('ahead');}
+    else{
+      var dt=b.total-a.total,dw=b.wkts-a.wkts,db=b.balls-a.balls;
+      if(dt<0||dw<0||db<0)return (!later&&!b.closed&&dt<=0&&dw<=0&&db<=0)?stop('ahead'):stop('no','score');
+      if(!dt&&!dw&&!db&&!later&&!b.closed)return stop('level');
+      out.clash=clashes(a,b,!!fl.part);
+      if(dt||dw||db){
+        /* a position with nothing scored since it was put in gives way to the newer one, so that there is one gap to backfill and not two */
+        var t=ev.length-1,pick=false;while(t>=0&&choice(ev[t]))t--;
+        if(all&&t>0&&ev[t].t==='carry'&&(ev[t].pick||ev[t].imp)){pick=!!ev[t].pick;ev.length=t;}
+        var at=0;raw.forEach(function(e){if(e.at)at=Math.max(at,e.at);});at=at||now;ev.forEach(function(e){if(e.at)at=Math.max(at,e.at);});
+        if(a.rain){var re=a.rain.plan!=null?a.rain.start+a.rain.plan*60000:at;ev.push({t:'resume',at:Math.max(a.rain.start,Math.min(re,Math.max(at,a.rain.start)))});out.brk=a.rain;}
+        if(b.limit>0&&b.limit!==a.limit){ev.push({t:'lim',overs:b.limit});out.lim=b.limit;}
+        if(b.tgt!=null&&b.tgt!==a.tgt)ev.push({t:'tgt',target:b.tgt,method:b.tgtMethod});
+        var c=positionEv(b,raw,at);if(pick)c.pick=true;ev.push(c);}
+      else if(a.rain){ev.push({t:'resume',at:Math.max(a.rain.start,now)});out.brk=a.rain;}
+      if(b.closed&&!summarize(m).inn[p-1].closed)ev.push({t:'end',why:['declared','forfeited','allout'].indexOf(b.closed)>=0?b.closed:'closed'});}}
+  for(i=p;i<n;i++){m.innings.push(fm.innings[i]);out.later++;}
+  if(fl.done){m.done=true;m.result=fl.result||'';}
+  var S=summarize(m),y=S.inn[n-1],z=F.inn[n-1],w=p?S.inn[p-1]:null;
+  if(!(p===n&&out.earlier.length&&P.inn[p-1].closed)&&(differs(y,z)||(!z.closed&&(y.striker!==z.striker||y.nonStriker!==z.nonStriker))||!!y.closed!==!!z.closed))return stop('no','fit');
+  if(w&&(w.ignored>P.inn[p-1].ignored||(out.later&&!w.closed)))return stop('no','fit');
+  if(w&&!out.fresh)w.gaps.forEach(function(g){if(g.toBalls>g.fromBalls)out.gaps.push({from:g.from,to:g.to});});
+  if(w)out.loose=w.carryGap;
+  if(out.paused){var pd=S.inn[out.paused.i],pg=pd.gaps.filter(function(g){return g.toBalls>g.fromBalls;})[0];out.paused=pg?{i:out.paused.i,ov:pg.from}:null;}
+  out.kind='add';out.match=m;return out;}
+/* ---------- a short catch-up file, simple enough to be written by hand or by an AI assistant from a live scorecard ----------
+   Rows of comma-separated key=value pairs, from bay13_catch_up to end. Only the score and who is in are needed. It is read against the match on the phone,
+   and everything wrong with it is listed by line, so that it can be put right. */
+function isCatchUp(txt){return /^[\s"'`>*]*bay13_catch_up\b/im.test(String(txt||''));}
+function full1(p){return p.first?p.first+' '+p.last:p.last;}
+function findPlayer(t,name){var n=nrm(name),i=name.indexOf(','),n2=i>=0?nrm(name.slice(i+1)+name.slice(0,i)):n,P=t.players,r;
+  function one(f){var h=P.filter(f);return h.length===1?h[0]:null;}
+  function rest(p){var l=nrm(p.last);return l&&n2.length>=l.length&&n2.slice(-l.length)===l?n2.slice(0,n2.length-l.length):null;}
+  r=one(function(p){var x=nrm(full1(p));return x===n||x===n2;})||one(function(p){return rest(p)==='';})||
+    one(function(p){var a=rest(p),f=nrm(p.first);return !!a&&!!f&&(f.indexOf(a)===0||a.indexOf(f)===0);})||one(function(p){var a=rest(p),f=nrm(p.first);return !!a&&!!f&&a.charAt(0)===f.charAt(0);})||
+    (n2.length>5?one(function(p){return editDist(nrm(full1(p)),n2)<=2;}):null);
+  if(r)return {p:r};var near=P.filter(function(p){return rest(p)!=null;});return {near:near};}
+function readCatchUp(txt,matches,now){var err=[],out={err:err},lines=String(txt||'').replace(/^\uFEFF/,'').split(/\r?\n/),rows=[],on=false,done=false,ph=null,at=null,inns=[],cur=null;
+  var KEYS={innings:['team','status','target','overs_limit'],score:['runs','wickets','overs'],extras:['wides','no_balls','byes','leg_byes','penalties'],partnership:['runs','balls'],
+    batter:['status','runs','balls','fours','sixes','how','bowler','fielder','score_when_out'],bowler:['overs','maidens','runs','wickets','wides','no_balls']};
+  var ENDS={'in progress':'','all out':'allout','declared':'declared','forfeited':'forfeited','overs completed':'closed','target reached':'closed','closed':'closed'};
+  function bad1(ln,t){err.push((ln?'Line '+ln+': ':'')+t);}
+  function said(v){v=String(v==null?'':v).trim();return /^(|-|\?|n\/?a|unknown|not known|none)$/i.test(v)?null:v;}
+  lines.forEach(function(raw,i){if(done)return;var l=raw.replace(/^[\s>`*]+/,'').trim();if(!on){if(!/^"?bay13_catch_up\b/i.test(l))return;on=true;}
+    if(!l||/^#/.test(l)||/^```/.test(raw.trim()))return;var c=csvCells(l).map(function(x){return x.trim();}),k=c[0].toLowerCase().replace(/[\s-]+/g,'_');if(k==='end'){done=true;return;}
+    /* a value with a comma in it, such as a name written surname first, is put back together */
+    var name=[],kv={},last=null;c.slice(1).forEach(function(x){var m=/^([A-Za-z0-9 _-]+?)\s*=\s*(.*)$/.exec(x);
+      if(m){last=m[1].trim().toLowerCase().replace(/[\s-]+/g,'_');last={'4s':'fours','6s':'sixes','noballs':'no_balls','legbyes':'leg_byes'}[last]||last;kv[last]=m[2].trim();}
+      else if(!x)return;else if(last)kv[last]+=(kv[last]?', ':'')+x;else name.push(x);});
+    rows.push({n:i+1,k:k,name:name.join(', '),kv:kv});});
+  if(!on){bad1(0,'It does not start with a bay13_catch_up row.');return out;}
+  if(!done)bad1(0,'There is no end row, so part of the file may be missing.');
+  rows.forEach(function(r){var K=KEYS[r.k];
+    if(K)for(var q1 in r.kv)if(K.indexOf(q1)<0)bad1(r.n,'\u201c'+q1+'\u201d is not used in a '+r.k+' row.');
+    if(r.k==='bay13_catch_up'){if(r.name&&r.name!=='1')bad1(r.n,'this is a newer kind of catch-up file. Check for an update.');}
+    else if(r.k==='match'){ph=matches.filter(function(m){return m.id===r.name;})[0]||null;if(!ph)bad1(r.n,'there is no match on this phone with the code \u201c'+r.name+'\u201d.');}
+    else if(r.k==='as_at'){var m=/^(\d{4})-(\d\d)-(\d\d)[ T,]+(\d{1,2}):(\d\d)/.exec(r.name),d=m&&new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]);if(!d||isNaN(d.getTime()))bad1(r.n,'the time must look like 2027-01-31 15:05.');else at=d.getTime();}
+    else if(r.k==='innings'){cur={r:r,n:/^[1-8]$/.test(r.name)?+r.name:0,bat:[],bowl:[]};if(!cur.n)bad1(r.n,'an innings row needs the number of the innings in the match.');inns.push(cur);}
+    else if(KEYS[r.k]||r.k==='bowling_now'){if(!cur){bad1(r.n,'this row comes before any innings row.');return;}if(r.k==='batter')cur.bat.push(r);else if(r.k==='bowler')cur.bowl.push(r);else cur[r.k]=r;}
+    else bad1(r.n,'\u201c'+r.k+'\u201d is not a kind of row Bay13 knows.');});
+  if(!rows.some(function(r){return r.k==='match';}))bad1(0,'There is no match row.');
+  if(!rows.some(function(r){return r.k==='as_at';}))bad1(0,'There is no as_at row, saying when the score was current.');
+  if(!inns.length)bad1(0,'There is no innings row.');
+  if(!ph||!inns.length)return out;
+  out.ph=ph;var b=clone(whole(ph)),S=summarize(b),bpo=rulesOf(b).ballsPerOver,p=b.innings.length,maxI=(Number(b.ips)||1)*2;
+  function num(r,k,need){var v=said(r.kv[k]);if(v==null){if(need)bad1(r.n,(r.name?r.name+': ':'')+k+' is missing.');return null;}if(!/^\d{1,4}$/.test(v)){bad1(r.n,k+' must be a whole number, not \u201c'+v+'\u201d.');return null;}return +v;}
+  function balls(r,need){var v=said(r.kv.overs);if(v==null){if(need)bad1(r.n,(r.name?r.name+': ':'')+'overs is missing.');return null;}var m=/^(\d{1,3})(?:\.(\d))?$/.exec(v);if(!m||+(m[2]||0)>=bpo){bad1(r.n,'overs must look like 24 or 24.2, not \u201c'+v+'\u201d.');return null;}return +m[1]*bpo+ +(m[2]||0);}
+  function who(ti,name,ln){var t=b.teams[ti],f;if(!name){bad1(ln,'a player\u2019s name is missing.');return null;}f=findPlayer(t,name);if(f.p)return f.p.id;
+    var ot=b.teams[1-ti].players.filter(function(p){return nrm(full1(p))===nrm(name);}).length;
+    if(f.near.length&&!ot){bad1(ln,'\u201c'+name+'\u201d is not clear. '+t.name+' have '+f.near.map(full1).join(' and ')+'.');return null;}
+    if(findPlayer(b.teams[1-ti],name).p){bad1(ln,name+' is in the '+b.teams[1-ti].name+' team, not '+t.name+'.');return null;}
+    var i=name.indexOf(','),w=name.trim().split(/\s+/),np=i>=0?{last:name.slice(0,i).trim(),first:name.slice(i+1).trim()}:{last:w.pop(),first:w.join(' ')};
+    np.last=cStr(np.last,60);np.first=cStr(np.first,60);np.name=np.first?np.last+', '+np.first:np.last;t.seq=(t.seq||t.players.length)+1;np.id=(ti?'B':'A')+t.seq;t.players.push(np);return np.id;}
+  inns.sort(function(x,y){return x.n-y.n;});
+  var from=(p&&!S.inn[p-1].closed)?p:p+1;
+  if(inns[0].n>from)bad1(inns[0].r.n,'innings '+from+' is missing. Give its score too.');
+  inns.forEach(function(I,j){var r=I.r,i=I.n-1,ti,old=i<p?S.inn[i]:null,st=(said(r.kv.status)||'').toLowerCase(),tn=said(r.kv.team),ln=r.n;if(!I.n)return;
+    if(j&&I.n!==inns[j-1].n+1){bad1(ln,I.n===inns[j-1].n?'innings '+I.n+' is there twice.':'the innings before this one is missing.');return;}
+    if(I.n>maxI){bad1(ln,'this match has only '+maxI+' innings.');return;}
+    ti=tn==null?-1:nrm(tn)===nrm(b.teams[0].name)?0:nrm(tn)===nrm(b.teams[1].name)?1:-1;
+    if(ti<0){bad1(ln,'team must be '+b.teams[0].name+' or '+b.teams[1].name+'.');return;}
+    if(old&&old.batIdx!==ti){bad1(ln,'on this phone '+b.teams[old.batIdx].name+' are batting in innings '+I.n+'.');return;}
+    if(ENDS[st]==null){bad1(ln,'status must be one of: in progress, all out, declared, overs completed, target reached.');return;}
+    if(j<inns.length-1&&!ENDS[st]){bad1(ln,'innings '+I.n+' cannot still be in progress when a later one has begun.');return;}
+    if(!I.score){bad1(ln,'innings '+I.n+' has no score row.');return;}
+    var n0=err.length,e={t:'carry',total:num(I.score,'runs',true),wkts:num(I.score,'wickets',true),balls:balls(I.score,true),x:{},bat:[],bowl:[]},got={},outs=0,ins=[],strike=null,sum=0,X={wides:'wd',no_balls:'nb',byes:'b',leg_byes:'lb',penalties:'pen'},xs=0,xn=0;
+    if(at!=null)e.at=Math.min(at,now);
+    if(e.wkts>10&&b.rules&&rulesOf(b).battersPerSide<=11)bad1(I.score.n,'wickets cannot be more than 10.');
+    if(I.extras)for(var k in X){var xv=num(I.extras,k);if(xv!=null){e.x[X[k]]=xv;xs+=xv;xn++;}}
+    I.bat.forEach(function(q2){var id=who(ti,q2.name,q2.n),s=(said(q2.kv.status)||'').toLowerCase(),c={p:id,r:num(q2,'runs',true),b:num(q2,'balls')||0,f4:num(q2,'fours')||0,s6:num(q2,'sixes')||0,st:s==='out'?'out':'no'};
+      if(['on strike','not out','out','retired'].indexOf(s)<0){bad1(q2.n,q2.name+': status must be on strike, not out, out or retired.');return;}
+      if(!id)return;if(got[id]){bad1(q2.n,q2.name+' is there twice.');return;}got[id]=1;sum+=c.r||0;
+      if(c.r!=null&&c.f4*4+c.s6*6>c.r)bad1(q2.n,q2.name+' has more in fours and sixes than runs.');
+      if(s==='out'){outs++;var h=said(q2.kv.how);if(h){h=h.toLowerCase().replace(/^run-out$/,'run out');if(/^(c ?& ?b|caught (and|&) bowled)$/.test(h)){h='caught';q2.kv.fielder=q2.kv.bowler;}if(HOWS.indexOf(h)<0)bad1(q2.n,'how must be one of: '+HOWS.join(', ')+'.');else c.how=h;}
+        var bn=said(q2.kv.bowler),fn=said(q2.kv.fielder),v;if(bn&&(v=who(1-ti,bn,q2.n)))c.bw=v;if(fn&&!/^sub\b/i.test(fn)&&(v=who(1-ti,fn,q2.n)))c.f=v;v=num(q2,'score_when_out');if(v!=null)c.fs=v;}
+      else if(s==='on strike'){if(strike)bad1(q2.n,'only one batter can be on strike.');strike=id;ins.push(id);}else if(s==='not out')ins.push(id);
+      e.bat.push(c);});
+    I.bowl.forEach(function(q3){var id=who(1-ti,q3.name,q3.n),bb=balls(q3,true),rr=num(q3,'runs',true),ww=num(q3,'wickets',true);if(!id)return;if(got[id]){bad1(q3.n,q3.name+' is there twice.');return;}got[id]=1;
+      e.bowl.push({p:id,b:bb||0,m:num(q3,'maidens')||0,r:rr||0,w:ww||0,wd:num(q3,'wides')||0,nb:num(q3,'no_balls')||0});});
+    if(I.bowling_now){var bn2=said(I.bowling_now.name);if(bn2){var bi=who(1-ti,bn2,I.bowling_now.n);if(bi)e.bw=bi;}}
+    if(I.partnership){var pr=num(I.partnership,'runs'),pb=num(I.partnership,'balls');if(pr!=null){e.pr=pr;e.pb=pb||0;}}
+    if(err.length>n0)return;
+    /* batters who were already out on the phone need not be repeated */
+    if(old)old.batOrder.forEach(function(id){var o=old.bat[id];if(got[id]||o.status!=='out')return;var c={p:id,r:o.runs,b:o.balls,f4:o.fours,s6:o.sixes,st:'out',how:o.out&&o.out.how!=='out'?o.out.how:''},w=old.fow.filter(function(f){return f.p===id;})[0];
+      if(o.out&&o.out.bowler)c.bw=o.out.bowler;if(o.out&&o.out.f)c.f=o.out.f;if(w)c.fs=w.score;if(outs<e.wkts){outs++;sum+=o.runs;e.bat.push(c);}});
+    if(ins.length>2)bad1(ln,'only two batters can be in. Mark the others out or retired.');
+    if(!ENDS[st]&&!e.bat.some(function(c){return c.st!=='out';})&&!(old&&!old.closed&&old.total===e.total&&old.balls===e.balls))bad1(ln,'the two batters who are in are missing.');
+    if((I.bat.length||!ENDS[st])&&e.bat.length&&outs!==e.wkts)bad1(I.score.n,'the score has '+e.wkts+' wicket'+(e.wkts===1?'':'s')+' down, but '+outs+' batter'+(outs===1?' is':'s are')+' out. List every batter who is out.');
+    if(sum+xs>e.total)bad1(I.score.n,'the batters and extras add up to '+(sum+xs)+', more than the '+e.total+' runs in the score.');
+    if(err.length>n0)return;
+    if(strike)e.s=strike;ins.filter(function(x){return x!==strike;}).forEach(function(x){if(!e.s&&!strike&&ins.length>1)e.s=x;else if(!e.ns)e.ns=x;});
+    var ev=[e],ol=num(r,'overs_limit'),tg=num(r,'target');if(ol)ev.push({t:'lim',overs:ol});if(tg)ev.push({t:'tgt',target:tg,method:'manual'});
+    b.innings[i]={bat:ti,ev:ev,lim0:old?b.innings[i].lim0:(b.format==='limited'?Number(b.overs)||0:0)};if(ENDS[st]&&!summarize(b).inn[i].closed)ev.push({t:'end',why:ENDS[st]});});
+  b.innings=b.innings.filter(Boolean);
+  if(!err.length){out.match=cleanMatch(b);out.match.part=true;out.match.done=false;out.at=at;}
+  return out;}
+root.Engine={isCatchUp:isCatchUp,readCatchUp:readCatchUp,whole:whole,catchUp:catchUp,sameGame:sameGame,ballCount:ballCount,ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOWLER_WKTS:BOWLER_WKTS,rulesOf:rulesOf,ov:ov,pname:pname,derive:derive,summarize:summarize,
   nextOptions:nextOptions,swapBatters:swapBatters,setBowler:setBowler,joinHold:joinHold,csv:csv,importCsv:importCsv,cleanMatch:cleanMatch,ovToDec:ovToDec,rainTarget:rainTarget};
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script>
@@ -605,7 +801,8 @@ root.Engine={ZONES:ZONES,DEPTHS:DEPTHS,HOWS:HOWS,DEFAULT_RULES:DEFAULT_RULES,BOW
 var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
-var APP_VERSION='60',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+/* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
+var APP_VERSION='2.0.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -816,7 +1013,8 @@ VIEWS.home=function(){
   h+=btn('Team lists<small>'+DB.teams.length+' saved</small>',function(){go('teams');});
   h+=btn('Past matches<small>'+DB.matches.filter(function(m){return m.done;}).length+' finished</small>',function(){go('past');});
   h+=btn('Player statistics<small>batting, bowling and fielding across '+DB.matches.length+' match'+(DB.matches.length===1?'':'es')+'</small>',function(){ui.st.stats=null;go('stats');});
-  h+=btn('Import a match<small>from a match CSV exported by this app</small>',function(){ui.form.imp='';sheet(importSheet);});
+  h+=btn('Import a match<small>or bring one up to date from a match file</small>',function(){filesFirst(importOpen);});
+  h+=btn('Match files<small>kept in '+filesWhere()+'</small>',function(){filesSheet();});
   h+=btn('Default rules and settings',function(){ui.rulesFor='default';rulesForm(DB.rules);go('rules');});
   h+=btn('Backup and restore',function(){go('backup');});
   h+=btn('Help',function(){go('help');});
@@ -978,7 +1176,7 @@ function keypad(){
     '<button class="ko" '+on(function(){sheet(otherSheet);})+'>Other</button><button class="ku" '+on(undo)+'>Undo</button></div></div>';}
 /* ---------- the wrong team is shown as batting ---------- */
 function batSwitch(m){var n=m.innings.length,inn=curInn(m),ips=Number(m.ips)||1,to=1-inn.bat,cnt=[0,0],o={ok:false,to:to,from:inn.bat};
-  if(m.done||!n)return o;m.innings.forEach(function(x,i){cnt[i===n-1?to:x.bat]++;});if(cnt[0]>ips||cnt[1]>ips)return o;
+  if(m.done||!n||m.after)return o;m.innings.forEach(function(x,i){cnt[i===n-1?to:x.bat]++;});if(cnt[0]>ips||cnt[1]>ips)return o;
   var evs=inn.ev.concat(inn.hold||[]);o.ok=true;o.scored=evs.some(function(e){return e.t==='ball'||e.t==='ret'||e.t==='carry'||e.t==='pen'||e.t==='end';});
   o.chosen=evs.some(function(e){return e.t==='bat'||e.t==='bowl';});
   /* players are matched by position in the two team lists */
@@ -996,7 +1194,7 @@ function batSwitchAsk(lead){var m=cm(),o=batSwitch(m);if(!o.ok){toast('The batti
       :(o.chosen?'<p>The batters and bowler chosen so far are cleared, so you pick them again.</p>':''))+
     '<p style="font-size:.9rem">'+(lead?'Cancel leaves '+a+' batting.':'Doing this again changes it back.')+'</p><div class="opt">'+btn('Cancel',closeSheet)+btn(b+' to bat',batSwitchDo,'pri')+'</div>';});}
 /* the toss was edited in Match details: the side batting first follows it while the first innings is the only one */
-function tossFollow(m,was){if(!m||!m.toss||m.done||!m.innings.length)return;var first=tossFirst(m.toss.w,m.toss.d);
+function tossFollow(m,was){if(!m||!m.toss||m.done||m.after||!m.innings.length)return;var first=tossFirst(m.toss.w,m.toss.d);
   if(m.innings[0].bat===first||(was&&was.w===m.toss.w&&was.d===m.toss.d))return;
   var line=m.teams[m.toss.w].name+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat');
   if(m.innings.length>1){toast('Toss saved. The first innings is finished, so the batting order stays as scored');return;}
@@ -1123,6 +1321,13 @@ function runsSheet(){var s=ui.st.rs,x=ui.st.cx||null,auto=s.n%2===1;
     '<div class="opt big four">'+[1,2,3,4,5,6,7,8].map(function(n){return btn(n,function(){s.n=n;render();},s.n===n?'sel':'');}).join('')+'</div>'+
     '<div class="lbl">Did the batters end up changing ends?</div><div class="opt three">'+sw(null,'Auto ('+(auto?'yes':'no')+')')+sw(true,'Yes')+sw(false,'No')+'</div>'+
     '<div class="foot">'+btn('Cancel',closeSheet)+btn('Record '+s.n,function(){var e=x?{t:'ball',r:0,x:x,xr:s.n}:{t:'ball',r:s.n,bd:false};if(s.sw!=null)e.sw=s.sw;ui.st.cx=null;push(e,x?'extra':'tick');},'pri')+'</div>';}
+/* Catch up and Backfill are always listed in the Menu. When one cannot be used it says why */
+function offBtn(name,why){return btn(name+'<small>'+why+'</small>',function(){toast(cap1(why));buzz('err');},'off');}
+function catchBtn(m,D){var i=curInn(m),why=m.done?'the match is finished':i.hold?'finish backfilling first':D.closed?'this innings is over':D.rain?'resume play first':!i.ev.length?'the innings has not begun':'';
+  return why?offBtn('Catch up',why):btn('Catch up\u2026<small>after time away: enter the score now</small>',carryOpen);}
+function backfillBtn(m,D){var gs=curInn(m).hold?[]:openGaps(m),near;if(curInn(m).hold)return btn('Finish backfilling<small>bring back the later scoring</small>',function(){backfillFinish(false);});
+  var why=m.done?'the match is finished':!gs.length?'no overs are missing':'';near=gs.filter(function(g){return g.inn===m.innings.length-1;});
+  return why?offBtn('Backfill missed overs',why):btn('Backfill missed overs<small>'+(near.length?near.map(function(g){return g.from+' to '+g.to;}).join(', ')+' not scored':'')+(gs.length>near.length?(near.length?', and ':'')+'overs in earlier innings':'')+'</small>',function(){backfillPick(gs);});}
 function otherSheet(){var m=cm(),D=curD(),ball=!D.need&&!D.closed&&!D.rain,two=D.striker&&D.nonStriker,h='<h3>Other</h3><div class="opt">';
   if(ball)h+=btn('5 runs<small>off the bat</small>',function(){push({t:'ball',r:5,bd:false},'tick');})+
     btn('Other runs\u2026<small>7, overthrows, short runs</small>',function(){ui.st.cx=null;ui.st.rs={n:7,sw:null};sheet(runsSheet);})+
@@ -1133,8 +1338,6 @@ function otherSheet(){var m=cm(),D=curD(),ball=!D.need&&!D.closed&&!D.rain,two=D
   if(two)h+=btn('Swap strike<small>batters at wrong ends</small>',function(){push({t:'swap'},'ok');});
   if(D.segs.length&&!D.closed)h+=btn('Swap bowler<small>'+(D.bowler?'wrong bowler recorded for this over':'wrong bowler recorded for the over just bowled')+'</small>',function(){ui.st.fo={seg:D.segs[D.segs.length-1]};sheet(fixBowlerSheet);});
   if(two)h+=btn('Retire batter\u2026',function(){sheet(retireSheet);});
-  if(!D.closed&&!D.rain&&!curInn(m).hold&&curInn(m).ev.length)h+=btn('Catch up\u2026<small>after time away: enter the score now</small>',carryOpen);
-  var gp=openGap(D);if(gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+'</small>',function(){backfillAsk(gp);});
   return h+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
 /* ---------- add a ball that was missed ---------- */
 function missPick(idx,no){var m=cm();ui.st.mp={inn:idx!=null?idx:m.innings.length-1,no:no||0};sheet(missPickSheet);}
@@ -1331,14 +1534,16 @@ function shotSheet(){var m=cm(),sh=ui.st.sh,p=playerObj(m,sh.s),lh=!!(p&&p.lh);
     (bd?'':'<br>Tap the ring it reached. The outer band is for a boundary 4 or 6 only.')+'</p>'+
     fieldSvg(lh,{tap:shotDone,bd:bd})+'<div class="opt">'+btn('Skip',function(){shotDone(0);})+btn(lh?'Right-hander':'Left-hander',function(){if(p){setHand(m,p,!p.lh);render();}})+'</div>';}
 /* ---------- catch-up gaps and backfilling them ---------- */
-function openGap(D){var g=null;if(D.carry)return D.carry.balls>0?{k:0,pick:true,from:'0.0',to:D.carry.ov,fromBalls:0,toBalls:D.carry.balls}:null;
-  D.gaps.forEach(function(x){if(!g&&x.toBalls>x.fromBalls)g=x;});return g;}
+function openGaps(m){var S=E.summarize(m),out=[],n=S.inn.length;for(var i=n-1;i>=0;i--)innGaps(S.inn[i]).forEach(function(g){g.inn=i;out.push(g);});return out;}
+function innGaps(D){var out=[];if(D.carry&&D.carry.balls>0)out.push({k:0,pick:true,from:'0.0',to:D.carry.ov,fromBalls:0,toBalls:D.carry.balls});
+  return out.concat(D.gaps.filter(function(x){return x.toBalls>x.fromBalls;}));}
+function backfillPick(gs){if(gs.length===1){backfillAsk(gs[0]);return;}sheet(function(){return '<h3>Which overs do you want to backfill?</h3><div class="opt one">'+gs.map(function(g){var x=cm().innings[g.inn];return btn('Overs '+g.from+' to '+g.to+(cm().innings.length>1?'<small>'+esc(cm().teams[x.bat].name)+', '+ord(g.inn+1)+' innings of the match</small>':''),function(){backfillAsk(g);});}).join('')+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';});}
 function backfillAsk(g){sheet(function(){return '<h3>Backfill overs '+g.from+' to '+g.to+'</h3><p>The scoring screen goes back to '+(g.fromBalls>0?'<b>'+g.from+' overs</b>':'<b>the start of the innings</b>')+' so you can enter the missed balls'+(g.fromBalls>0?'':', beginning with the opening batters')+'. '+(g.pick?'The score you started from and everything scored since are set aside and come':'Everything scored after the catch-up is set aside and comes')+' back when you finish, or as soon as you reach '+g.to+' overs.</p><p>You can stop part-way and carry on another time.</p>'+
   '<div class="opt">'+btn('Start backfilling',function(){backfillStart(g);},'pri')+btn('Cancel',closeSheet)+'</div>';});}
 /* sets aside everything from event k. A start part-way through is marked, so that the engine can tell it from a catch-up once balls sit ahead of it */
 function holdFrom(inn,k){if(k===0)inn.ev[0].pick=true;inn.hold=inn.ev.splice(k);inn.holdAt=inn.hold[0].pick?0:inn.ev.length;adjShift(inn.hold,-k);}
 function adjShift(list,d){list.forEach(function(e){if(e.adj)e.adj.k+=d;});}
-function backfillStart(g){var m=cm(),inn=curInn(m);if(inn.hold||!inn.ev[g.k]||inn.ev[g.k].t!=='carry')return;holdFrom(inn,g.k);save();buzz('ok');ui.sheet=null;ui.view='score';render();}
+function backfillStart(g){var m=cm(),inn=m.innings[g.inn];if(curInn(m).hold||!inn.ev[g.k]||inn.ev[g.k].t!=='carry')return;if(g.inn<m.innings.length-1)m.after=m.innings.splice(g.inn+1);holdFrom(inn,g.k);save();buzz('ok');ui.sheet=null;ui.view='score';render();}
 /* where the backfilled balls and the figures the scoring started from disagree, player by player */
 function backfillDiffs(m,b,cp){var out=[];
   (cp.bat||[]).forEach(function(c){var x=b.bat[c.p]||{runs:0,status:''},o1=x.status==='out',o2=c.st==='out';
@@ -1347,7 +1552,7 @@ function backfillDiffs(m,b,cp){var out=[];
   return out;}
 function backfillFinish(auto){var m=cm(),inn=curInn(m);if(!inn.hold)return;var b=curD(),cp=inn.hold[0],bpo=b.R.ballsPerOver,pick=!!cp.pick,none,df;
   var j=E.joinHold(inn.ev,inn.hold);none=pick&&j[0]===cp;adjShift(inn.hold,j.length-inn.hold.length);
-  inn.ev=j;delete inn.hold;delete inn.holdAt;save();buzz('ok');boomQ=[];
+  inn.ev=j;delete inn.hold;delete inn.holdAt;if(m.after){m.innings=m.innings.concat(m.after);delete m.after;}save();buzz('ok');boomQ=[];
   var to=E.ov(cp.balls,bpo),left=cp.balls-b.balls,agree=(b.total===cp.total&&b.wkts===cp.wkts),was=pick?'starting score':'catch-up';df=(pick&&left<=0)?backfillDiffs(m,b,cp):[];
   sheet(function(){var h='<h3>'+(none?'Nothing backfilled':(left>0?'Backfill paused':'Backfill finished'))+'</h3>';
     if(none)h+='<p>No balls were entered, so the innings is as it was.</p>';
@@ -1529,20 +1734,18 @@ function wicketSheet(){var m=cm(),D=curD(),w=ui.st.w,s=D.striker,ns=D.nonStriker
   return h;}
 
 /* ---------- menu and corrections ---------- */
-function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m.done&&!D.closed,h='<h3>Menu</h3><div class="list">';
+function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m.done&&!D.closed&&!m.after,h='<h3>Menu</h3><div class="list">'+catchBtn(m,D)+(m.done?'':btn('Copy a catch-up prompt<small>an AI chat finds the score and writes a file to import</small>',promptCopy))+backfillBtn(m,D);
   h+=btn('Correct a batter<small>wrong name recorded \u2013 fix the whole innings</small>',function(){ui.st.fb={};sheet(fixBatterSheet);});
   h+=btn('Correct a bowler<small>wrong name recorded \u2013 fix one over</small>',function(){ui.st.fo={};sheet(fixBowlerSheet);});
   h+=btn('Correct a fielder<small>wrong catcher, keeper or run-out fielder</small>',function(){ui.st.ff={};sheet(fixFielderSheet);});
   h+=btn('Edit a ball<small>correct, delete or add a delivery</small>',function(){ballPick();});
-  if(live&&D.bowler&&D.delivInOver>0)h+=btn('Change bowler mid-over<small>injury or suspension</small>',function(){sheet(function(){return bowlerPanel(cm(),curD(),true);});});
-  var gp=openGap(D);if(live&&gp&&!curInn(m).hold)h+=btn('Backfill missed overs<small>'+gp.from+' to '+gp.to+' were not scored</small>',function(){backfillAsk(gp);});
-  if(curInn(m).hold)h+=btn('Finish backfilling<small>bring back the later scoring</small>',function(){backfillFinish(false);});
+  if(!m.done&&!D.closed&&D.bowler&&D.delivInOver>0)h+=btn('Change bowler mid-over<small>injury or suspension</small>',function(){sheet(function(){return bowlerPanel(cm(),curD(),true);});});
   h+=btn('Team lists<small>rename a player, substitute, add or drop</small>',function(){ui.st.tl={team:D.batIdx};sheet(teamListSheet);});
   if(batSwitch(m).ok)h+=btn('Change the batting team<small>'+esc(m.teams[D.batIdx].name)+' is shown as batting this innings</small>',batSwitchAsk);
   if(live&&m.format==='limited')h+=btn('Reduce overs<small>rain or late start</small>',function(){ui.form.lim=D.limit;sheet(limitSheet);});
   if(live&&S.inn.length>1)h+=btn('Set a revised target',function(){targetForm(m,S);sheet(targetSheet);});
   if(live)h+=btn('Declare or close the innings',function(){sheet(endInningsSheet);});
-  if(!m.done)h+=btn('End match\u2026',function(){endMatchSheet(S);});
+  if(!m.done&&!m.after)h+=btn('End match\u2026',function(){endMatchSheet(S);});
   h+=btn('Export match CSV',function(){exportMatch(m);});
   h+=btn('Export match report<small>a page anyone can read or print</small>',function(){exportReport(m);});
   h+=btn('Match details and rules',function(){ui.rulesFor='match';rulesForm(m.rules);ui.form.mdate=m.date;ui.form.mcomp=m.comp;ui.form.mvenue=m.venue;ui.form.mmulti=!!m.multi;ui.form.mtossw=m.toss?String(m.toss.w):'';ui.form.mtossd=m.toss?m.toss.d:'bat';go('rules');});
@@ -1552,7 +1755,7 @@ function menuSheet(){var m=cm(),S=E.summarize(m),D=S.inn[S.inn.length-1],live=!m
 /* ---------- TBC: a stand-in batter or bowler, to be named later ---------- */
 var PH_RE=/^TBC \d+$/;
 function isPh(p){return !!p&&PH_RE.test(p.name||'');}
-function phRefs(m,id){var q='"'+id+'"';return m.innings.some(function(inn){return JSON.stringify(inn.ev).indexOf(q)>=0||(!!inn.hold&&JSON.stringify(inn.hold).indexOf(q)>=0);});}
+function phRefs(m,id){var q='"'+id+'"';return m.innings.concat(m.after||[]).some(function(inn){return JSON.stringify(inn.ev).indexOf(q)>=0||(!!inn.hold&&JSON.stringify(inn.hold).indexOf(q)>=0);});}
 /* a stand-in that no ball, over or wicket refers to any more (after Undo, or once named) leaves the team list */
 function phPrune(m){if(!m||!m.teams||!m.innings)return;m.teams.forEach(function(t){if(!t.players.some(isPh))return;t.players=t.players.filter(function(p){return !isPh(p)||phRefs(m,p.id);});});}
 function phNew(t,pre){var n=1;while(t.players.some(function(p){return p.name==='TBC '+n;}))n++;t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:'TBC '+n,first:''});t.players.push(np);return np;}
@@ -1568,12 +1771,12 @@ function phSheet(){var m=cm(),S=E.summarize(m),id=ui.st.ph.id,ti=id.charAt(0)===
     more.forEach(function(q){h+=btn(esc(q.name),function(){phSet(id,squadAdd(t,ti?'B':'A',q).id);},'sq');});h+='</div>';}
   else h+='<p>No one in the team list is free to take this place.</p>';
   return h+'<p style="font-size:.85rem">'+(batIn.length?'Players who have already batted in that innings are not offered. ':'')+'Someone not listed? Menu, Team lists, then Rename '+esc(p.name)+'.</p><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
-function phSet(phId,toId){var m=cm(),keep=m.innings.map(function(inn){return [JSON.stringify(inn.ev),inn.hold?JSON.stringify(inn.hold):null];}),S0=E.summarize(m),ph=playerObj(m,phId),to=playerObj(m,toId);
+function phSet(phId,toId){var m=cm(),all=m.innings.concat(m.after||[]),keep=all.map(function(inn){return [JSON.stringify(inn.ev),inn.hold?JSON.stringify(inn.hold):null];}),S0=E.summarize(m),ph=playerObj(m,phId),to=playerObj(m,toId);
   if(!ph||!to){closeSheet();return;}
   function walk(v){for(var k in v){var x=v[k];if(x===phId)v[k]=toId;else if(x&&typeof x==='object')walk(x);}}
-  m.innings.forEach(function(inn){walk(inn.ev);if(inn.hold)walk(inn.hold);});
+  m.innings.concat(m.after||[]).forEach(function(inn){walk(inn.ev);if(inn.hold)walk(inn.hold);});
   var S1=E.summarize(m),ok=S1.inn.length===S0.inn.length&&S1.inn.every(function(d,j){var o=S0.inn[j];return d.ignored===o.ignored&&d.total===o.total&&d.wkts===o.wkts&&d.balls===o.balls&&d.batOrder.length===o.batOrder.length&&d.closed===o.closed;});
-  if(!ok){m.innings.forEach(function(inn,j){inn.ev=JSON.parse(keep[j][0]);if(keep[j][1])inn.hold=JSON.parse(keep[j][1]);});toast(to.name+' cannot take that place: the scoring would not fit');buzz('err');return;}
+  if(!ok){all.forEach(function(inn,j){inn.ev=JSON.parse(keep[j][0]);if(keep[j][1])inn.hold=JSON.parse(keep[j][1]);});toast(to.name+' cannot take that place: the scoring would not fit');buzz('err');return;}
   if(to.off)to.off=false;if(ph.lh!=null&&to.lh==null)to.lh=ph.lh;
   ['bi','bo'].forEach(function(k){if(ui.st[k]&&ui.st[k].id===phId)ui.st[k].id=toId;});
   var was=ph.name;save();buzz('ok');closeSheet();toast(was+' is now '+to.name);}
@@ -1765,43 +1968,193 @@ function reportHTML(m){var S=E.summarize(m),bpo=S.inn.length?S.inn[0].R.ballsPer
   var now=new Date();
   return h+'<p class="foot">Scored with Bay13. Report made '+esc(today())+' at '+esc(tm(now.getTime()))+'.</p></main></body></html>';}
 function exportReport(m){exportSheet(m.date+'_'+safe(m.teams[0].name)+'_v_'+safe(m.teams[1].name)+'_report.html',reportHTML(m),'text/html',true);}
-function exportMatch(m){exportSheet(m.date+'_'+safe(m.teams[0].name)+'_v_'+safe(m.teams[1].name)+'.csv',E.csv(m),'text/csv');}
-function exportSheet(name,text,mime,page){
+function exportMatch(m){exportSheet(m.date+'_'+safe(m.teams[0].name)+'_v_'+safe(m.teams[1].name)+'.csv',E.csv(m),'text/csv',false,m);}
+/* ---------- where match files are kept: a folder the user chooses, or Downloads ----------
+   The folder itself is remembered in IndexedDB, because Chrome's permission to it cannot be written down as text. The choice is kept apart from the matches, so a backup from another phone does not change it. */
+var FK='bay13.files',files={dir:null,mode:null},canFolder=typeof window.showDirectoryPicker==='function';
+try{files.mode=localStorage.getItem(FK);}catch(e){}
+function idb(mode,fn){return new Promise(function(ok,no){var o=indexedDB.open('bay13',1);o.onupgradeneeded=function(){o.result.createObjectStore('kv');};o.onerror=function(){no(o.error);};
+  o.onsuccess=function(){var d=o.result,t=d.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=function(){d.close();ok(r&&r.result);};t.onerror=t.onabort=function(){d.close();no(t.error);};};});}
+function filesLoad(){if(!canFolder||files.mode!=='folder')return;idb('readonly',function(s){return s.get('dir');}).then(function(h){files.dir=h||null;if(!h)filesMode(null);if(ui.view==='home'&&!ui.sheet)render();}).catch(function(){});}
+function filesMode(v){files.mode=v;try{if(v)localStorage.setItem(FK,v);else localStorage.removeItem(FK);}catch(e){}}
+function inFolder(){return files.mode==='folder'&&!!files.dir;}
+function dirName(){return (files.dir&&files.dir.name)||'your folder';}
+function filesWhere(){return inFolder()?'the '+esc(dirName())+' folder':'Downloads';}
+function pickFolder(then){window.showDirectoryPicker({id:'bay13',mode:'readwrite',startIn:'downloads'}).then(function(h){
+    return idb('readwrite',function(s){s.put(h,'dir');}).then(function(){files.dir=h;filesMode('folder');buzz('ok');if(then)then();else closeSheet();toast('Match files: '+dirName());});})
+  .catch(function(e){if(e&&e.name==='AbortError')return;buzz('err');sheet(function(){return '<h3>That folder could not be used</h3><p>Chrome did not allow it. Android keeps some folders back, including Downloads itself, so choose or make a folder inside one, such as <b>Bay13</b> inside Downloads.</p><div class="opt">'+
+    btn('Choose again',function(){pickFolder(then);},'pri')+btn('Use Downloads',function(){filesMode('downloads');if(then)then();else closeSheet();})+'</div>';});});}
+function filesSheet(then){sheet(function(){return '<h3>Where do you want to keep match files?</h3>'+
+  (canFolder?(files.mode?'<p>Now: <b>'+filesWhere()+'</b>.</p>':'')+'<p>Files you save from Bay13 go there, and Import a match lists the match files in it. Matches themselves stay in Chrome\u2019s storage.</p><div class="opt one">'+
+    btn((inFolder()?'Choose another folder':'Choose a folder')+'<small>not Downloads itself, but a folder inside it is fine</small>',function(){pickFolder(then);},'pri')+
+    btn('Downloads',function(){filesMode('downloads');buzz('ok');if(then)then();else closeSheet();},files.mode==='downloads'?'sel':'')+
+    '</div><p class="hint">Chrome may ask you to allow the folder again after Bay13 has been closed.</p>'
+  :'<p>This browser cannot keep files in a folder you choose, so they go to <b>Downloads</b>. Chrome on Android can from version 132.</p>')+
+  '<div class="foot">'+btn(then?'Not now':'Close',then?function(){then();}:closeSheet)+'</div>';});}
+/* asked once, the first time a match file is saved or imported; after that it is changed from the Home screen */
+var filesPut=false;
+function filesFirst(then){if(files.mode||!canFolder||filesPut){then();return;}filesPut=true;filesSheet(then);}
+function folderOpen(){var h=files.dir,o={mode:'readwrite'};return Promise.resolve(h.queryPermission?h.queryPermission(o):'granted').then(function(s){return s==='granted'?s:h.requestPermission(o);}).then(function(s){if(s!=='granted'){var e=new Error('denied');e.name='NotAllowedError';throw e;}return h;});}
+function freeName(h,name){var i=name.lastIndexOf('.'),a=i>0?name.slice(0,i):name,x=i>0?name.slice(i):'';
+  function go1(n){var t=n>1?a+' ('+n+')'+x:name;return h.getFileHandle(t).then(function(){return go1(n+1);},function(e){if(e&&(e.name==='NotFoundError'))return t;if(e&&e.name==='TypeMismatchError')return go1(n+1);throw e;});}return go1(1);}
+function folderFail(e,again,down){buzz('err');var gone=e&&e.name==='NotFoundError',no=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+  sheet(function(){return '<h3>'+(gone?'The folder cannot be found':'The folder could not be used')+'</h3><p>'+(gone?'<b>'+esc(dirName())+'</b> may have been moved, renamed or deleted.':no?'Chrome was not allowed to use <b>'+esc(dirName())+'</b>.':'Chrome could not use <b>'+esc(dirName())+'</b>.')+'</p><div class="opt one">'+
+    btn('Try again',again,'pri')+btn('Choose another folder',function(){pickFolder(again);})+(down?btn('Save to Downloads this time',down):'')+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';});}
+function noteFile(m,name,dir){if(!m||!name)return;m.file={n:name,d:dir||null,at:Date.now()};save();}
+function saveDown(name,text,mime,m){try{var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);noteFile(m,name,null);toast('Check your Downloads folder');}catch(e){toast('Could not save');}}
+function saveFile(name,text,mime,m){var used=name;if(!inFolder()){saveDown(name,text,mime,m);return;}
+  folderOpen().then(function(h){return freeName(h,name).then(function(n){used=n;return h.getFileHandle(n,{create:true});}).then(function(f){return f.createWritable();}).then(function(w){return w.write(new Blob([text],{type:mime})).then(function(){return w.close();});});})
+  .then(function(){buzz('ok');noteFile(m,used,dirName());toast('Saved to '+dirName());}).catch(function(e){folderFail(e,function(){closeSheet();saveFile(name,text,mime,m);},function(){closeSheet();saveDown(name,text,mime,m);});});}
+function saveLabel(){return inFolder()?'Save to '+filesWhere():'Save file to this phone';}
+/* the match files in the folder, newest first */
+function folderList(){var st=ui.st.mf={wait:true,list:[]};
+  folderOpen().then(function(h){var it=h.values(),names=[];
+    function next(){return it.next().then(function(r){if(r.done)return;if(r.value.kind==='file'&&/\.csv$/i.test(r.value.name))names.push(r.value);return next();});}
+    return next().then(function(){return Promise.all(names.map(function(x){return x.getFile().then(function(f){return {name:x.name,at:f.lastModified,f:f};},function(){return null;});}));});})
+  .then(function(l){st.list=l.filter(Boolean).sort(function(a,b){return b.at-a.at;});st.wait=false;},function(e){st.wait=false;st.err=e&&e.name==='NotFoundError'?'gone':'no';})
+  .then(function(){if(ui.sheet===importSheet&&ui.st.mf===st)render();});}
+function folderBox(){var st=ui.st.mf;if(!inFolder()||!st)return '';var h='<div class="lbl">In '+filesWhere()+', newest first</div>';
+  if(st.wait)return h+'<p>Opening the folder\u2026</p>';
+  if(st.err)return h+'<p>'+(st.err==='gone'?'The folder cannot be found. It may have been moved, renamed or deleted.':'Chrome was not allowed to open the folder.')+'</p><div class="opt">'+btn('Try again',function(){folderList();render();})+btn('Choose another folder',function(){pickFolder(importOpen);})+'</div>';
+  if(!st.list.length)return h+'<p>No match files here yet. A file downloaded from somewhere else is usually in Downloads.</p>';
+  var n=st.all?st.list.length:8;
+  h+='<div class="list">'+st.list.slice(0,n).map(function(x){return btn('<span style="font-size:.95rem;overflow-wrap:anywhere">'+esc(x.name)+'</span><small>'+esc(new Date(x.at).toLocaleDateString([],{day:'numeric',month:'short'})+', '+tm(x.at))+'</small>',function(){x.f.text().then(function(t){doImport(t,{n:x.name,d:dirName(),at:Date.now(),imp:true});},function(){toast('Could not read that file');buzz('err');});});}).join('')+
+    (st.list.length>n?btn('Show all '+st.list.length,function(){st.all=true;render();}):'')+'</div>';return h;}
+function importOpen(){ui.form.imp='';ui.st.mf=null;if(inFolder())folderList();sheet(importSheet);}
+
+function exportSheet(name,text,mime,page,m){filesFirst(function(){exportShow(name,text,mime,page,m);});}
+function exportShow(name,text,mime,page,m){
   sheet(function(){
     var canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],name,{type:mime})]}));}catch(e){}
     if(page)return '<h3>Match report</h3><p><b>'+esc(name)+'</b><br>A single page with the scorecards, sessions and breaks. It opens in any browser, on any phone or computer, and prints or saves as a PDF from the browser\u2019s menu.</p><div class="opt one">'+
       btn('Open the report',function(){try{var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b);var w=window.open(u,'_blank');if(!w)toast('The browser blocked the new tab \u2013 use Save instead');setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast('Could not open \u2013 use Save instead');}},'pri')+
-      btn('Save file to this phone',function(){try{var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);toast('Check your Downloads folder');}catch(e){toast('Could not save');}})+
+      btn(saveLabel(),function(){saveFile(name,text,mime);})+
       (canShare?btn('Share (email, Drive, messages)',function(){try{navigator.share({files:[new File([text],name,{type:mime})],title:name}).catch(function(){});}catch(e){toast('Sharing is not available');}}):'')+
       '</div><div class="foot">'+btn('Close',closeSheet)+'</div>';
     return '<h3>Export</h3><p><b>'+esc(name)+'</b></p><div class="opt one">'+
-      btn('Save file to this phone',function(){try{var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);toast('Check your Downloads folder');}catch(e){toast('Could not save \u2013 use Copy instead');}},'pri')+
+      btn(saveLabel(),function(){saveFile(name,text,mime,m);},'pri')+
       (canShare?btn('Share (email, Drive, messages)',function(){try{navigator.share({files:[new File([text],name,{type:mime})],title:name}).catch(function(){});}catch(e){toast('Sharing is not available');}}):'')+
       btn('Copy the text',function(){var ta=document.getElementById('xt');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast('Copied');},function(){toast('Select the text and copy it by hand');});else toast(ok?'Copied':'Select the text and copy it by hand');})+
       '</div><textarea class="csv" id="xt" readonly>'+esc(text)+'</textarea><div class="foot">'+btn('Close',closeSheet)+'</div>';});}
 
+/* ---------- a prompt for an AI assistant: everything it needs to write a catch-up file for this match ---------- */
+function plainName(m,id){var p=playerObj(m,id);return p?(p.first?p.first+' '+p.last:p.name):'?';}
+function stampNow(ms){var d=new Date(ms);function z(n){return ('0'+n).slice(-2);}return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function catchPrompt(m0){var m=E.whole(m0),S=E.summarize(m),n=S.inn.length,D=S.inn[n-1],R=D.R,now=Date.now(),L=[],zone='',f=m0.file,ips=Number(m.ips)||1,last=0,A=m.teams[0].name,B=m.teams[1].name,ft=m.teams[D.bowlIdx].name;
+  function nn(id){return plainName(m,id);}function s(t){L.push(t);}
+  try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  m.innings.forEach(function(x){x.ev.forEach(function(e){if(e.t==='ball'&&e.at)last=Math.max(last,e.at);});});
+  s('I score cricket on my phone with an app called Bay13. I stopped scoring for a while and the match has gone on without me. Please find the score as it is now and write a short catch-up file that brings my match up to date, so that I can carry on scoring.');
+  s('');s('ABOUT BAY13');
+  s('Bay13 is a ball-by-ball cricket scoring app that runs in Chrome on my phone. It can import a small text file saying where a match is up to. It then keeps every ball I have scored, moves the match to the score in the file, and leaves the overs in between blank. I can fill those in myself, ball by ball, later on.');
+  s('');s('THE MATCH');s(A+' v '+B+(m.comp?' ('+m.comp+')':'')+(m.venue?', at '+m.venue:'')+', '+(m.multi?'which began on ':'on ')+m.date+'.');
+  s((m.format==='limited'?m.overs+' overs an innings':'No limit on overs')+', '+(ips>1?'two innings':'one innings')+' a side, '+R.ballsPerOver+' balls an over.'+(m.toss?' '+m.teams[m.toss.w].name+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat')+'.':''));
+  s('Match code: '+m.id);
+  s('');s('WHERE MY SCORING IS UP TO');s('It is now '+stampNow(now)+(zone?' in my time zone, '+zone:' on my phone')+'.'+(last?' I entered my last ball at '+stampNow(last)+'.':''));
+  S.inn.forEach(function(d,i){s('Innings '+(i+1)+' of the match: '+m.teams[d.batIdx].name+' '+d.total+'/'+d.wkts+' after '+d.oversTxt+' overs, '+(d.closed?reasonText(d.closed):'in progress')+(d.target!=null?', chasing a target of '+d.target:'')+'.');});
+  if(!D.closed){var ins=D.batOrder.filter(function(id){return id===D.striker||id===D.nonStriker;}),outs=D.batOrder.filter(function(id){return D.bat[id].status==='out';});
+    if(ins.length)s('Batting: '+ins.map(function(id){return nn(id)+' '+D.bat[id].runs+(id===D.striker?' (on strike)':'');}).join(', ')+'.');
+    if(outs.length)s('Already out: '+outs.map(function(id){return nn(id)+' '+D.bat[id].runs;}).join(', ')+'.');
+    var bw=D.bowler||D.lastOverBowler;if(bw)s((D.inOver>0?'Bowling: ':'Last to bowl: ')+nn(bw)+'.');}
+  s('');s('MY MATCH FILE');
+  if(f&&f.n&&f.d)s((f.imp?'I imported':'I last saved')+' this match '+(f.imp?'from':'to')+' a file called "'+f.n+'", in a folder called "'+f.d+'" on my phone, on '+stampNow(f.at)+'.');
+  else if(f&&f.n)s(f.imp?'I imported this match on '+stampNow(f.at)+' from a file called "'+f.n+'" on my phone. Bay13 is not told which folder it was in; it is probably Downloads.':'I last saved this match on '+stampNow(f.at)+' as "'+f.n+'". It should be in the Downloads folder on my phone.');
+  else s('I have not saved this match as a file. It is inside Chrome’s storage on my phone, where only Bay13 can read it.');
+  s((f&&f.n?'It may be older than the position above, which is right. ':'')+'You do not need '+(f&&f.n?'it':'a match file')+', because everything required is in this message.'+(f&&f.n?' If you want to see it and cannot open files on my phone, ask me to attach it.':''));
+  s('');s('WHAT TO DO');
+  s('1. Look up the live score of this match now. Do not use what you remember. Pages can be hours old, so try several, look at the ball-by-ball commentary as well as the scorecard, and go by the latest ball you can find.');
+  s('2. If you cannot find a current score, or it is no further on than mine, tell me and do not write a file.');
+  s('3. Never guess or make up a figure. If you cannot find something that may be left out, leave it out.');
+  s('4. Write the file below. Then tell me the score, the time it was current, and where you found it.');
+  s('');s('REQUIRED');
+  s('- The time the score was current, in my time zone. If the page shows no time, use the time you read it.');
+  s('- Innings '+(D.closed?n+1:n)+(ips*2>(D.closed?n+1:n)?', and every later innings that has begun':'')+': the batting team, whether it is in progress or how it ended, and the runs, wickets and overs.');
+  s('- For an innings in progress, the two batters who are in, their runs, and which one is on strike for the next ball. You can work that out from the commentary. If you cannot tell, mark both not out.');
+  s('- For an innings in progress, every other batter who is out, with their runs. You may leave out those I list above as already out.');
+  s('');s('MAY BE LEFT OUT');
+  s('- Balls faced, fours, sixes, how each batter was out, the bowler, the fielder, and the score when each wicket fell.');
+  s('- Bowlers’ figures, extras, the current partnership, and who is bowling.');
+  s('- The batters and bowlers of an innings that has ended.');
+  s('- Anything about single balls or overs.');
+  s('Put these in if the scorecard shows them. I can backfill the overs I missed, and Bay13 then works out what was left out.');
+  s('');s('THE FILE');s('Plain text, one row to a line, with commas between the parts, in this order. Replace the words in capitals. Leave out any optional row, or any optional part of a row, that you do not have, but keep the last row. Write 0 for a kind of extra the scorecard does not show.');
+  s('');s('```');s('bay13_catch_up,1');s('match,'+m.id);s('as_at,YYYY-MM-DD HH:MM');
+  var ci=D.closed?n+1:n,ct=D.closed?((E.nextOptions(m,S)[0]||{team:D.bowlIdx}).team):D.batIdx;
+  s('innings,'+ci+',team='+m.teams[ct].name+',status=in progress');s('score,runs=RUNS,wickets=WICKETS,overs=OVERS');
+  s('extras,wides=N,no_balls=N,byes=N,leg_byes=N,penalties=N');s('batter,NAME,status=on strike,runs=N,balls=N,fours=N,sixes=N');s('batter,NAME,status=not out,runs=N,balls=N,fours=N,sixes=N');
+  s('batter,NAME,status=out,runs=N,balls=N,fours=N,sixes=N,how=HOW,bowler=NAME,fielder=NAME,score_when_out=N');s('bowler,NAME,overs=N,maidens=N,runs=N,wickets=N,wides=N,no_balls=N');s('bowling_now,NAME');s('partnership,runs=N,balls=N');s('end');s('```');
+  s('');s('- Give each batter and each bowler a row of their own.');
+  s('- team is '+A+' or '+B+'.');
+  s('- The innings status is one of: in progress, all out, declared, overs completed, target reached.');
+  s('- A batter’s status is one of: on strike, not out, out, retired. At most two batters are on strike or not out.');
+  s('- how is one of: '+E.HOWS.join(', ')+'.');
+  s('- Write overs as on a scoreboard: 43 for 43 completed overs, 43.2 for two balls more.');
+  s('- bowling_now is whoever is bowling the current over, or bowled the last one if an over has just ended.');
+  s('- If an innings has ended, give it its own status, then add another innings row, with its own rows after it, for the next.');
+  if(m.format==='limited')s('- If the overs or the target have been changed, add overs_limit=N or target=N to the innings row.');
+  s('- The number of batters who are out, counting any you left out because I listed them, must equal the wickets. The batters’ runs and the extras must not add up to more than the score.');
+  s('');s('Write names as they are here. A player who is not listed can be added under the name on the scorecard.');
+  m.teams.forEach(function(t){s(t.name+': '+t.players.filter(function(p){return !isPh(p)&&!p.off;}).map(function(p){return nn(p.id);}).join('; ')+'.');});
+  s('');s('Give me the file to download, named '+m.date+'_'+safe(A)+'_v_'+safe(B)+'_catch-up.csv. If you cannot make a file, put the text in one code block so that I can copy it. I will open it in Bay13 with Import a match.');
+  return L.join('\n');}
+function copyText(text,ok,no){function old(){var ta=document.createElement('textarea'),r=false;ta.value=text;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{r=document.execCommand('copy');}catch(e){}ta.remove();(r?ok:no)();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,old);else old();}
+function promptCopy(){var text=catchPrompt(cm());function show(done){return function(){if(done)buzz('ok');else buzz('err');sheet(function(){return '<h3>'+(done?'Prompt copied':'Copy the prompt')+'</h3><p>'+(done?'Paste it':'Chrome did not allow the copy. Select the text below, copy it, then paste it')+' into Claude or another AI chat that can search the web. When it gives you a file, open <b>Import a match</b> on the Home screen and choose it, or paste the text there.</p>'+
+    '<textarea class="csv" readonly style="user-select:text">'+esc(text)+'</textarea><div class="foot">'+btn('Close',closeSheet)+'</div>';});};}copyText(text,show(true),show(false));}
+
 /* ---------- import ---------- */
 function importSheet(){
-  setTimeout(function(){var f=document.getElementById('mimp');if(f)f.onchange=function(){readFile(f,doImport);};},0);
-  return '<h3>Import a match</h3><p>Choose a match CSV that this app exported. The match comes back exactly as it was, finished or in progress.</p>'+
-    '<label class="fld"><span>Match CSV file</span><input type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" id="mimp"></label>'+
+  setTimeout(function(){var f=document.getElementById('mimp');if(f)f.onchange=function(){var fn=f.files[0]&&f.files[0].name;readFile(f,function(t){doImport(t,{n:fn,d:null,at:Date.now(),imp:true});});};},0);
+  return '<h3>Import a match</h3><p>Choose a match CSV. If the match is already on this phone, the file can bring it up to date and keep the balls you have scored.</p>'+folderBox()+
+    '<label class="fld"><span>'+(inFolder()?'Or choose a file from somewhere else':'Match CSV file')+'</span><input type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" id="mimp"></label>'+
     '<details><summary style="font-weight:700;padding:6px 0">Or paste the CSV text</summary><textarea class="csv" data-f="imp" style="user-select:text"></textarea>'+
     '<div class="opt one" style="margin-top:6px">'+btn('Import the pasted text',function(){doImport(ui.form.imp||'');})+'</div></details>'+
     '<div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
-function doImport(txt){var list;
+function doImport(txt,from){var list;
+  if(E.isCatchUp(txt)){var cu=E.readCatchUp(txt,DB.matches,Date.now());
+    if(cu.err.length){buzz('err');sheet(function(){return '<h3>This catch-up file needs correcting</h3><p>Nothing has been changed. Send this back to whoever wrote the file:</p><div class="warn" style="font-weight:500;user-select:text">'+cu.err.slice(0,10).map(esc).join('<br>')+(cu.err.length>10?'<br>and '+(cu.err.length-10)+' more':'')+'</div><div class="foot">'+btn('Close',closeSheet)+'</div>';});return;}
+    cu.match.at0=cu.at;importQueue([cu.match],0,0);return;}
   try{list=E.importCsv(txt);}catch(e){var msg={old:'This file has no game record in it. Only match CSVs exported by this version of the app, or a later one, can be imported.',
       damaged:'The game record in this file is incomplete or has been altered, so it cannot be imported.'}[e.message]||'This is not a match CSV from this app.';
     buzz('err');sheet(function(){return '<h3>Could not import</h3><p>'+msg+'</p><div class="foot">'+btn('Close',closeSheet)+'</div>';});return;}
-  list.forEach(function(m){if(!m.date)m.date=today();});importQueue(list,0,0);}
+  list.forEach(function(m){if(!m.date)m.date=today();if(from&&list.length===1)m.file=from;});importQueue(list,0,0);}
 function importQueue(list,i,count){
   if(i>=list.length){save();ui.sheet=null;if(count){buzz('ok');go('past');toast(count+' match'+(count===1?'':'es')+' imported');}else{render();toast('Nothing imported');}return;}
-  var m=list[i],ex=DB.matches.filter(function(x){return x.id===m.id;})[0];
+  var m=list[i],ex=DB.matches.filter(function(x){return x.id===m.id;})[0],own=null,r;
   function add(){DB.matches.push(m);importQueue(list,i+1,count+1);}
-  if(!ex){add();return;}
-  sheet(function(){return '<h3>Already on this phone</h3><p><b>'+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'</b>, '+esc(m.date)+'.<br>On this phone it is '+(ex.done?'finished':'in progress')+'. In the file it is '+(m.done?'finished':'in progress')+'.</p><div class="opt one">'+
-    btn('Replace the copy on this phone',function(){DB.matches=DB.matches.filter(function(x){return x!==ex;});add();},'pri')+
-    btn('Keep both',function(){m.id=m.id+'-'+uid().slice(-4);add();})+
-    btn('Skip this match',function(){importQueue(list,i+1,count);})+'</div>';});}
+  function skip(){importQueue(list,i+1,count);}
+  if(!ex){own=DB.matches.filter(function(x){return E.sameGame(x,m);}).pop();if(!own){add();return;}}
+  try{r=E.catchUp(ex||own,m,Date.now());}catch(e){r={kind:'no',why:'fit',balls:E.ballCount(ex||own),clash:[],earlier:[],gaps:[],added:[]};}
+  function take(){var k=DB.matches.indexOf(ex||own);if(m.file)r.match.file=m.file;DB.matches[k]=r.match;DB.cur=r.match.id;save();
+    if(i+1<list.length){importQueue(list,i+1,count+1);return;}buzz('ok');go('score');toast('Caught up to '+r.fl.total+'/'+r.fl.wkts);}
+  sheet(function(){var x=ex||own,n=r.balls,part=!!m.part,lose=n?'<small>loses the '+n+' ball'+(n===1?'':'s')+' scored on this phone</small>':'';
+    return '<h3>'+(r.kind==='add'?'Catch up this match?':'Already on this phone')+'</h3><p><b>'+esc(x.teams[0].name)+' v '+esc(x.teams[1].name)+'</b>, '+esc(x.date)+'</p>'+importText(x,r,m.at0)+'<div class="opt one">'+
+      (r.kind==='add'?btn('Add as a catch-up<small>'+(n?'keeps every ball you have scored':'moves the match to the file\u2019s score')+'</small>',take,'pri'):btn('Leave my match as it is',skip,'pri'))+
+      (part?'':ex?btn('Replace the copy on this phone'+lose,function(){DB.matches=DB.matches.filter(function(y){return y!==ex;});add();})+btn('Keep both',function(){m.id=m.id+'-'+uid().slice(-4);add();}):btn('Import as a separate match',add))+
+      (r.kind==='add'?btn('Skip this match',skip):'')+'</div>';});}
+/* what importing the file would do to the match on this phone, in words */
+function importText(x,r,asAt){var T=(r.match||x).teams,h='';
+  function at(p){return esc(T[p.team].name)+' <b>'+p.total+'/'+p.wkts+'</b> ('+p.ov+' overs)'+(p.closed?', '+reasonText(p.closed):'');}
+  if(r.ph&&r.fl)h+='<p>On this phone: '+at(r.ph)+'<br>In the file'+(asAt?', at '+esc(tm(asAt)):'')+': '+at(r.fl)+'</p>';
+  if(r.kind==='done')return h+'<p>This match is finished on this phone, so nothing is added to it.</p>';
+  if(r.kind==='ahead')return h+'<p>This phone is ahead of the file, so there is nothing to add.</p>';
+  if(r.kind==='level')return h+earlier()+'<p>This phone already has what is in the file, so there is nothing to add.</p>';
+  if(r.kind!=='add'){var w={teams:'the teams are not the same',rules:'the number of balls in an over is not the same',order:'the teams did not bat in the same order',closed:'this innings is closed on this phone and still going in the file',
+      score:'the two scores cannot both be right: the file is ahead in one figure and behind in another, or has the innings ending before the point you reached'}[r.why]||'the file\u2019s score does not fit this match';
+    return h+(r.at&&r.at.ph.team===r.at.fl.team&&r.why==='score'?'<p>For that innings the file has '+at(r.at.fl)+'.</p>':'')+'<p>A catch-up cannot be added, because '+w+'.</p>';}
+  if(r.fresh)h+='<p>You have not scored any balls in this innings, so it moves to the file\u2019s score.</p>';
+  else if(r.gaps.length)h+='<p>'+(r.gaps.length===1?'Overs ':'These overs stay blank: ')+r.gaps.map(function(g){return '<b>'+g.from+' to '+g.to+'</b>';}).join(', ')+(r.gaps.length===1?' stay blank.':'.')+' '+'You can fill them in with <b>Backfill missed overs</b>.'+'</p>';
+  if(r.later)h+='<p>'+(r.later===1?'The next innings comes':'The next '+r.later+' innings come')+' in from the file.</p>';
+  if(r.paused)h+='<p>Your backfill is paused at '+r.paused.ov+' overs'+(r.match.innings.length>1?' of the '+ord(r.paused.i+1)+' innings':'')+', ready to carry on.</p>';
+  if(r.brk)h+='<p>'+breakName(r.brk)+' is still open on this phone and will be ended.</p>';
+  if(r.lim)h+='<p>The innings is now '+r.lim+' overs, as in the file.</p>';
+  if(r.loose)h+='<p>'+Math.abs(r.loose)+' run'+(Math.abs(r.loose)===1?' is':'s are')+' not credited to a batter or to extras until you backfill.</p>';
+  if(r.clash.length)h+='<div class="warn" style="font-weight:500"><b>Check these.</b> The file\u2019s figures will show on the scorecard, and your balls stay as you scored them.<br>'+r.clash.slice(0,8).map(function(c){
+    return '<b>'+(c.x?'Extras':esc(E.pname(r.match,c.p))+(c.bowl?' (bowling)':''))+':</b> '+c.ph+' on this phone, '+(c.fl==null?'not in the file':c.fl+' in the file');}).join('<br>')+(r.clash.length>8?'<br>and '+(r.clash.length-8)+' more':'')+'</div>';
+  h+=earlier();
+  if(r.added.length)h+='<p>Added to the team lists: '+r.added.map(function(id){return esc(E.pname(r.match,id));}).join('; ')+'.</p>';
+  return h;
+  function earlier(){return r.earlier.map(function(e){return '<p>The '+ord(e.i+1)+' innings differs: '+at(e.ph)+' on this phone, '+at(e.fl)+' in the file. Yours stays.</p>';}).join('');}}
 
 /* ---------- scorecard ---------- */
 function howOut(m,b){if(b.status==='batting')return 'not out';if(b.status==='retired')return 'retired not out';
@@ -2246,8 +2599,10 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Corrections</h2><p>Menu \u2192 <b>Correct a batter</b> moves a whole innings to the right player. Menu \u2192 <b>Correct a bowler</b> changes who bowled one over. Menu \u2192 <b>Team lists</b> renames a player or brings in a substitute.</p>'+
   '<h2>After the match</h2><p>Finish the match, then <b>Export match CSV</b>. The file has one row per delivery with the match details on every row, ready to stack with other matches. A few rows at the end, marked <b>app_data</b>, hold the game record; leave them out of any statistics.</p><p><b>Import a match</b> on the Home screen reads one of these CSV files back in (each row also carries a <b>time</b> column: when the ball was entered, or when a break began), so a match can be moved to another phone or restored later.</p>'+
-  '<h2>The toss, and starting part-way through</h2><p>New match records who won the toss and whether they chose to bat or bowl, and sets who bats first from it. It can be corrected later under Menu, Match details and rules.</p><p>To pick up a match already under way, press <b>Start part-way through</b> where the opening batter is chosen. Enter the score as it stands, and as many batters and bowlers as you want, from a scorecard or the scoreboard. The app checks that the figures agree, then you score on ball by ball. The export has one <b>carried_in</b> row for everything before that point. A finished earlier innings can be carried in the same way and then closed from the Menu.</p><p>To fill in the overs before you started, choose <b>Backfill missed overs</b> from the Menu or from Other while that innings is still in progress. You begin with the opening batters; the score you started from and everything scored since come back when you reach that point or press Finish. If the backfilled overs do not agree with the figures you started with, the starting figures stand and the scorecard shows any difference in the score. Anything you left blank at the start is taken from the backfilled balls.</p><h2>Correcting, charts and statistics</h2><p><b>Edit a ball</b> in the Menu, or a tap on any ball in the over line, lets you correct an earlier delivery: the runs, whether it was a wide, no ball, bye or leg bye, and for a wicket how the batter was out and who the fielder was. The over keeps the balls it was scored with, and later balls stay with the batters who faced them unless you choose otherwise. A wicket cannot be added or removed this way; use Undo for that.</p><p><b>Charts</b> on the scorecard shows the worm, the Manhattan, partnerships and, if you record it, a wagon wheel. To record where the ball went, turn on the wagon wheel option in Default rules and settings or in a match\u2019s details: after each scoring shot you tap where it went, or Skip. Each of the eight directions has three rings out from the bat (short, mid-field and deep); for a boundary 4 or 6 you tap only the direction. <b>Player statistics</b> on the Home screen adds up batting, bowling and fielding across every match stored on the phone.</p><h2>Catching up after time away</h2><p>If you stop scoring for a while, press Other, then <b>Catch up</b>. Enter the score, wickets and overs as they are now, update the batters who are in, and mark any who got out. Scoring carries on from there and the overs in between stay blank; the export has one <b>catch_up</b> row for them. To fill them in later, choose <b>Backfill missed overs</b> from the Menu: the screen goes back to where you stopped, you enter the missed balls, and the later scoring returns when you reach the catch-up point or press Finish. If the backfilled overs do not reach the same score, the catch-up figures stand and the scorecard shows the difference.</p>'+
-  '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>To update, press <b>Check for update</b> on the Home screen or in the match Menu while online. The app fetches the latest version and restarts on it; a match in progress carries on where it was. The version number is at the foot of the Home screen.</p>'+
+  '<p><b>Match files</b> on the Home screen asks where you want to keep these files. Choose a folder and everything you save goes there, and Import a match lists the match files in it. Android does not allow the Downloads folder itself, but a folder inside it is fine. Chrome may ask you to allow the folder again after Bay13 has been closed. Without a folder, files go to Downloads.</p>'+
+  '<h2>Catching up from a file</h2><p>If you import a match file for a match that is already on this phone, choose <b>Add as a catch-up</b>. The match moves to the score in the file and every ball you have scored stays. The overs in between stay blank, and you can fill them in with <b>Backfill missed overs</b>, even if that innings has since ended. If the file has gone on to a new innings, that innings comes in as well. The app says so first if your scoring and the file disagree, and adds nothing if this phone is already ahead.</p><p>To have an AI chat such as Claude write that file, press <b>Copy a catch-up prompt</b> in the Menu and paste it into the chat. It describes the match and where your scoring is up to, and asks for the score as it is now. Import the file it gives you, or paste its text under Import a match. Anything it leaves out is worked out when you backfill the overs.</p>'+
+  '<h2>The toss, and starting part-way through</h2><p>New match records who won the toss and whether they chose to bat or bowl, and sets who bats first from it. It can be corrected later under Menu, Match details and rules.</p><p>To pick up a match already under way, press <b>Start part-way through</b> where the opening batter is chosen. Enter the score as it stands, and as many batters and bowlers as you want, from a scorecard or the scoreboard. The app checks that the figures agree, then you score on ball by ball. The export has one <b>carried_in</b> row for everything before that point. A finished earlier innings can be carried in the same way and then closed from the Menu.</p><p>To fill in the overs before you started, choose <b>Backfill missed overs</b> from the Menu. If there is more than one gap, the app asks which overs you want. You begin with the opening batters; the score you started from and everything scored since come back when you reach that point or press Finish. If the backfilled overs do not agree with the figures you started with, the starting figures stand and the scorecard shows any difference in the score. Anything you left blank at the start is taken from the backfilled balls.</p><h2>Correcting, charts and statistics</h2><p><b>Edit a ball</b> in the Menu, or a tap on any ball in the over line, lets you correct an earlier delivery: the runs, whether it was a wide, no ball, bye or leg bye, and for a wicket how the batter was out and who the fielder was. The over keeps the balls it was scored with, and later balls stay with the batters who faced them unless you choose otherwise. A wicket cannot be added or removed this way; use Undo for that.</p><p><b>Charts</b> on the scorecard shows the worm, the Manhattan, partnerships and, if you record it, a wagon wheel. To record where the ball went, turn on the wagon wheel option in Default rules and settings or in a match\u2019s details: after each scoring shot you tap where it went, or Skip. Each of the eight directions has three rings out from the bat (short, mid-field and deep); for a boundary 4 or 6 you tap only the direction. <b>Player statistics</b> on the Home screen adds up batting, bowling and fielding across every match stored on the phone.</p><h2>Catching up after time away</h2><p>If you stop scoring for a while, press Menu, then <b>Catch up</b>. Enter the score, wickets and overs as they are now, update the batters who are in, and mark any who got out. Scoring carries on from there and the overs in between stay blank; the export has one <b>catch_up</b> row for them. To fill them in later, choose <b>Backfill missed overs</b> from the Menu: the screen goes back to where you stopped, you enter the missed balls, and the later scoring returns when you reach the catch-up point or press Finish. If the backfilled overs do not reach the same score, the catch-up figures stand and the scorecard shows the difference.</p>'+
+  '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>To update, press <b>Check for update</b> on the Home screen or in the match Menu while online. The app fetches the latest version and restarts on it; a match in progress carries on where it was. The version number is at the foot of the Home screen. Its first figure changes with a major change to the app, the second with a new feature and the third with a correction.</p>'+
   '</div>';};
 
 try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
@@ -2259,7 +2614,7 @@ try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
   else if(ui.view==='team'){go('teams');}
   else go('home');
   try{history.pushState({cs:1},'');}catch(e){}});}catch(e){}
-load();
+load();filesLoad();
 /* size the screen to the area the phone reports as visible, so nothing is left to scroll and the scoring buttons take up the slack */
 function fitApp(){try{var vv=window.visualViewport,h=Math.floor(vv&&vv.height?vv.height:window.innerHeight);if(h>200)document.documentElement.style.setProperty('--appH',h+'px');
   if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}catch(e){}}
