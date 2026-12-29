@@ -8,6 +8,7 @@ A ball-by-ball cricket scoring app for Chrome on Android.
 - One CSV export per match, which the app can import again, or add to a match already on the phone as a catch-up
 - Match files kept in a folder you choose, or in Downloads
 - A prompt to copy into an AI chat, which finds the live score and writes a catch-up file
+- Designated batter and designated fielder (Big Bash), noted at any time from the Menu
 
 Open the app: https://adamjohntaylor.github.io/Bay13/
 
