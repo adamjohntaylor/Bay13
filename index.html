@@ -806,7 +806,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.1.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.1.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1934,6 +1934,9 @@ function pbarShow(){if(!pbarEl){pbarEl=document.createElement('div');pbarEl.id='
   pbarEl.textContent='';if(!t){pbarEl.className='';return;}
   var sp=document.createElement('span');sp.textContent=t;var bt=document.createElement('button');bt.type='button';bt.textContent=b;bt.addEventListener('click',function(e){e.stopPropagation();fn();});
   pbarEl.appendChild(sp);pbarEl.appendChild(bt);pbarEl.className='show'+(pq?'':' bad');}
+/* Gmail's ordinary send address, which web pages are allowed to call: the whole message goes as one web-safe base64 string */
+function gmailPost(tok,job){var raw=b64utf(photoMime(job)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'application/json'},body:JSON.stringify({raw:raw})});}
 function photoQuick(pic){var job=pic.job||photoJob(pic);ui.st.pic=null;closeSheet();
   if(!navigator.onLine){photoFail(job,'There is no connection.');return;}
   if(!gTok()){gmailSignIn(job,true);return;}
@@ -1946,7 +1949,7 @@ function unsentOpen(){var u=unsent.pop();if(!u)return;pbarShow();ui.st.pic={data
 function photoPost(job){
   if(!navigator.onLine){photoFail(job,'There is no connection.');return;}
   var tok=gTok();if(!tok){gmailSignIn(job,true);return;}
-  fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'message/rfc822'},body:photoMime(job)})
+  gmailPost(tok,job)
     .then(function(r){if(r.ok){buzz('ok');toast('Photo sent to '+job.name);return;}
       return r.text().then(function(t){var why='';try{why=(JSON.parse(t).error||{}).message||'';}catch(e){}
         if(r.status===401){gTokClear();if(!job.re&&navigator.onLine){job.re=1;gmailSignIn(job,true);}else photoFail(job,'Gmail asked for the sign-in again.');}
@@ -1958,7 +1961,7 @@ function photoSend(){var pic=ui.st.pic;if(!pic)return;var job=pic.job||photoJob(
   var tok=gTok();if(!tok){gmailSignIn(job);return;}
   sheet(function(){return '<h3>Sending the photo\u2026</h3><img class="pic" alt="The photo you took" src="'+(pic.out||pic.data)+'"><p>To <b>'+esc(pic.name)+'</b></p>';});
   var fail=function(msg){if(ui.st.pic!==pic)return;pic.note=msg+' The photo has not been sent.';buzz('err');sheet(photoConfirmSheet);};
-  fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'message/rfc822'},body:photoMime(job)})
+  gmailPost(tok,job)
     .then(function(r){if(r.ok){if(ui.st.pic===pic){ui.st.pic=null;closeSheet();}buzz('ok');toast('Photo sent to '+pic.name);return;}
       return r.text().then(function(t){var why='';try{why=(JSON.parse(t).error||{}).message||'';}catch(e){}
         if(r.status===401){gTokClear();fail('Gmail asked for the sign-in again. Press Send to sign in.');}
