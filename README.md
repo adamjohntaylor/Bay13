@@ -9,7 +9,7 @@ A ball-by-ball cricket scoring app for Chrome on Android.
 - Match files kept in a folder you choose, or in Downloads
 - A prompt to copy into an AI chat, which finds the live score and writes a catch-up file
 - Designated batter and designated fielder (Big Bash), noted at any time from the Menu
-- Photos by email: an optional email address for each player, a photo taken while scoring, and the photo sent to the player you pick. Addresses stay on the phone and are left out of match files
+- Photos by email: an optional email address for each player, a photo taken from the camera button on the scoring screen, and the photo sent to the player you pick with the score and that player's figures written on it. With one-tap Gmail set up, tapping the player sends it in the background. Addresses stay on the phone and are left out of match files
 
 Open the app: https://adamjohntaylor.github.io/Bay13/
 

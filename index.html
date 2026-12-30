@@ -37,6 +37,7 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .board .ov{font-size:1.25rem;font-weight:600;color:var(--mut)}
 .board .l3{font-size:.98rem;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board .tg{color:var(--blue)}
+.board{position:relative}.board .cam{position:absolute;right:12px;bottom:26px;width:56px;height:44px;padding:0;font-size:1.6rem;line-height:1;display:flex;align-items:center;justify-content:center;background:#f3f6f4}.board .l3.cm{padding-right:64px}
 .fh{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;font-size:.8rem}
 .men{flex:none;padding:4px 12px;background:#f8faf8;border-bottom:1px solid var(--line)}
 .men .b,.men .bw{display:flex;align-items:baseline;gap:8px;font-size:1.12rem;line-height:1.5}
@@ -117,7 +118,7 @@ td small{color:var(--mut);display:block}
 th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .rowbtn{display:flex;gap:6px;align-items:center;margin:6px 0}
 .rowbtn .nm{flex:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rowbtn button{min-height:44px;font-weight:700;font-size:.9rem}
+.rowbtn button{min-height:44px;font-weight:700;font-size:.9rem}.rowbtn button.ml{flex:none;min-width:46px;padding:4px 6px;display:flex;align-items:center;justify-content:center}.rowbtn button.ml.has{background:#e3f4ea;color:#0b5c3a}
 #boom{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;background:#fff;color:var(--ink);overflow:hidden}
 #boom.on{display:flex;animation:boom .24s cubic-bezier(.2,.9,.3,1.2) both}
 #boom.k0{background:#eef2ee}#boom.k4{background:#dbe8ff}#boom.k6{background:#ecd9f8}
@@ -204,6 +205,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .cyl{font-size:.9rem;padding:3px 0;font-weight:600}.cyl.ok{color:#0d5c3c}.cyl.bad{color:#b3261e}.cyl.wn{color:#8a5a00}
 #toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
+#pbar{position:fixed;left:8px;right:8px;top:6px;z-index:46;display:none;align-items:center;gap:8px;background:#0b5c3aee;color:#fff;border-radius:16px;padding:5px 6px 5px 14px;font-weight:700;box-shadow:0 3px 10px #0005}#pbar.show{display:flex}#pbar.bad{background:#9a1c1cee}#pbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pbar button{flex:none;min-height:44px;min-width:76px;font-weight:800;color:#111;background:#fff;box-shadow:none}
 textarea.csv{width:100%;height:150px;font-family:monospace;font-size:.7rem;border:1px solid var(--line);border-radius:8px;white-space:pre}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:var(--g);color:#fff;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;text-align:center;padding:20px}
 @media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
@@ -804,7 +806,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.0.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.1.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1156,7 +1158,7 @@ VIEWS.score=function(){
   else l4=(m.format==='limited'?(D.oversDec>0&&D.limit?'Projected '+Math.round(D.rr*D.limit):''):'Unlimited overs');
   h+=backfillBar(m,D)+'<div class="board"><div class="l1"><span>'+esc(bt.name)+'</span><span>'+(m.multi?'Day '+S.day+' \u00b7 ':'')+(ips>1?ord(innNo)+' innings':(n===1?'1st innings':'2nd innings'))+'</span></div>'+
     '<div class="l2"><span class="sc">'+D.total+'/'+D.wkts+'</span><span class="ov">'+D.oversTxt+(D.limit?' / '+D.limit:'')+' ov</span>'+(D.freeHit?'<span class="fh">FREE HIT</span>':'')+(D.rain?'<span class="fh rn">'+breakName(D.rain).toUpperCase()+'</span>':'')+'</div>'+
-    '<div class="l3">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3">Extras '+xSum(D.extras)+' ('+xLine(D.extras)+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div></div>';
+    '<div class="l3 cm">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3 cm">Extras '+xSum(D.extras)+' ('+xLine(D.extras)+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div>'+btn('\ud83d\udcf7',photoTake,'cam','aria-label="Take a photo" title="Take a photo"')+'</div>';
   function nmSpan(id,none){var ph=id&&isPh(playerObj(m,id));return '<span class="nm'+(ph?' ph" '+on(function(){phAsk(id);}):'"')+'>'+(id?nm(m,id)+(ph?'<small>tap to name</small>':''):(none||'\u2014'))+'</span>';}
   function bl(id,onS){var b=id&&D.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+((onS&&id)?'<svg viewBox="0 0 64 64" role="img" aria-label="On strike"><use href="#bat"></use></svg>':'')+'</span>'+nmSpan(id)+'<b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
   var bw=D.bowler&&D.bowl[D.bowler],lastO=D.overs[D.overs.length-1],chips='';
@@ -1812,26 +1814,47 @@ function photoTake(){
 /* the photo is scaled to 1600 pixels on its long side, which is plenty for email and quick to send */
 function photoLoad(file){var url=URL.createObjectURL(file),img=new Image();
   img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1600/Math.max(w,h,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ui.st.pic={data:c.toDataURL('image/jpeg',0.85)};sheet(photoSheet);};
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ui.st.pic={data:c.toDataURL('image/jpeg',0.85),cv:c};sheet(photoSheet);};
   img.onerror=function(){URL.revokeObjectURL(url);toast('That photo could not be read');buzz('err');};img.src=url;}
 function photoName(p){return p.first?p.first+' '+p.last:p.name;}
 function photoSheet(){var m=cm(),pic=ui.st.pic;if(!pic||!m)return '<h3>No photo</h3><div class="foot">'+btn('Close',closeSheet)+'</div>';
-  var h='<h3>Who do you want to send the photo to?</h3><img class="pic" alt="The photo you took" src="'+pic.data+'">';
+  var h='<h3>Who do you want to send the photo to?</h3><img class="pic" alt="The photo you took" src="'+pic.data+'">'+(gmailOn()?'<p class="hint" style="margin:0 0 6px">Tap a player and the photo is sent.</p>':'');
   m.teams.forEach(function(t){var list=t.players.filter(function(p){return !isPh(p);}),more=squadRest(t);
     h+='<div class="lbl">'+esc(t.name)+'</div><div class="opt pick'+(list.length+more.length>8?' three':'')+'">';
     list.forEach(function(p){var a=mailOf(m,p);h+=btn(esc(p.name)+(a?'':'<small>no email yet</small>'),function(){photoPick(p,false);},a?'':'nomail');});
     more.forEach(function(p){h+=btn(esc(p.name)+(p.email?'':'<small>no email yet</small>'),function(){photoPick(p,true);},'sq'+(p.email?'':' nomail'));});
     h+='</div>';});
   return h+'<div class="foot">'+btn('Take it again',photoTake)+btn('Cancel',function(){ui.st.pic=null;closeSheet();})+'</div>';}
+/* the words written across the foot of the photo: the match, the score at that moment, and the chosen player's figures at that moment */
+function photoCaption(m,p,saved){if(!m)return null;var S=E.summarize(m),n=S.inn.length,D=S.inn[n-1];if(!D)return null;
+  var bt=m.teams[D.batIdx],st='',bat=null,bw=null,bpo=D.R.ballsPerOver,figs=[],i,x;
+  if(D.target!=null){var need=D.target-D.total;st=need>0?'need '+need+' to win':'target reached';}
+  else if(n>1){var diff=S.agg[D.batIdx]-S.agg[D.bowlIdx];st=diff>0?'lead by '+diff:(diff<0?'trail by '+(-diff):'scores level');}
+  if(!saved&&p&&p.id)for(i=n-1;i>=0;i--){x=S.inn[i].bat[p.id];if(x&&!bat)bat=x;x=S.inn[i].bowl[p.id];if(x&&!bw&&(x.balls||x.runs)){bw=x;bpo=S.inn[i].R.ballsPerOver;}}
+  if(bat)figs.push('Batting '+bat.runs+(bat.out?'':'*')+' ('+bat.balls+')');
+  if(bw)figs.push('Bowling '+bw.wkts+'/'+bw.runs+' ('+E.ov(bw.balls,bpo)+' ov)');
+  return {top:m.teams[0].name+' v '+m.teams[1].name+(m.date?' \u00b7 '+fmtDay(m.date):''),score:bt.name+' '+D.total+'/'+D.wkts,ov:'('+D.oversTxt+' ov)'+(st?' \u00b7 '+st:''),who:photoName(p),figs:figs.join('  \u00b7  ')};}
+function photoStamp(pic,cap){var src=pic.cv;if(!src||!cap)return null;
+  var W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.drawImage(src,0,0);
+  var u=Math.max(16,Math.round(Math.min(W,H)*0.042)),pad=Math.round(u*0.75),maxw=W-2*pad,ff='px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  var lines=[[[cap.top,'600',0.62,'#dbe5df']],[[cap.score,'800',1.3,'#ffffff'],[cap.ov?'  '+cap.ov:'','600',0.8,'#dbe5df']],[[cap.who,'800',1,'#ffd54a'],[cap.figs?'   '+cap.figs:'','700',0.88,'#ffffff']]];
+  var rows=lines.map(function(parts){parts=parts.filter(function(q){return q[0];});var w=0,big=0;parts.forEach(function(q){g.font=q[1]+' '+(u*q[2])+ff;w+=g.measureText(q[0]).width;big=Math.max(big,q[2]);});
+    var k=w>maxw?maxw/w:1;return {parts:parts,k:k,h:u*big*k*1.28};});
+  var th=rows.reduce(function(a,r){return a+r.h;},0)+pad*1.4,y=H-th+pad*0.6;
+  var gr=g.createLinearGradient(0,H-th-u,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.22,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,.78)');g.fillStyle=gr;g.fillRect(0,H-th-u,W,th+u);
+  g.textBaseline='alphabetic';
+  rows.forEach(function(r){var x=pad,base=y+r.h*0.78;r.parts.forEach(function(q){g.font=q[1]+' '+(u*q[2]*r.k)+ff;g.fillStyle=q[3];g.fillText(q[0],x,base);x+=g.measureText(q[0]).width;});y+=r.h;});
+  return c.toDataURL('image/jpeg',0.85);}
 /* saved: a squad member who is not in this match; emailing a photo does not add them to it */
-function photoPick(p,saved){var m=cm(),pic=ui.st.pic;pic.p=p;pic.saved=!!saved;pic.name=photoName(p);pic.addr=saved?(p.email||''):mailOf(m,p);
-  if(pic.addr)sheet(photoConfirmSheet);else{ui.form.pa='';sheet(photoAddrSheet);}}
+function photoPick(p,saved){var m=cm(),pic=ui.st.pic;pic.p=p;pic.saved=!!saved;pic.name=photoName(p);pic.addr=saved?(p.email||''):mailOf(m,p);pic.job=null;
+  try{pic.out=photoStamp(pic,photoCaption(m,p,saved));}catch(e){pic.out=null;}
+  if(pic.addr){if(gmailOn())photoQuick(pic);else sheet(photoConfirmSheet);}else{ui.form.pa='';sheet(photoAddrSheet);}}
 function photoAddrSheet(){var pic=ui.st.pic;
   return '<h3>Email for '+esc(pic.name)+'</h3><p style="font-size:.9rem">For a junior player, a parent\u2019s address. Two addresses can be separated by a comma. It is kept on this phone with the team list, and is left out of match files and reports.</p>'+
     '<label class="fld"><span>Email address</span><input data-f="pa" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="parent@example.com" value="'+esc(ui.form.pa||'')+'"></label>'+
     '<div class="opt">'+btn('Save and go on',function(){var a=mailNorm(ui.form.pa);if(!a||mailBad(ui.form.pa)){toast('Check the email address');buzz('err');return;}
-      if(pic.saved){pic.p.email=a;save();}else setMail(cm(),pic.p,a);pic.addr=a;sheet(photoConfirmSheet);},'pri')+btn('Back',function(){sheet(photoSheet);})+'</div>';}
-function photoConfirmSheet(){var pic=ui.st.pic,auto=gmailOn(),h='<h3>Send this photo?</h3><img class="pic" alt="The photo you took" src="'+pic.data+'">'+
+      if(pic.saved){pic.p.email=a;save();}else setMail(cm(),pic.p,a);pic.addr=a;if(gmailOn())photoQuick(pic);else sheet(photoConfirmSheet);},'pri')+btn('Back',function(){sheet(photoSheet);})+'</div>';}
+function photoConfirmSheet(){var pic=ui.st.pic,auto=gmailOn(),h='<h3>Send this photo?</h3><img class="pic" alt="The photo you took" src="'+(pic.out||pic.data)+'">'+
     '<p>To <b>'+esc(pic.name)+'</b><br><span style="word-break:break-all">'+esc(pic.addr)+'</span></p>';
   if(pic.note)h+='<p class="hint" style="margin:0 0 8px">'+esc(pic.note)+'</p>';
   if(auto)h+='<div class="opt one">'+btn('Send<small>through your Gmail</small>',photoSend,'pri')+'</div>';
@@ -1839,7 +1862,7 @@ function photoConfirmSheet(){var pic=ui.st.pic,auto=gmailOn(),h='<h3>Send this p
   h+='<div class="opt" style="margin-top:8px">'+(pic.p?btn('Change the address',function(){ui.form.pa=pic.addr;sheet(photoAddrSheet);}):'')+(auto?btn('Share instead',photoShare):'')+'</div>';
   return h+'<div class="foot">'+(cm()&&pic.p?btn('Someone else',function(){sheet(photoSheet);}):'')+btn('Cancel',function(){ui.st.pic=null;closeSheet();})+'</div>';}
 function photoJob(pic){var m=cm(),title=m?m.teams[0].name+' v '+m.teams[1].name:'',day=m&&m.date?fmtDay(m.date):'';
-  return {data:pic.data,name:pic.name,addr:pic.addr,subject:'Photo of '+pic.name+(title?' - '+title:''),file:'Bay13 photo '+pic.name+'.jpg',
+  return {data:pic.out||pic.data,name:pic.name,addr:pic.addr,subject:'Photo of '+pic.name+(title?' - '+title:''),file:'Bay13 photo '+pic.name+'.jpg',
     body:'A photo of '+pic.name+(title?' from '+title:'')+(day?' on '+day:'')+'.\r\n\r\nSent from Bay13, a cricket scoring app.\r\n'};}
 function fmtDay(d){try{var x=new Date(d+'T12:00:00');if(isNaN(x))return d;return x.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
 function dataFile(data,name){var b=atob(data.split(',')[1]||''),n=b.length,u=new Uint8Array(n);while(n--)u[n]=b.charCodeAt(n);
@@ -1862,14 +1885,16 @@ function gmailOn(){return hosted&&!!(DB.ui&&DB.ui.gcid&&String(DB.ui.gcid).trim(
 function gmailHome(){return location.origin+location.pathname.replace(/index\.html$/,'');}
 function gTok(){try{var o=JSON.parse(localStorage.getItem(GKEY)||'null');if(o&&o.t&&o.exp-60000>Date.now())return o;}catch(e){}return null;}
 function gTokClear(){try{localStorage.removeItem(GKEY);}catch(e){}}
-function gmailAuthUrl(state){var q={client_id:String(DB.ui.gcid).trim(),redirect_uri:gmailHome(),response_type:'token',scope:GSCOPE,state:state,include_granted_scopes:'true'};
-  if(DB.ui.gmail&&String(DB.ui.gmail).trim())q.login_hint=String(DB.ui.gmail).trim();
+function gmailAuthUrl(state,quiet){var q={client_id:String(DB.ui.gcid).trim(),redirect_uri:gmailHome(),response_type:'token',scope:GSCOPE,state:state,include_granted_scopes:'true'};
+  if(DB.ui.gmail&&String(DB.ui.gmail).trim())q.login_hint=String(DB.ui.gmail).trim();if(quiet)q.prompt='none';
   return 'https://accounts.google.com/o/oauth2/v2/auth?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');}
 /* go to Google to sign in. A photo that is waiting is kept on the phone for the few seconds that takes, and sent on the way back */
-function gmailSignIn(job){var st='b13'+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  try{localStorage.setItem(GST,st);if(job)localStorage.setItem(GPEND,JSON.stringify({job:job,view:ui.view,cur:DB.cur,at:Date.now()}));else localStorage.removeItem(GPEND);}
+/* quick: the photo was sent by tapping a player, so it goes out in the background on the way back.
+   Once Google has agreed before, it is first asked without showing its pages; if it cannot answer that way, it is asked again with them */
+function gmailSignIn(job,quick,loud){var st='b13'+Math.random().toString(36).slice(2)+Date.now().toString(36),quiet=!!(job&&!loud&&DB.ui.gok&&DB.ui.gquiet!==false);
+  try{localStorage.setItem(GST,st);if(job)localStorage.setItem(GPEND,JSON.stringify({job:job,view:ui.view,cur:DB.cur,at:Date.now(),quick:!!quick,quiet:quiet}));else localStorage.removeItem(GPEND);}
   catch(e){toast('This phone has no room to hold the photo while Google signs you in. Use Share instead');buzz('err');return;}
-  location.assign(gmailAuthUrl(st));}
+  location.assign(gmailAuthUrl(st,quiet));}
 /* back from Google: the answer is in the address after the #. It is taken only if it carries the word this phone sent */
 var gmailBack=null;
 function gmailReturn(){var h=location.hash||'';if(!/(^|[#&])(access_token|error)=/.test(h))return;
@@ -1882,8 +1907,11 @@ function gmailReturn(){var h=location.hash||'';if(!/(^|[#&])(access_token|error)
 function gmailResume(){var back=gmailBack,pend=null;gmailBack=null;
   try{pend=JSON.parse(localStorage.getItem(GPEND)||'null');localStorage.removeItem(GPEND);}catch(e){}
   if(!back){return;}
+  if(back.ok&&!DB.ui.gok){DB.ui.gok=true;save();}
   if(pend&&pend.job&&Date.now()-pend.at<15*60000){
+    if(!back.ok&&pend.quiet&&navigator.onLine){DB.ui.gquiet=false;save();ui.view=pend.view||ui.view;gmailSignIn(pend.job,pend.quick,true);return;}
     if(pend.view==='score'&&pend.cur&&DB.cur===pend.cur&&cm()){ui.view='score';render();}
+    if(back.ok&&pend.quick){photoQueue(pend.job);return;}
     ui.st.pic={data:pend.job.data,name:pend.job.name,addr:pend.job.addr,job:pend.job};
     if(back.ok)photoSend();else{ui.st.pic.note=back.err+' The photo has not been sent.';sheet(photoConfirmSheet);}
     return;}
@@ -1897,10 +1925,38 @@ function photoMime(job){var b='b13_'+Math.random().toString(36).slice(2)+Date.no
     '--'+b,'Content-Type: text/plain; charset="UTF-8"','Content-Transfer-Encoding: base64','',wrap76(b64utf(job.body)),
     '--'+b,'Content-Type: image/jpeg; name="'+fn+'"','Content-Disposition: attachment; filename="'+fn+'"','Content-Transfer-Encoding: base64','',wrap76(job.data.split(',')[1]||''),
     '--'+b+'--',''].join('\r\n');}
+/* ---- tap a player and it goes: the sheet closes at once, the photo is sent in the background, and scoring carries on ---- */
+var pq=null,unsent=[],pbarEl=null,PQ_MS=4000;
+function pbarShow(){if(!pbarEl){pbarEl=document.createElement('div');pbarEl.id='pbar';pbarEl.setAttribute('role','status');document.body.appendChild(pbarEl);}
+  var t='',b='',fn=null;
+  if(pq){t='Sending to '+pq.job.name+'\u2026';b='Undo';fn=pqUndo;}
+  else if(unsent.length){t=unsent.length===1?'Photo to '+unsent[0].job.name+' not sent':unsent.length+' photos not sent';b='Open';fn=unsentOpen;}
+  pbarEl.textContent='';if(!t){pbarEl.className='';return;}
+  var sp=document.createElement('span');sp.textContent=t;var bt=document.createElement('button');bt.type='button';bt.textContent=b;bt.addEventListener('click',function(e){e.stopPropagation();fn();});
+  pbarEl.appendChild(sp);pbarEl.appendChild(bt);pbarEl.className='show'+(pq?'':' bad');}
+function photoQuick(pic){var job=pic.job||photoJob(pic);ui.st.pic=null;closeSheet();
+  if(!navigator.onLine){photoFail(job,'There is no connection.');return;}
+  if(!gTok()){gmailSignIn(job,true);return;}
+  photoQueue(job);}
+function photoQueue(job){if(pq)pqFlush();pq={job:job,t:setTimeout(pqFlush,PQ_MS)};buzz('ok');pbarShow();}
+function pqFlush(){if(!pq)return;var j=pq.job;clearTimeout(pq.t);pq=null;pbarShow();photoPost(j);}
+function pqUndo(){if(!pq)return;clearTimeout(pq.t);pq=null;pbarShow();toast('Photo not sent');}
+function photoFail(job,msg){unsent.push({job:job,note:msg+' The photo has not been sent.'});buzz('err');pbarShow();}
+function unsentOpen(){var u=unsent.pop();if(!u)return;pbarShow();ui.st.pic={data:u.job.data,name:u.job.name,addr:u.job.addr,job:u.job,note:u.note};sheet(photoConfirmSheet);}
+function photoPost(job){
+  if(!navigator.onLine){photoFail(job,'There is no connection.');return;}
+  var tok=gTok();if(!tok){gmailSignIn(job,true);return;}
+  fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'message/rfc822'},body:photoMime(job)})
+    .then(function(r){if(r.ok){buzz('ok');toast('Photo sent to '+job.name);return;}
+      return r.text().then(function(t){var why='';try{why=(JSON.parse(t).error||{}).message||'';}catch(e){}
+        if(r.status===401){gTokClear();if(!job.re&&navigator.onLine){job.re=1;gmailSignIn(job,true);}else photoFail(job,'Gmail asked for the sign-in again.');}
+        else photoFail(job,'Gmail did not accept it'+(why?': '+why:' (error '+r.status+').'));});})
+    .catch(function(){photoFail(job,'Gmail could not be reached.');});}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')pqFlush();});
 function photoSend(){var pic=ui.st.pic;if(!pic)return;var job=pic.job||photoJob(pic);pic.job=job;pic.note=null;
   if(!navigator.onLine){pic.note='There is no connection, so the photo has not been sent.';sheet(photoConfirmSheet);buzz('err');return;}
   var tok=gTok();if(!tok){gmailSignIn(job);return;}
-  sheet(function(){return '<h3>Sending the photo\u2026</h3><img class="pic" alt="The photo you took" src="'+pic.data+'"><p>To <b>'+esc(pic.name)+'</b></p>';});
+  sheet(function(){return '<h3>Sending the photo\u2026</h3><img class="pic" alt="The photo you took" src="'+(pic.out||pic.data)+'"><p>To <b>'+esc(pic.name)+'</b></p>';});
   var fail=function(msg){if(ui.st.pic!==pic)return;pic.note=msg+' The photo has not been sent.';buzz('err');sheet(photoConfirmSheet);};
   fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'message/rfc822'},body:photoMime(job)})
     .then(function(r){if(r.ok){if(ui.st.pic===pic){ui.st.pic=null;closeSheet();}buzz('ok');toast('Photo sent to '+pic.name);return;}
@@ -1909,12 +1965,12 @@ function photoSend(){var pic=ui.st.pic;if(!pic)return;var job=pic.job||photoJob(
         else fail('Gmail did not accept it'+(why?': '+why:' (error '+r.status+').'));});})
     .catch(function(){fail('Gmail could not be reached.');});}
 VIEWS.photos=function(){var on=gmailOn(),tok=gTok(),h=head('Photos by email')+'<div class="page">'+
-  '<p>Take a photo from <b>Other</b> on the scoring screen, or from Menu \u2192 Team lists. Bay13 then asks who to send it to, with the players of both squads, and sends it to the email address kept with that player. In junior cricket that would be a parent\u2019s address.</p>'+
-  '<div class="box"><div class="lbl">How photos are sent now</div><p style="margin:0">'+(on?'With one tap, through your own Gmail. '+(tok?'Signed in until '+new Date(tok.exp).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Google will ask you to sign in when you send the first photo.')
+  '<p>Take a photo with the camera button beside the score on the scoring screen, from <b>Other</b>, or from Menu \u2192 Team lists. Bay13 then asks who to send it to, with the players of both squads, and sends it to the email address kept with that player. In junior cricket that would be a parent\u2019s address.</p>'+
+  '<div class="box"><div class="lbl">How photos are sent now</div><p style="margin:0">'+(on?'With one tap, through your own Gmail: tap the player and the photo goes, with a few seconds to press Undo. '+(tok?'Signed in until '+new Date(tok.exp).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Google will ask you to sign in when you send the first photo.')
     :(hosted?'Through your phone\u2019s Share list: choose Gmail and paste the address, which Bay13 copies for you. The set-up below makes it one tap.':'Through your phone\u2019s Share list. One-tap sending needs Bay13 opened from its web address.'))+'</p></div>'+
   '<div class="box"><div class="lbl">One-tap sending through your Gmail</div>'+fText('gcid','Google client ID','\u2026apps.googleusercontent.com')+fText('gmail','Your Gmail address (optional, skips Google\u2019s account list)','you@gmail.com')+
     '<p class="hint" style="margin:4px 0 8px">Redirect address to give Google: <b style="word-break:break-all">'+esc(hosted?gmailHome():'(open Bay13 from its web address to see it)')+'</b></p><div class="opt">'+
-    btn('Save',function(){DB.ui.gcid=(ui.form.gcid||'').trim();DB.ui.gmail=(ui.form.gmail||'').trim();if(!DB.ui.gcid)gTokClear();save();toast('Saved');render();},'pri')+
+    btn('Save',function(){var c0=DB.ui.gcid,g0=DB.ui.gmail;DB.ui.gcid=(ui.form.gcid||'').trim();DB.ui.gmail=(ui.form.gmail||'').trim();if(!DB.ui.gcid)gTokClear();if(c0!==DB.ui.gcid||g0!==DB.ui.gmail){delete DB.ui.gok;delete DB.ui.gquiet;}save();toast('Saved');render();},'pri')+
     (on?(tok?btn('Sign out of Gmail',function(){gTokClear();toast('Signed out');render();}):btn('Sign in to Gmail now',function(){if(!navigator.onLine){toast('No connection');return;}gmailSignIn(null);})):'')+'</div></div>'+
   '<h2>Setting up one-tap sending, once</h2><p>This takes about fifteen minutes on a computer, signed in to the Google account whose Gmail will send the photos.</p>'+
   '<p>1. Open <b>console.cloud.google.com</b> and create a project.<br>2. Enable the <b>Gmail API</b> for that project.<br>3. Under <b>Google Auth Platform</b>, give the app a name, choose <b>External</b> as the audience, and add your own Gmail address as a <b>test user</b>.<br>'+
@@ -2006,7 +2062,7 @@ function fixFielderSheet(){var m=cm(),S=E.summarize(m),f=ui.st.ff,outs=fieldOuts
     h+=btn('Not recorded',function(){set(null);},o.f?'':'sel')+'</div>';}
   return h+'<div class="foot">'+(f.o?btn('Back',function(){ui.st.ff={};render();}):'')+btn('Cancel',closeSheet)+'</div>';}
 function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'B':'A',h='<h3>Team lists</h3><div class="opt">'+
-    btn(esc(m.teams[0].name),function(){tl.team=0;tl.edit=null;render();},tl.team===0?'sel':'')+btn(esc(m.teams[1].name),function(){tl.team=1;tl.edit=null;render();},tl.team===1?'sel':'')+'</div>';
+    btn(esc(m.teams[0].name),function(){tl.team=0;tl.edit=null;tl.mail=null;render();},tl.team===0?'sel':'')+btn(esc(m.teams[1].name),function(){tl.team=1;tl.edit=null;tl.mail=null;render();},tl.team===1?'sel':'')+'</div>';
   var active=t.players.filter(function(p){return !p.off;}).length;
   if(!tl.bulk)h+='<div class="opt one" style="margin-bottom:8px">'+btn('\ud83d\udcf7 Take a photo<small>and send it to a player\u2019s email</small>',photoTake)+'</div>';
   if(tl.bulk)h+='<div class="box"><div class="lbl">Replace names in bulk \u2013 '+esc(t.name)+'</div><label class="fld"><span>Surname, First names; Surname, First names; \u2026 The first name replaces the first player listed below, the second the second, and so on. Extra names are added as new players; players left over keep their names.</span>'+
@@ -2016,7 +2072,8 @@ function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'
   t.players.forEach(function(p){
     if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(mailBad(ui.form.pe)){toast('Check the email address');buzz('err');return;}if(l||f){p.last=l;p.first=f;fixPlayer(p);}setMail(m,p,ui.form.pe);tl.edit=null;render();},'')+'</div>'+
       '<div class="rowbtn"><input style="flex:1;min-width:0;min-height:42px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pe" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Email for photos (optional)" value="'+esc(ui.form.pe||'')+'"></div>';}
-    else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(mailOf(m,p)?' <small title="Has an email address" style="color:var(--mut)">\u2709</small>':'')+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+btn('Rename',function(){tl.edit=p.id;ui.form.pl=p.last;ui.form.pf=p.first;ui.form.pe=mailOf(m,p);render();})+
+    else if(tl.mail===p.id){h+='<div class="lbl">Email for photos \u2013 '+esc(p.name)+'</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pm" type="email" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="parent@example.com" value="'+esc(ui.form.pm||'')+'">'+btn('Save',function(){if(mailBad(ui.form.pm)){toast('Check the email address');buzz('err');return;}setMail(m,p,ui.form.pm);tl.mail=null;toast(mailOf(m,p)?'Email saved':'Email removed');render();},'pri')+btn('Cancel',function(){tl.mail=null;render();})+'</div>';}
+    else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+(isPh(p)?'':btn('<svg viewBox="0 0 26 24" width="28" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="17" height="13" rx="2"></rect><path d="M2.5 6.5l8 5.5 8-5.5"></path>'+(mailOf(m,p)?'<path d="M16.5 19.5l2.5 2.5 5-5.5" stroke-width="2.6"></path>':'<path d="M21 15.5v7M17.5 19h7" stroke-width="2.6"></path>')+'</svg>',function(){tl.mail=p.id;tl.edit=null;ui.form.pm=mailOf(m,p);render();},'ml'+(mailOf(m,p)?' has':''),'aria-label="'+(mailOf(m,p)?'Change the email for ':'Add an email for ')+esc(p.name)+'"'))+btn('Rename',function(){tl.edit=p.id;tl.mail=null;ui.form.pl=p.last;ui.form.pf=p.first;ui.form.pe=mailOf(m,p);render();})+
       (isPh(p)?btn('Who is this?',function(){phAsk(p.id);},'pri'):btn(p.off?'Bring in':'Take out',function(){p.off=!p.off;save();render();}))+'</div>';});
   h+='<div class="lbl">Add a player (substitute or late arrival)</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.addl||'')+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.addf||'')+'">'+
     btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
@@ -2778,7 +2835,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<h2>The toss, and starting part-way through</h2><p>New match records who won the toss and whether they chose to bat or bowl, and sets who bats first from it. It can be corrected later under Menu, Match details and rules.</p><p>To pick up a match already under way, press <b>Start part-way through</b> where the opening batter is chosen. Enter the score as it stands, and as many batters and bowlers as you want, from a scorecard or the scoreboard. The app checks that the figures agree, then you score on ball by ball. The export has one <b>carried_in</b> row for everything before that point. A finished earlier innings can be carried in the same way and then closed from the Menu.</p><p>To fill in the overs before you started, choose <b>Backfill missed overs</b> from the Menu. If there is more than one gap, the app asks which overs you want. You begin with the opening batters; the score you started from and everything scored since come back when you reach that point or press Finish. If the backfilled overs do not agree with the figures you started with, the starting figures stand and the scorecard shows any difference in the score. Anything you left blank at the start is taken from the backfilled balls.</p>'+
   '<h2>Catching up after time away</h2><p>If you stop scoring for a while, press Menu, then <b>Catch up</b>. Enter the score, wickets and overs as they are now, update the batters who are in, and mark any who got out. Scoring carries on from there and the overs in between stay blank; the export has one <b>catch_up</b> row for them. To fill them in later, choose <b>Backfill missed overs</b> from the Menu: the screen goes back to where you stopped, you enter the missed balls, and the later scoring returns when you reach the catch-up point or press Finish. If the backfilled overs do not reach the same score, the catch-up figures stand and the scorecard shows the difference.</p>'+
   '<h2>Catching up from a file</h2><p>If you import a match file for a match that is already on this phone, choose <b>Add as a catch-up</b>. The match moves to the score in the file and every ball you have scored stays. The overs in between stay blank, and you can fill them in with <b>Backfill missed overs</b>, even if that innings has since ended. If the file has gone on to a new innings, that innings comes in as well. The app says so first if your scoring and the file disagree, and adds nothing if this phone is already ahead.</p><p>To have an AI chat such as Claude write that file, press <b>Copy a catch-up prompt</b> in the Menu and paste it into the chat. It describes the match and where your scoring is up to, and asks for the score as it is now. Import the file it gives you, or paste its text under Import a match. Anything it leaves out is worked out when you backfill the overs.</p>'+
-  '<h2>Photos by email</h2><p>Each player can have an email address, such as a parent\u2019s address in junior cricket. Add it on a saved team\u2019s page with <b>Add emails for photos</b>, after a name in a pasted list (Smith, Tom parent@example.com), or under Menu \u2192 Team lists with <b>Rename</b>. Two addresses can be separated by a comma.</p><p>To send a photo, press <b>Take a photo</b> under <b>Other</b> on the scoring screen or at the top of Menu \u2192 Team lists. After the photo, the app shows the players of both squads and asks who to send it to. Tap the player, check the address, and send. A player with no address yet can be given one on the spot.</p><p><b>Photos by email</b> on the Home screen sets how photos are sent. Without any set-up, the phone\u2019s Share list opens: choose Gmail, and paste the address, which the app has copied. With a Google client ID entered there, one tap sends the photo through your own Gmail; that page lists the steps. Sending needs a connection.</p><p>Email addresses stay on this phone. They are left out of match files, match reports and team-list files, and are included only in a backup file. Photos are not kept by the app.</p>'+
+  '<h2>Photos by email</h2><p>Each player can have an email address, such as a parent\u2019s address in junior cricket. Add it on a saved team\u2019s page with <b>Add emails for photos</b>, after a name in a pasted list (Smith, Tom parent@example.com), or in a match\u2019s Team lists (swipe right from the scoring screen, or Menu \u2192 Team lists) with the envelope button beside each player. Two addresses can be separated by a comma.</p><p>To send a photo, press the camera button beside the score on the scoring screen. <b>Take a photo</b> is also under <b>Other</b> and at the top of Menu \u2192 Team lists. After the photo, the app shows the players of both squads and asks who to send it to. The match, the score at that moment and the chosen player\u2019s batting and bowling figures at that moment are written across the foot of the photo. With one-tap sending set up, tapping the player sends the photo straight away in the background, so scoring can carry on; <b>Undo</b> shows at the top of the screen for four seconds, and a photo that could not be sent stays there in red until it is opened. Without that set-up, the app shows the address to check before the phone\u2019s Share list opens. A player with no address yet can be given one on the spot.</p><p><b>Photos by email</b> on the Home screen sets how photos are sent. Without any set-up, the phone\u2019s Share list opens: choose Gmail, and paste the address, which the app has copied. With a Google client ID entered there, one tap sends the photo through your own Gmail; that page lists the steps. Sending needs a connection.</p><p>Email addresses stay on this phone. They are left out of match files, match reports and team-list files, and are included only in a backup file. Photos are not kept by the app.</p>'+
   '<h2>After the match</h2><p>Finish the match, then <b>Export match CSV</b>. The file has one row per delivery with the match details on every row, ready to stack with other matches. A few rows at the end, marked <b>app_data</b>, hold the game record; leave them out of any statistics.</p><p><b>Export match report</b> makes a single page with the scorecards, sessions and breaks. It opens in any browser, on any phone or computer, and prints or saves as a PDF from the browser\u2019s menu.</p><p><b>Import a match</b> on the Home screen reads one of these CSV files back in (each row also carries a <b>time</b> column: when the ball was entered, or when a break began), so a match can be moved to another phone or restored later.</p><p><b>Match files</b> on the Home screen asks where you want to keep these files. Choose a folder and everything you save goes there, and Import a match lists the match files in it. Android does not allow the Downloads folder itself, but a folder inside it is fine. Chrome may ask you to allow the folder again after Bay13 has been closed. Without a folder, files go to Downloads.</p>'+
   '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>To update, press <b>Check for update</b> on the Home screen or in the match Menu while online. The app fetches the latest version and restarts on it; a match in progress carries on where it was. The version number is at the foot of the Home screen. Its first figure changes with a major change to the app, the second with a new feature and the third with a correction.</p><p><b>Backup and restore</b> on the Home screen saves everything on the phone to one file. Clearing Chrome\u2019s site data would erase the app\u2019s records, so save a backup from time to time.</p>'+
   '</div>';};
