@@ -74,7 +74,7 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt.one{grid-template-columns:1fr}.opt.three{grid-template-columns:1fr 1fr 1fr}.opt.four{grid-template-columns:repeat(4,1fr)}
 .opt button{min-height:58px;font-size:1.12rem;font-weight:700;line-height:1.15;overflow:hidden}
-.opt.pick button{min-height:50px}.opt.pick.three button{font-size:.98rem;padding:4px 4px;min-height:46px}.opt button.ph{font-style:italic;color:#3d4b43;outline:2px dotted #8a968e;outline-offset:-4px;background:#fff;box-shadow:none}.men .nm.ph{color:#1d5fb4;text-decoration:underline dotted;cursor:pointer}.men .nm.ph small{display:inline;font-weight:500;font-size:.74rem;color:var(--mut);margin-left:6px}.opt button.sq{outline:2px dashed #8a968e;outline-offset:-4px;background:#f3f6f4;box-shadow:none}.opt.pick.five{gap:6px}.opt.pick.five button{font-size:.9rem;line-height:1.1;padding:2px 3px;min-height:38px}
+.opt.pick button{min-height:50px}.opt.pick.three button{font-size:.98rem;padding:4px 4px;min-height:46px}.sheet img.pic{display:block;max-width:100%;max-height:150px;margin:2px auto 10px;border-radius:10px;border:1px solid #c9d2cc}.opt button.nomail{color:#5c6a62;background:#f3f6f4}.opt button.ph{font-style:italic;color:#3d4b43;outline:2px dotted #8a968e;outline-offset:-4px;background:#fff;box-shadow:none}.men .nm.ph{color:#1d5fb4;text-decoration:underline dotted;cursor:pointer}.men .nm.ph small{display:inline;font-weight:500;font-size:.74rem;color:var(--mut);margin-left:6px}.opt button.sq{outline:2px dashed #8a968e;outline-offset:-4px;background:#f3f6f4;box-shadow:none}.opt.pick.five{gap:6px}.opt.pick.five button{font-size:.9rem;line-height:1.1;padding:2px 3px;min-height:38px}
 .opt button small{display:block;font-size:.76rem;font-weight:500;color:var(--mut)}
 .opt button.pri{background:var(--g);color:#fff}.opt button.pri small{color:#dfe}
 .opt button.sel{background:var(--g2);color:#fff}
@@ -105,7 +105,7 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .prow input{width:100%;min-width:0;min-height:46px;padding:6px 8px;border:1.5px solid #9aa79e;border-radius:10px;background:#fff;font-size:1.02rem}
 .prow .pn{color:var(--mut);font-weight:700;font-size:.85rem;text-align:right}
 .prow .px{min-height:44px;padding:0;background:#e7ece8;font-weight:700}
-.prow.hd span{font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase}
+.prow.pm{margin-top:-2px}.prow.pm input{grid-column:2 / span 2;min-height:40px;font-size:.95rem;background:#f7faf8}.prow.hd span{font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}
 .warn{background:#fde2e1;border:1.5px solid var(--red);color:#7a1414;border-radius:10px;padding:8px 10px;font-weight:600;margin:8px 0}
@@ -512,7 +512,8 @@ function csv(m){m=whole(m);
 /* ----- game record carried in the CSV, so an exported match can be imported again ----- */
 function b64e(str){var u=new root.TextEncoder().encode(str),b='';for(var i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);return root.btoa(b);}
 function b64d(str){var b=root.atob(str),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new root.TextDecoder().decode(u);}
-function record(m){return {id:m.id,date:m.date,comp:m.comp||'',venue:m.venue||'',format:m.format,overs:m.overs,ips:m.ips,teams:m.teams,rules:m.rules||{},innings:m.innings,done:!!m.done,result:m.result||'',multi:!!m.multi,toss:m.toss||null};}
+function noMail(teams){return (teams||[]).map(function(t){var c={},k;for(k in t)if(k!=='players')c[k]=t[k];c.players=(t.players||[]).map(function(p){var q={},j;for(j in p)if(j!=='email')q[j]=p[j];return q;});return c;});}
+function record(m){return {id:m.id,date:m.date,comp:m.comp||'',venue:m.venue||'',format:m.format,overs:m.overs,ips:m.ips,teams:noMail(m.teams),rules:m.rules||{},innings:m.innings,done:!!m.done,result:m.result||'',multi:!!m.multi,toss:m.toss||null};}
 function cInt(v,lo,hi,d){v=Math.round(Number(v));if(!isFinite(v))return d;return Math.max(lo,Math.min(hi,v));}
 function cStr(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,max||60);}
 function cPid(v){v=String(v==null?'':v);return /^([AB]\d{1,3}|sub)$/.test(v)?v:null;}
@@ -803,7 +804,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='2.1.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.0.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1017,6 +1018,7 @@ VIEWS.home=function(){
   h+=btn('Import a match<small>or bring one up to date from a match file</small>',function(){filesFirst(importOpen);});
   h+=btn('Match files<small>kept in '+filesWhere()+'</small>',function(){filesSheet();});
   h+=btn('Default rules and settings',function(){ui.rulesFor='default';rulesForm(DB.rules);go('rules');});
+  h+=btn('Photos by email<small>'+(gmailOn()?'one tap, through your Gmail':'through your phone\u2019s Share list')+'</small>',function(){ui.form={gcid:DB.ui.gcid||'',gmail:DB.ui.gmail||''};go('photos');});
   h+=btn('Backup and restore',function(){go('backup');});
   h+=btn('Help',function(){go('help');});
   if(hosted)h+=btn('Check for update<small>Version '+APP_VERSION+' installed</small>',checkUpdate);
@@ -1031,7 +1033,7 @@ VIEWS.teams=function(){
   h+=btn('+ Add a team',function(){editTeam(null);},'pri');
   h+='</div><div class="lbl">Move lists between devices</div><div class="list">';
   h+=btn('Export team lists (CSV)',function(){var L=['team,last_name,first_name'];DB.teams.forEach(function(t){t.players.forEach(function(p){L.push(csvq(t.name)+','+csvq(p.last)+','+csvq(p.first));});});exportSheet('team-lists.csv',L.join('\r\n')+'\r\n','text/csv');});
-  h+='<label class="fld"><span>Import team lists (CSV with columns team, last_name, first_name)</span><input type="file" accept=".csv,text/csv,text/plain" id="timp"></label>';
+  h+='<label class="fld"><span>Import team lists (CSV with columns team, last_name, first_name, and optionally email)</span><input type="file" accept=".csv,text/csv,text/plain" id="timp"></label>';
   h+='</div></div>';
   setTimeout(function(){var f=document.getElementById('timp');if(f)f.onchange=function(){readFile(f,importTeams);};},0);
   return h;};
@@ -1043,41 +1045,51 @@ function csvLine(line){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){
 function readFile(inp,cb){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(String(r.result));};r.readAsText(f);}
 function importTeams(txt){var n=0;txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEach(function(line,i){if(!line.trim())return;
   var c=csvLine(line),t=c[0],nmv;if(i===0&&t.toLowerCase()==='team')return;
-  if(c.length>=3)nmv={last:c[1],first:c[2]};else nmv=splitName(c[1]||'');
+  if(c.length>=3)nmv={last:c[1],first:c[2]};else nmv=splitName(c[1]||'');var em=mailNorm(c[3]||'');
   if(!t||!nmv||!(nmv.last||nmv.first))return;var d=disp(nmv.last,nmv.first);
   var team=DB.teams.filter(function(x){return x.name.toLowerCase()===t.toLowerCase();})[0];if(!team){team={id:uid(),name:t,players:[]};DB.teams.push(team);}
-  if(!team.players.some(function(x){return x.name.toLowerCase()===d.toLowerCase();})){team.players.push(fixPlayer({id:uid(),last:nmv.last,first:nmv.first}));n++;}});
+  if(!team.players.some(function(x){return x.name.toLowerCase()===d.toLowerCase();})){var ip=fixPlayer({id:uid(),last:nmv.last,first:nmv.first});if(em)ip.email=em;team.players.push(ip);n++;}});
   save();toast(n+' players imported');render();}
 /* bulk entry: "Surname, First names; Surname, First names; ..." (a new line also separates players) */
-function parseBulk(txt){var out=[];String(txt||'').split(/[;\r\n]+/).forEach(function(part){var sp=splitName(part.replace(/\s+/g,' '));
-  if(sp){sp.last=sp.last.replace(/^[,\s]+|[,\s]+$/g,'');sp.first=sp.first.replace(/^[,\s]+|[,\s]+$/g,'');if(sp.last||sp.first)out.push(sp);}});return out;}
+/* email addresses: one or more for a player, kept on this phone only */
+var MAIL_RE=/[^\s<>;,"'()]+@[^\s<>;,"'()]+\.[^\s<>;,"'()]+/g;
+function mailList(v){return (String(v||'').match(MAIL_RE)||[]).map(function(x){return x.replace(/[.]+$/,'');});}
+function mailNorm(v){return mailList(v).join(', ');}
+function mailBad(v){return String(v||'').replace(MAIL_RE,'').replace(/[\s,;<>]/g,'')!=='';}
+function parseBulk(txt){var out=[];String(txt||'').split(/[;\r\n]+/).forEach(function(part){var mail=mailNorm(part);part=part.replace(MAIL_RE,' ').replace(/[<>()]/g,' ');
+  var sp=splitName(part.replace(/\s+/g,' '));
+  if(sp){sp.last=sp.last.replace(/^[,\s]+|[,\s]+$/g,'');sp.first=sp.first.replace(/^[,\s]+|[,\s]+$/g,'');if(mail)sp.email=mail;if(sp.last||sp.first)out.push(sp);}});return out;}
 function bulkAdd(){var r=rowsFromForm().filter(function(x){return x.last||x.first;}),seen={},n=0,dup=0;
   r.forEach(function(x){seen[disp(x.last,x.first).toLowerCase()]=1;});
   parseBulk(ui.form.paste).forEach(function(sp){var k=disp(sp.last,sp.first).toLowerCase();if(seen[k]){dup++;return;}seen[k]=1;r.push(sp);n++;});
   if(!n){toast(dup?'Those players are already listed':'Nothing to add');return;}
   r.push({});ui.form.paste='';rowsToForm(r);toast(n+' player'+(n===1?'':'s')+' added'+(dup?', '+dup+' already listed':''));render();}
-function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';});}
-function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim()});return out;}
+function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';ui.form['e'+i]=r.email||'';});}
+function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim(),email:(ui.form['e'+i]||'').trim()});return out;}
 function editTeam(t){ui.st.team=t;ui.form={tname:t?t.name:'',paste:''};
-  var rows=t?t.players.map(function(p){return {id:p.id,last:p.last,first:p.first};}):[];
+  var rows=t?t.players.map(function(p){return {id:p.id,last:p.last,first:p.first,email:p.email||''};}):[];ui.st.mailOn=!!t&&t.players.some(function(p){return !!p.email;});
   var target=t?rows.length+1:11;while(rows.length<target)rows.push({});
   rowsToForm(rows);go('team');}
 VIEWS.team=function(){var t=ui.st.team,i;
   var h=head(t?'Edit team':'New team','teams')+'<div class="page">'+fText('tname','Team name','e.g. Club 2nd XI');
   h+='<div class="box"><div class="lbl">Bulk entry</div><label class="fld"><span>The whole side in one go: Surname, First names; Surname, First names; \u2026 Players are listed in the order you enter them.</span>'+
     '<textarea data-f="paste" style="min-height:96px" autocapitalize="words" autocomplete="off" placeholder="Head, Travis; Smith, Steve; Green, Cameron">'+esc(ui.form.paste||'')+'</textarea></label>'+
-    '<div class="opt one">'+btn('Add these players',bulkAdd)+'</div></div>';
+    '<div class="opt one">'+btn('Add these players',bulkAdd)+'</div><p class="hint" style="margin:6px 0 0">An email address can follow a name, for sending photos: Smith, Tom parent@example.com</p></div>';
+  var mailOn=ui.st.mailOn||(function(){for(var j=0;j<ui.st.n;j++)if(ui.form['e'+j])return true;return false;})();
   h+='<div class="prow hd"><span class="pn"></span><span>Last name</span><span>First name</span><span></span></div>';
   for(i=0;i<ui.st.n;i++){h+='<div class="prow"><span class="pn">'+(i+1)+'</span>'+
     '<input data-f="l'+i+'" value="'+esc(ui.form['l'+i]||'')+'" placeholder="Last name" autocapitalize="words" autocomplete="off">'+
     '<input data-f="f'+i+'" value="'+esc(ui.form['f'+i]||'')+'" placeholder="First name" autocapitalize="words" autocomplete="off">'+
-    (function(k){return '<button class="px" aria-label="Remove row '+(k+1)+'" '+on(function(){var r=rowsFromForm();r.splice(k,1);rowsToForm(r);render();})+'>\u2715</button>';})(i)+'</div>';}
+    (function(k){return '<button class="px" aria-label="Remove row '+(k+1)+'" '+on(function(){var r=rowsFromForm();r.splice(k,1);rowsToForm(r);render();})+'>\u2715</button>';})(i)+'</div>'+
+    (mailOn?'<div class="prow pm"><span class="pn"></span><input data-f="e'+i+'" value="'+esc(ui.form['e'+i]||'')+'" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Email for photos (optional)" aria-label="Email for player '+(i+1)+'"></div>':'');}
+  if(!mailOn)h+='<div class="opt one" style="margin:8px 0 0">'+btn('Add emails for photos<small>a line under each player for an address</small>',function(){ui.st.mailOn=true;render();})+'</div>';
   h+='<div class="opt one" style="margin:8px 0">'+btn('+ Add another player',function(){var r=rowsFromForm();r.push({});rowsToForm(r);render();var el=document.querySelector('[data-f="l'+(r.length-1)+'"]');if(el)el.focus();})+'</div>';
   h+='<div class="opt">'+btn('Save team',function(){var name=(ui.form.tname||'').trim(),rows=rowsFromForm().filter(function(x){return x.last||x.first;});
     if(!name){toast('Give the team a name');return;}
     var seen={},dup=null;rows.forEach(function(x){var k=disp(x.last,x.first).toLowerCase();if(seen[k])dup=disp(x.last,x.first);seen[k]=1;});
     if(dup){toast(dup+' is listed twice');buzz('err');return;}
-    var players=rows.map(function(x){var np=fixPlayer({id:x.id||uid(),last:x.last,first:x.first}),was=t&&t.players.filter(function(q){return q.id===np.id;})[0];if(was&&was.lh)np.lh=true;return np;});
+    var badMail=rows.filter(function(x){return mailBad(x.email);})[0];if(badMail){toast('Check the email for '+disp(badMail.last,badMail.first));buzz('err');return;}
+    var players=rows.map(function(x){var np=fixPlayer({id:x.id||uid(),last:x.last,first:x.first}),was=t&&t.players.filter(function(q){return q.id===np.id;})[0];if(was&&was.lh)np.lh=true;if(mailNorm(x.email))np.email=mailNorm(x.email);return np;});
     if(t){t.name=name;t.players=players;}else DB.teams.push({id:uid(),name:name,players:players});save();toast('Saved');go('teams');},'pri');
   h+=(t?btn('Delete team',function(){confirmSheet('Delete '+esc(t.name)+'? Matches already scored are not affected.','Delete',function(){DB.teams=DB.teams.filter(function(x){return x!==t;});save();go('teams');});},'red'):btn('Cancel',function(){go('teams');}));
   return h+'</div></div>';};
@@ -1113,9 +1125,9 @@ function tossFirst(w,d){w=Number(w);return d==='bowl'?1-w:w;}
 function tossLine(m){return m.toss?esc(m.teams[m.toss.w].name)+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat'):'';}
 function teamName(k){var t=DB.teams.filter(function(x){return x.id===ui.form[k];})[0];return (ui.form[k+'name']||'').trim()||(t?t.name:'');}
 function buildTeam(k,pre){var f=ui.form,t=DB.teams.filter(function(x){return x.id===f[k];})[0],players=[];
-  if(t){t.players.forEach(function(p){if(f[k+'_'+p.id]){var np={name:p.name,last:p.last,first:p.first};if(p.lh)np.lh=true;players.push(np);}});}
+  if(t){t.players.forEach(function(p){if(f[k+'_'+p.id]){var np={name:p.name,last:p.last,first:p.first};if(p.lh)np.lh=true;if(p.email)np.email=p.email;players.push(np);}});}
   else{var typed=parseBulk(f[k+'bulk']),seen={},dup=null;
-    typed.forEach(function(sp){var q=fixPlayer({last:sp.last,first:sp.first}),key=q.name.toLowerCase();if(seen[key])dup=dup||q.name;seen[key]=1;players.push({name:q.name,last:q.last,first:q.first});});
+    typed.forEach(function(sp){var q=fixPlayer({last:sp.last,first:sp.first}),key=q.name.toLowerCase();if(seen[key])dup=dup||q.name;seen[key]=1;var tp={name:q.name,last:q.last,first:q.first};if(sp.email)tp.email=sp.email;players.push(tp);});
     if(dup)return {err:dup+' is listed twice in '+((f[k+'name']||'').trim()||(pre==='A'?'Team 1':'Team 2'))};
     if(!typed.length){var n=Math.max(2,Math.min(99,parseInt(f[k+'n'],10)||11));for(var i=1;i<=n;i++)players.push({name:'Player '+i,last:'Player '+i,first:''});}}
   players.forEach(function(p,i){p.id=pre+(i+1);});
@@ -1339,6 +1351,7 @@ function otherSheet(){var m=cm(),D=curD(),ball=!D.need&&!D.closed&&!D.rain,two=D
   if(two)h+=btn('Swap strike<small>batters at wrong ends</small>',function(){push({t:'swap'},'ok');});
   if(D.segs.length&&!D.closed)h+=btn('Swap bowler<small>'+(D.bowler?'wrong bowler recorded for this over':'wrong bowler recorded for the over just bowled')+'</small>',function(){ui.st.fo={seg:D.segs[D.segs.length-1]};sheet(fixBowlerSheet);});
   if(two)h+=btn('Retire batter\u2026',function(){sheet(retireSheet);});
+  h+=btn('\ud83d\udcf7 Take a photo<small>send it to a player\u2019s email</small>',photoTake);
   return h+'</div><div class="foot">'+btn('Cancel',closeSheet)+'</div>';}
 /* ---------- add a ball that was missed ---------- */
 function missPick(idx,no){var m=cm();ui.st.mp={inn:idx!=null?idx:m.innings.length-1,no:no||0};sheet(missPickSheet);}
@@ -1781,6 +1794,134 @@ function desSave(){var m=cm(),f=ui.form,err=null,picks=[];
     if(ids[0]&&ids[1]){t.db=ids[0];t.df=ids[1];ids.forEach(function(id){var p=playerObj(m,id);if(p&&p.off)p.off=false;});}else{delete t.db;delete t.df;}});
   save();buzz('ok');var iss=desIssues(m,E.summarize(m));
   if(iss.length){desAsk();toast('Saved. The records disagree in '+iss.length+' place'+(iss.length===1?'':'s'));}else{closeSheet();toast('Designations saved');}}
+/* ---------- photos by email: take a photo, pick a player, send it to the address kept with that player ---------- */
+function mailOf(m,p){if(!p)return '';if(p.email)return p.email;var out='';
+  (m?m.teams:[]).forEach(function(t){if(out||t.players.indexOf(p)<0)return;
+    DB.teams.forEach(function(sq){if(out||(t.teamId!=null?sq.id!==t.teamId:sq.name!==t.name))return;sq.players.forEach(function(q){if(!out&&q.name===p.name&&q.email)out=q.email;});});});
+  return out;}
+/* an address set in a match is also kept with the saved team, so the next match has it */
+function setMail(m,p,addr){addr=mailNorm(addr);if(addr)p.email=addr;else delete p.email;
+  (m?m.teams:[]).forEach(function(t){if(t.players.indexOf(p)<0)return;
+    DB.teams.forEach(function(sq){if(t.teamId!=null?sq.id!==t.teamId:sq.name!==t.name)return;sq.players.forEach(function(q){if(q.name===p.name){if(addr)q.email=addr;else delete q.email;}});});});
+  save();}
+var camEl=null;
+function photoTake(){
+  if(!camEl){camEl=document.createElement('input');camEl.type='file';camEl.accept='image/*';camEl.setAttribute('capture','environment');camEl.id='cam';camEl.style.display='none';document.body.appendChild(camEl);
+    camEl.addEventListener('change',function(){var f=camEl.files&&camEl.files[0];if(f)photoLoad(f);});}
+  try{camEl.value='';}catch(e){}camEl.click();}
+/* the photo is scaled to 1600 pixels on its long side, which is plenty for email and quick to send */
+function photoLoad(file){var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1600/Math.max(w,h,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ui.st.pic={data:c.toDataURL('image/jpeg',0.85)};sheet(photoSheet);};
+  img.onerror=function(){URL.revokeObjectURL(url);toast('That photo could not be read');buzz('err');};img.src=url;}
+function photoName(p){return p.first?p.first+' '+p.last:p.name;}
+function photoSheet(){var m=cm(),pic=ui.st.pic;if(!pic||!m)return '<h3>No photo</h3><div class="foot">'+btn('Close',closeSheet)+'</div>';
+  var h='<h3>Who do you want to send the photo to?</h3><img class="pic" alt="The photo you took" src="'+pic.data+'">';
+  m.teams.forEach(function(t){var list=t.players.filter(function(p){return !isPh(p);}),more=squadRest(t);
+    h+='<div class="lbl">'+esc(t.name)+'</div><div class="opt pick'+(list.length+more.length>8?' three':'')+'">';
+    list.forEach(function(p){var a=mailOf(m,p);h+=btn(esc(p.name)+(a?'':'<small>no email yet</small>'),function(){photoPick(p,false);},a?'':'nomail');});
+    more.forEach(function(p){h+=btn(esc(p.name)+(p.email?'':'<small>no email yet</small>'),function(){photoPick(p,true);},'sq'+(p.email?'':' nomail'));});
+    h+='</div>';});
+  return h+'<div class="foot">'+btn('Take it again',photoTake)+btn('Cancel',function(){ui.st.pic=null;closeSheet();})+'</div>';}
+/* saved: a squad member who is not in this match; emailing a photo does not add them to it */
+function photoPick(p,saved){var m=cm(),pic=ui.st.pic;pic.p=p;pic.saved=!!saved;pic.name=photoName(p);pic.addr=saved?(p.email||''):mailOf(m,p);
+  if(pic.addr)sheet(photoConfirmSheet);else{ui.form.pa='';sheet(photoAddrSheet);}}
+function photoAddrSheet(){var pic=ui.st.pic;
+  return '<h3>Email for '+esc(pic.name)+'</h3><p style="font-size:.9rem">For a junior player, a parent\u2019s address. Two addresses can be separated by a comma. It is kept on this phone with the team list, and is left out of match files and reports.</p>'+
+    '<label class="fld"><span>Email address</span><input data-f="pa" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="parent@example.com" value="'+esc(ui.form.pa||'')+'"></label>'+
+    '<div class="opt">'+btn('Save and go on',function(){var a=mailNorm(ui.form.pa);if(!a||mailBad(ui.form.pa)){toast('Check the email address');buzz('err');return;}
+      if(pic.saved){pic.p.email=a;save();}else setMail(cm(),pic.p,a);pic.addr=a;sheet(photoConfirmSheet);},'pri')+btn('Back',function(){sheet(photoSheet);})+'</div>';}
+function photoConfirmSheet(){var pic=ui.st.pic,auto=gmailOn(),h='<h3>Send this photo?</h3><img class="pic" alt="The photo you took" src="'+pic.data+'">'+
+    '<p>To <b>'+esc(pic.name)+'</b><br><span style="word-break:break-all">'+esc(pic.addr)+'</span></p>';
+  if(pic.note)h+='<p class="hint" style="margin:0 0 8px">'+esc(pic.note)+'</p>';
+  if(auto)h+='<div class="opt one">'+btn('Send<small>through your Gmail</small>',photoSend,'pri')+'</div>';
+  else h+='<p style="font-size:.9rem">Your phone\u2019s Share list will open. Choose Gmail: the photo is attached and the subject is filled in. The address is copied, so paste it into To.</p><div class="opt one">'+btn('Share to Gmail',photoShare,'pri')+'</div>';
+  h+='<div class="opt" style="margin-top:8px">'+(pic.p?btn('Change the address',function(){ui.form.pa=pic.addr;sheet(photoAddrSheet);}):'')+(auto?btn('Share instead',photoShare):'')+'</div>';
+  return h+'<div class="foot">'+(cm()&&pic.p?btn('Someone else',function(){sheet(photoSheet);}):'')+btn('Cancel',function(){ui.st.pic=null;closeSheet();})+'</div>';}
+function photoJob(pic){var m=cm(),title=m?m.teams[0].name+' v '+m.teams[1].name:'',day=m&&m.date?fmtDay(m.date):'';
+  return {data:pic.data,name:pic.name,addr:pic.addr,subject:'Photo of '+pic.name+(title?' - '+title:''),file:'Bay13 photo '+pic.name+'.jpg',
+    body:'A photo of '+pic.name+(title?' from '+title:'')+(day?' on '+day:'')+'.\r\n\r\nSent from Bay13, a cricket scoring app.\r\n'};}
+function fmtDay(d){try{var x=new Date(d+'T12:00:00');if(isNaN(x))return d;return x.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
+function dataFile(data,name){var b=atob(data.split(',')[1]||''),n=b.length,u=new Uint8Array(n);while(n--)u[n]=b.charCodeAt(n);
+  try{return new File([u],name,{type:'image/jpeg'});}catch(e){var bl=new Blob([u],{type:'image/jpeg'});bl.name=name;return bl;}}
+/* without the Gmail set-up: hand the photo to Android's Share list, with the address on the clipboard */
+function photoShare(){var pic=ui.st.pic,job=photoJob(pic),file=dataFile(job.data,job.file);
+  var done=function(){ui.st.pic=null;closeSheet();toast('Paste the address into To, then send');};
+  var go2=function(){var ok=false;try{ok=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){}
+    if(!ok){photoByHand(job,file);return;}
+    navigator.share({files:[file],title:job.subject,text:job.body}).then(done,function(e){if(e&&e.name==='AbortError')return;photoByHand(job,file);});};
+  try{navigator.clipboard.writeText(job.addr).then(go2,go2);}catch(e){go2();}}
+/* last resort: save the photo to the phone and open an email with the address filled in, for the photo to be attached by hand */
+function photoByHand(job,file){try{var a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=job.file;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}catch(e){}
+  ui.st.pic=null;closeSheet();toast('Photo saved to this phone. Attach it to the email');
+  setTimeout(function(){location.href='mailto:'+job.addr.replace(/\s+/g,'')+'?subject='+encodeURIComponent(job.subject)+'&body='+encodeURIComponent(job.body);},900);}
+
+/* ---- one-tap sending through the scorer's own Gmail. Needs a Google client ID, entered under Photos by email ---- */
+var GKEY=KEY+'.gtok',GST=KEY+'.gstate',GPEND=KEY+'.gpend',GSCOPE='https://www.googleapis.com/auth/gmail.send';
+function gmailOn(){return hosted&&!!(DB.ui&&DB.ui.gcid&&String(DB.ui.gcid).trim());}
+function gmailHome(){return location.origin+location.pathname.replace(/index\.html$/,'');}
+function gTok(){try{var o=JSON.parse(localStorage.getItem(GKEY)||'null');if(o&&o.t&&o.exp-60000>Date.now())return o;}catch(e){}return null;}
+function gTokClear(){try{localStorage.removeItem(GKEY);}catch(e){}}
+function gmailAuthUrl(state){var q={client_id:String(DB.ui.gcid).trim(),redirect_uri:gmailHome(),response_type:'token',scope:GSCOPE,state:state,include_granted_scopes:'true'};
+  if(DB.ui.gmail&&String(DB.ui.gmail).trim())q.login_hint=String(DB.ui.gmail).trim();
+  return 'https://accounts.google.com/o/oauth2/v2/auth?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');}
+/* go to Google to sign in. A photo that is waiting is kept on the phone for the few seconds that takes, and sent on the way back */
+function gmailSignIn(job){var st='b13'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{localStorage.setItem(GST,st);if(job)localStorage.setItem(GPEND,JSON.stringify({job:job,view:ui.view,cur:DB.cur,at:Date.now()}));else localStorage.removeItem(GPEND);}
+  catch(e){toast('This phone has no room to hold the photo while Google signs you in. Use Share instead');buzz('err');return;}
+  location.assign(gmailAuthUrl(st));}
+/* back from Google: the answer is in the address after the #. It is taken only if it carries the word this phone sent */
+var gmailBack=null;
+function gmailReturn(){var h=location.hash||'';if(!/(^|[#&])(access_token|error)=/.test(h))return;
+  var q={};h.replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)q[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));});
+  var st=null;try{st=localStorage.getItem(GST);localStorage.removeItem(GST);}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(!st||q.state!==st){gmailBack={err:'The answer from Google did not match the request, so it was not used.'};return;}
+  if(q.access_token){var secs=Math.max(60,Math.min(3600,parseInt(q.expires_in,10)||3600));try{localStorage.setItem(GKEY,JSON.stringify({t:q.access_token,exp:Date.now()+secs*1000}));}catch(e){}gmailBack={ok:true};}
+  else gmailBack={err:q.error==='access_denied'?'Google sign-in was cancelled.':'Google did not sign you in ('+(q.error||'no reason given')+').'};}
+function gmailResume(){var back=gmailBack,pend=null;gmailBack=null;
+  try{pend=JSON.parse(localStorage.getItem(GPEND)||'null');localStorage.removeItem(GPEND);}catch(e){}
+  if(!back){return;}
+  if(pend&&pend.job&&Date.now()-pend.at<15*60000){
+    if(pend.view==='score'&&pend.cur&&DB.cur===pend.cur&&cm()){ui.view='score';render();}
+    ui.st.pic={data:pend.job.data,name:pend.job.name,addr:pend.job.addr,job:pend.job};
+    if(back.ok)photoSend();else{ui.st.pic.note=back.err+' The photo has not been sent.';sheet(photoConfirmSheet);}
+    return;}
+  if(back.ok){toast('Signed in to Gmail');if(ui.view==='photos'||ui.view==='home'){ui.form={gcid:DB.ui.gcid||'',gmail:DB.ui.gmail||''};ui.view='photos';render();}}
+  else toast(back.err);}
+function b64utf(s){return btoa(unescape(encodeURIComponent(s)));}
+function mimeWord(s){return /^[\x20-\x7e]*$/.test(s)?s:'=?UTF-8?B?'+b64utf(s)+'?=';}
+function wrap76(s){return s.replace(/(.{76})/g,'$1\r\n').replace(/\r\n$/,'');}
+function photoMime(job){var b='b13_'+Math.random().toString(36).slice(2)+Date.now().toString(36),fn=job.file.replace(/[^A-Za-z0-9 ._-]/g,'_');
+  return ['To: '+mailNorm(job.addr),'Subject: '+mimeWord(job.subject),'MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+b+'"','',
+    '--'+b,'Content-Type: text/plain; charset="UTF-8"','Content-Transfer-Encoding: base64','',wrap76(b64utf(job.body)),
+    '--'+b,'Content-Type: image/jpeg; name="'+fn+'"','Content-Disposition: attachment; filename="'+fn+'"','Content-Transfer-Encoding: base64','',wrap76(job.data.split(',')[1]||''),
+    '--'+b+'--',''].join('\r\n');}
+function photoSend(){var pic=ui.st.pic;if(!pic)return;var job=pic.job||photoJob(pic);pic.job=job;pic.note=null;
+  if(!navigator.onLine){pic.note='There is no connection, so the photo has not been sent.';sheet(photoConfirmSheet);buzz('err');return;}
+  var tok=gTok();if(!tok){gmailSignIn(job);return;}
+  sheet(function(){return '<h3>Sending the photo\u2026</h3><img class="pic" alt="The photo you took" src="'+pic.data+'"><p>To <b>'+esc(pic.name)+'</b></p>';});
+  var fail=function(msg){if(ui.st.pic!==pic)return;pic.note=msg+' The photo has not been sent.';buzz('err');sheet(photoConfirmSheet);};
+  fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',{method:'POST',headers:{'Authorization':'Bearer '+tok.t,'Content-Type':'message/rfc822'},body:photoMime(job)})
+    .then(function(r){if(r.ok){if(ui.st.pic===pic){ui.st.pic=null;closeSheet();}buzz('ok');toast('Photo sent to '+pic.name);return;}
+      return r.text().then(function(t){var why='';try{why=(JSON.parse(t).error||{}).message||'';}catch(e){}
+        if(r.status===401){gTokClear();fail('Gmail asked for the sign-in again. Press Send to sign in.');}
+        else fail('Gmail did not accept it'+(why?': '+why:' (error '+r.status+').'));});})
+    .catch(function(){fail('Gmail could not be reached.');});}
+VIEWS.photos=function(){var on=gmailOn(),tok=gTok(),h=head('Photos by email')+'<div class="page">'+
+  '<p>Take a photo from <b>Other</b> on the scoring screen, or from Menu \u2192 Team lists. Bay13 then asks who to send it to, with the players of both squads, and sends it to the email address kept with that player. In junior cricket that would be a parent\u2019s address.</p>'+
+  '<div class="box"><div class="lbl">How photos are sent now</div><p style="margin:0">'+(on?'With one tap, through your own Gmail. '+(tok?'Signed in until '+new Date(tok.exp).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Google will ask you to sign in when you send the first photo.')
+    :(hosted?'Through your phone\u2019s Share list: choose Gmail and paste the address, which Bay13 copies for you. The set-up below makes it one tap.':'Through your phone\u2019s Share list. One-tap sending needs Bay13 opened from its web address.'))+'</p></div>'+
+  '<div class="box"><div class="lbl">One-tap sending through your Gmail</div>'+fText('gcid','Google client ID','\u2026apps.googleusercontent.com')+fText('gmail','Your Gmail address (optional, skips Google\u2019s account list)','you@gmail.com')+
+    '<p class="hint" style="margin:4px 0 8px">Redirect address to give Google: <b style="word-break:break-all">'+esc(hosted?gmailHome():'(open Bay13 from its web address to see it)')+'</b></p><div class="opt">'+
+    btn('Save',function(){DB.ui.gcid=(ui.form.gcid||'').trim();DB.ui.gmail=(ui.form.gmail||'').trim();if(!DB.ui.gcid)gTokClear();save();toast('Saved');render();},'pri')+
+    (on?(tok?btn('Sign out of Gmail',function(){gTokClear();toast('Signed out');render();}):btn('Sign in to Gmail now',function(){if(!navigator.onLine){toast('No connection');return;}gmailSignIn(null);})):'')+'</div></div>'+
+  '<h2>Setting up one-tap sending, once</h2><p>This takes about fifteen minutes on a computer, signed in to the Google account whose Gmail will send the photos.</p>'+
+  '<p>1. Open <b>console.cloud.google.com</b> and create a project.<br>2. Enable the <b>Gmail API</b> for that project.<br>3. Under <b>Google Auth Platform</b>, give the app a name, choose <b>External</b> as the audience, and add your own Gmail address as a <b>test user</b>.<br>'+
+    '4. Under <b>Clients</b>, create a client of type <b>Web application</b>, and add the redirect address shown above as an authorised redirect URI, exactly as written.<br>5. Copy the <b>client ID</b> into the box above and press Save.</p>'+
+  '<p>While the Google project is in testing, Google shows a warning page before the first photo and asks you to approve again every seven days. Bay13 asks only for permission to send email, and cannot read your mail.</p>'+
+  '<h2>What is kept</h2><p>Email addresses stay on this phone, with the team lists. They are left out of match files, match reports and team-list files, and are included only in a backup file. A photo is not kept by Bay13 once it has been sent or cancelled; a sent photo is in your Gmail Sent folder.</p></div>';
+  return h;};
 /* ---------- TBC: a stand-in batter or bowler, to be named later ---------- */
 var PH_RE=/^TBC \d+$/;
 function isPh(p){return !!p&&PH_RE.test(p.name||'');}
@@ -1811,7 +1952,7 @@ function phSet(phId,toId){var m=cm(),all=m.innings.concat(m.after||[]),keep=all.
   var was=ph.name;save();buzz('ok');closeSheet();toast(was+' is now '+to.name);}
 /* saved-squad players who are not in this match yet, and adding one of them to it */
 function squadRest(t){var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];return sq?sq.players.filter(function(p){return !t.players.some(function(q){return q.name===p.name;});}):[];}
-function squadAdd(t,pre,p){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh)np.lh=true;t.players.push(np);return np;}
+function squadAdd(t,pre,p){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh)np.lh=true;if(p.email)np.email=p.email;t.players.push(np);return np;}
 function fixBatterSheet(){var m=cm(),D=curD(),f=ui.st.fb,h;
   if(!f.a){h='<h3>Which batter was recorded wrongly?</h3><div class="opt">';
     D.batOrder.forEach(function(id){var b=D.bat[id];h+=btn(nm(m,id)+'<small>'+b.runs+' ('+b.balls+')</small>',function(){f.a=id;render();});});
@@ -1867,13 +2008,15 @@ function fixFielderSheet(){var m=cm(),S=E.summarize(m),f=ui.st.ff,outs=fieldOuts
 function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'B':'A',h='<h3>Team lists</h3><div class="opt">'+
     btn(esc(m.teams[0].name),function(){tl.team=0;tl.edit=null;render();},tl.team===0?'sel':'')+btn(esc(m.teams[1].name),function(){tl.team=1;tl.edit=null;render();},tl.team===1?'sel':'')+'</div>';
   var active=t.players.filter(function(p){return !p.off;}).length;
+  if(!tl.bulk)h+='<div class="opt one" style="margin-bottom:8px">'+btn('\ud83d\udcf7 Take a photo<small>and send it to a player\u2019s email</small>',photoTake)+'</div>';
   if(tl.bulk)h+='<div class="box"><div class="lbl">Replace names in bulk \u2013 '+esc(t.name)+'</div><label class="fld"><span>Surname, First names; Surname, First names; \u2026 The first name replaces the first player listed below, the second the second, and so on. Extra names are added as new players; players left over keep their names.</span>'+
       '<textarea data-f="tlbulk" style="min-height:96px" autocapitalize="words" autocomplete="off" placeholder="Head, Travis; Smith, Steve; Green, Cameron">'+esc(ui.form.tlbulk||'')+'</textarea></label>'+
       '<div class="opt">'+btn('Cancel',function(){tl.bulk=false;render();})+btn('Replace names',function(){bulkRename(t,pre);},'pri')+'</div></div>';
   else h+='<div class="opt one">'+btn('Replace names in bulk<small>type the whole side in one go</small>',function(){tl.bulk=true;tl.edit=null;render();})+'</div>';
   t.players.forEach(function(p){
-    if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(l||f){p.last=l;p.first=f;fixPlayer(p);save();}tl.edit=null;render();},'')+'</div>';}
-    else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+btn('Rename',function(){tl.edit=p.id;ui.form.pl=p.last;ui.form.pf=p.first;render();})+
+    if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(mailBad(ui.form.pe)){toast('Check the email address');buzz('err');return;}if(l||f){p.last=l;p.first=f;fixPlayer(p);}setMail(m,p,ui.form.pe);tl.edit=null;render();},'')+'</div>'+
+      '<div class="rowbtn"><input style="flex:1;min-width:0;min-height:42px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pe" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Email for photos (optional)" value="'+esc(ui.form.pe||'')+'"></div>';}
+    else h+='<div class="rowbtn"><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(mailOf(m,p)?' <small title="Has an email address" style="color:var(--mut)">\u2709</small>':'')+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+btn('Rename',function(){tl.edit=p.id;ui.form.pl=p.last;ui.form.pf=p.first;ui.form.pe=mailOf(m,p);render();})+
       (isPh(p)?btn('Who is this?',function(){phAsk(p.id);},'pri'):btn(p.off?'Bring in':'Take out',function(){p.off=!p.off;save();render();}))+'</div>';});
   h+='<div class="lbl">Add a player (substitute or late arrival)</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.addl||'')+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.addf||'')+'">'+
     btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
@@ -1884,13 +2027,13 @@ function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'
 /* in a match: put a typed list of names onto the players in list order (ids, and so the scoring, are untouched) */
 function bulkRename(t,pre){var names=parseBulk(ui.form.tlbulk),seen={},dup=null,final=[];
   if(!names.length){toast('Enter the names first');return;}
-  names=names.map(function(sp){return fixPlayer({last:sp.last,first:sp.first});});
+  names=names.map(function(sp){var q=fixPlayer({last:sp.last,first:sp.first});if(sp.email)q.email=sp.email;return q;});
   t.players.forEach(function(p,i){final.push(i<names.length?names[i].name:p.name);});for(var i=t.players.length;i<names.length;i++)final.push(names[i].name);
   final.forEach(function(n){var k=n.toLowerCase();if(seen[k])dup=dup||n;seen[k]=1;});
   if(dup){toast(dup+' would be listed twice');buzz('err');return;}
   var ren=0,add=0;names.forEach(function(q,i){var p=t.players[i];
-    if(p){if(p.last!==q.last||p.first!==q.first)ren++;p.last=q.last;p.first=q.first;fixPlayer(p);}
-    else{t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:q.last,first:q.first}));add++;}});
+    if(p){if(p.last!==q.last||p.first!==q.first)ren++;p.last=q.last;p.first=q.first;fixPlayer(p);if(q.email)p.email=q.email;}
+    else{t.seq=(t.seq||t.players.length)+1;var bp=fixPlayer({id:pre+t.seq,last:q.last,first:q.first});if(q.email)bp.email=q.email;t.players.push(bp);add++;}});
   save();ui.form.tlbulk='';ui.st.tl.bulk=false;toast(ren+' name'+(ren===1?'':'s')+' replaced'+(add?', '+add+' player'+(add===1?'':'s')+' added':''));render();}
 function limitSheet(){var D=curD();
   function apply(later){var n=parseInt(ui.form.lim,10);if(!(n>0)){toast('Enter the new number of overs');return;}
@@ -2635,6 +2778,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<h2>The toss, and starting part-way through</h2><p>New match records who won the toss and whether they chose to bat or bowl, and sets who bats first from it. It can be corrected later under Menu, Match details and rules.</p><p>To pick up a match already under way, press <b>Start part-way through</b> where the opening batter is chosen. Enter the score as it stands, and as many batters and bowlers as you want, from a scorecard or the scoreboard. The app checks that the figures agree, then you score on ball by ball. The export has one <b>carried_in</b> row for everything before that point. A finished earlier innings can be carried in the same way and then closed from the Menu.</p><p>To fill in the overs before you started, choose <b>Backfill missed overs</b> from the Menu. If there is more than one gap, the app asks which overs you want. You begin with the opening batters; the score you started from and everything scored since come back when you reach that point or press Finish. If the backfilled overs do not agree with the figures you started with, the starting figures stand and the scorecard shows any difference in the score. Anything you left blank at the start is taken from the backfilled balls.</p>'+
   '<h2>Catching up after time away</h2><p>If you stop scoring for a while, press Menu, then <b>Catch up</b>. Enter the score, wickets and overs as they are now, update the batters who are in, and mark any who got out. Scoring carries on from there and the overs in between stay blank; the export has one <b>catch_up</b> row for them. To fill them in later, choose <b>Backfill missed overs</b> from the Menu: the screen goes back to where you stopped, you enter the missed balls, and the later scoring returns when you reach the catch-up point or press Finish. If the backfilled overs do not reach the same score, the catch-up figures stand and the scorecard shows the difference.</p>'+
   '<h2>Catching up from a file</h2><p>If you import a match file for a match that is already on this phone, choose <b>Add as a catch-up</b>. The match moves to the score in the file and every ball you have scored stays. The overs in between stay blank, and you can fill them in with <b>Backfill missed overs</b>, even if that innings has since ended. If the file has gone on to a new innings, that innings comes in as well. The app says so first if your scoring and the file disagree, and adds nothing if this phone is already ahead.</p><p>To have an AI chat such as Claude write that file, press <b>Copy a catch-up prompt</b> in the Menu and paste it into the chat. It describes the match and where your scoring is up to, and asks for the score as it is now. Import the file it gives you, or paste its text under Import a match. Anything it leaves out is worked out when you backfill the overs.</p>'+
+  '<h2>Photos by email</h2><p>Each player can have an email address, such as a parent\u2019s address in junior cricket. Add it on a saved team\u2019s page with <b>Add emails for photos</b>, after a name in a pasted list (Smith, Tom parent@example.com), or under Menu \u2192 Team lists with <b>Rename</b>. Two addresses can be separated by a comma.</p><p>To send a photo, press <b>Take a photo</b> under <b>Other</b> on the scoring screen or at the top of Menu \u2192 Team lists. After the photo, the app shows the players of both squads and asks who to send it to. Tap the player, check the address, and send. A player with no address yet can be given one on the spot.</p><p><b>Photos by email</b> on the Home screen sets how photos are sent. Without any set-up, the phone\u2019s Share list opens: choose Gmail, and paste the address, which the app has copied. With a Google client ID entered there, one tap sends the photo through your own Gmail; that page lists the steps. Sending needs a connection.</p><p>Email addresses stay on this phone. They are left out of match files, match reports and team-list files, and are included only in a backup file. Photos are not kept by the app.</p>'+
   '<h2>After the match</h2><p>Finish the match, then <b>Export match CSV</b>. The file has one row per delivery with the match details on every row, ready to stack with other matches. A few rows at the end, marked <b>app_data</b>, hold the game record; leave them out of any statistics.</p><p><b>Export match report</b> makes a single page with the scorecards, sessions and breaks. It opens in any browser, on any phone or computer, and prints or saves as a PDF from the browser\u2019s menu.</p><p><b>Import a match</b> on the Home screen reads one of these CSV files back in (each row also carries a <b>time</b> column: when the ball was entered, or when a break began), so a match can be moved to another phone or restored later.</p><p><b>Match files</b> on the Home screen asks where you want to keep these files. Choose a folder and everything you save goes there, and Import a match lists the match files in it. Android does not allow the Downloads folder itself, but a folder inside it is fine. Chrome may ask you to allow the folder again after Bay13 has been closed. Without a folder, files go to Downloads.</p>'+
   '<h2>Working without a connection</h2><p>Open the app once from its web address while online, then choose <b>Install app</b> or <b>Add to Home screen</b> from Chrome\u2019s menu. After that it opens from its own icon and runs with no connection. The Home screen shows \u201cReady to use with no connection\u201d when the phone has its own copy, and \u201cSaving to this phone\u201d when Chrome is storing your matches.</p><p>To update, press <b>Check for update</b> on the Home screen or in the match Menu while online. The app fetches the latest version and restarts on it; a match in progress carries on where it was. The version number is at the foot of the Home screen. Its first figure changes with a major change to the app, the second with a new feature and the third with a correction.</p><p><b>Backup and restore</b> on the Home screen saves everything on the phone to one file. Clearing Chrome\u2019s site data would erase the app\u2019s records, so save a backup from time to time.</p>'+
   '</div>';};
@@ -2648,7 +2792,9 @@ try{history.pushState({cs:1},'');window.addEventListener('popstate',function(){
   else if(ui.view==='team'){go('teams');}
   else go('home');
   try{history.pushState({cs:1},'');}catch(e){}});}catch(e){}
-load();filesLoad();
+load();filesLoad();try{gmailReturn();}catch(e){}
+/* an answer that arrives without a fresh load is treated the same way, so a token never stays in the address */
+window.addEventListener('hashchange',function(){try{if(/(^|[#&])(access_token|error)=/.test(location.hash||'')){gmailReturn();gmailResume();}}catch(e){}});
 /* size the screen to the area the phone reports as visible, so nothing is left to scroll and the scoring buttons take up the slack */
 function fitApp(){try{var vv=window.visualViewport,h=Math.floor(vv&&vv.height?vv.height:window.innerHeight);if(h>200)document.documentElement.style.setProperty('--appH',h+'px');
   if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}catch(e){}}
@@ -2662,6 +2808,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 if(DB.cur&&cm()&&!cm().done){ui.view='score';}
 render();
 try{if(sessionStorage.getItem('bay13.updated')){sessionStorage.removeItem('bay13.updated');setTimeout(function(){toast('Updated to Version '+APP_VERSION);},400);}}catch(e){}if(ui.view==='score')keepAwake();
+try{gmailResume();}catch(e){}
 window.__cs={DB:function(){return DB;},render:render};
 })();
 </script>
