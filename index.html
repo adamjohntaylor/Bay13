@@ -131,60 +131,60 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 #boom .cap b{font-size:min(17vh,34vw)}#boom .cap span{font-size:min(6vh,12vw);letter-spacing:.06em}
 .umpire{--d:0s;overflow:visible}.umpire.late{--d:1.3s}
 .u-all,.u-head,.u-face,.u-eyes,.u-call,.u-armL,.u-armR,.u-foreL,.u-foreR,.u-sweepS,.u-sweepH,.u-sweepHi,.u-sweepF,.u-thigh,.u-shin,.u-fingers,.u-fx,.u-fx path,.u-fx g{transform-box:view-box}
-.u-all{transform-origin:100px 238px}.u-head{transform-origin:100px 64px}
-.u-armL{transform-origin:70px 86px;transform:rotate(7deg)}.u-armR{transform-origin:130px 86px;transform:rotate(-7deg)}
-.u-foreL{transform-origin:70px 116px}.u-foreR{transform-origin:130px 116px}
-.u-thigh{transform-origin:112px 153px}.u-shin{transform-origin:112px 195px}
-.u-eyes{transform-origin:100px 49.5px;animation:uBlink 2.8s linear calc(var(--d) + .9s) infinite}
-@keyframes uBlink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
-.u-call{opacity:0;transform-origin:100px 60px}.u-fx{opacity:0}
-.six .u-armL{transform:rotate(172deg);animation:u6L .62s cubic-bezier(.25,1.5,.45,1) calc(var(--d) + .1s) both}
-.six .u-armR{transform:rotate(-172deg);animation:u6R .62s cubic-bezier(.25,1.5,.45,1) calc(var(--d) + .1s) both}
-@keyframes u6L{from{transform:rotate(7deg)}to{transform:rotate(172deg)}}@keyframes u6R{from{transform:rotate(-7deg)}to{transform:rotate(-172deg)}}
-.six .u-foreL{transform:rotate(-5deg);animation:uFwL .7s ease-out calc(var(--d) + .1s) both}.six .u-foreR,.bye .u-foreR{transform:rotate(5deg);animation:uFwR .7s ease-out calc(var(--d) + .1s) both}
-@keyframes uFwL{0%{transform:rotate(0deg)}40%{transform:rotate(-28deg)}100%{transform:rotate(-5deg)}}@keyframes uFwR{0%{transform:rotate(0deg)}40%{transform:rotate(28deg)}100%{transform:rotate(5deg)}}
-.six .u-all{transform:translateY(-4px);animation:u6Up .6s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .12s) both,u6Bob .5s ease-in-out calc(var(--d) + .85s) infinite alternate}
-@keyframes u6Up{from{transform:translateY(0)}to{transform:translateY(-6px)}}@keyframes u6Bob{from{transform:translateY(-6px)}to{transform:translateY(-1px)}}
-.six .u-face,.bye .u-face{transform:translateY(-1.6px);animation:uLookUp .4s ease-out calc(var(--d) + .2s) both}@keyframes uLookUp{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
-.six .u-fx{opacity:1}.six .u-fx path{stroke-dasharray:13;stroke-dashoffset:13;animation:uRay .8s ease-out calc(var(--d) + .68s) infinite}
-@keyframes uRay{0%{stroke-dashoffset:13;opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-13;opacity:0}}
-.u-sweepS{transform-origin:130px 88px}.u-sweepHi{transform-origin:188px 87.5px}.u-sweepF{transform-origin:190px 87.5px;opacity:0}
-.four .u-sweepS{transform:scaleX(-.92);animation:u4S .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4S{from{transform:scaleX(1)}to{transform:scaleX(-.92)}}
-.four .u-sweepH{transform:translateX(-111.4px);animation:u4H .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4H{from{transform:translateX(0)}to{transform:translateX(-111.4px)}}
-.four .u-sweepHi{transform:scaleX(-1);animation:u4F .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4F{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
-.four .u-sweepF{animation:u4B .44s ease-in-out calc(var(--d) + .12s) 5 both}@keyframes u4B{0%,28%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}72%,100%{opacity:0;transform:scale(.8)}}
-.four .u-all{transform:rotate(-1.8deg);animation:u4Tw .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4Tw{from{transform:rotate(1.4deg)}to{transform:rotate(-1.8deg)}}
-.four .u-face{transform:translateX(-2.4px);animation:u4Lk .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4Lk{from{transform:translateX(2.2px)}to{transform:translateX(-2.4px)}}
-.four .u-armL{transform:rotate(13deg);animation:u4L .44s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4L{from{transform:rotate(3deg)}to{transform:rotate(13deg)}}
-.four .u-fx{opacity:1}.four .u-fx path{stroke-dasharray:55 300;stroke-dashoffset:56;opacity:0;animation:u4Sw .44s ease-in-out calc(var(--d) + .12s) 5 alternate}@keyframes u4Sw{0%{stroke-dashoffset:56;opacity:0}50%{opacity:.85}100%{stroke-dashoffset:-135;opacity:0}}
-.wide .u-armL{transform:rotate(90deg);animation:uWL .5s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .1s) both,uWLh .55s ease-in-out calc(var(--d) + .8s) infinite alternate}
-.wide .u-armR,.noball .u-armR{transform:rotate(-90deg);animation:uWR .5s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .1s) both,uWRh .55s ease-in-out calc(var(--d) + .8s) infinite alternate}
-@keyframes uWL{from{transform:rotate(7deg)}to{transform:rotate(90deg)}}@keyframes uWR{from{transform:rotate(-7deg)}to{transform:rotate(-90deg)}}
-@keyframes uWLh{from{transform:rotate(90deg)}to{transform:rotate(86.5deg)}}@keyframes uWRh{from{transform:rotate(-90deg)}to{transform:rotate(-86.5deg)}}
-.wide .u-foreL{animation:uWfL .62s ease-out calc(var(--d) + .1s) both}.wide .u-foreR,.noball .u-foreR{animation:uWfR .62s ease-out calc(var(--d) + .1s) both}
-@keyframes uWfL{0%{transform:rotate(0deg)}42%{transform:rotate(-34deg)}100%{transform:rotate(0deg)}}@keyframes uWfR{0%{transform:rotate(0deg)}42%{transform:rotate(34deg)}100%{transform:rotate(0deg)}}
-.wide .u-all,.noball .u-all{animation:uChest .55s ease-in-out calc(var(--d) + .8s) infinite alternate}@keyframes uChest{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
-.wide .u-fx{opacity:1}.wide .u-fx .fl{opacity:0;animation:uChL .7s ease-out calc(var(--d) + .6s) infinite}.wide .u-fx .fr{opacity:0;animation:uChR .7s ease-out calc(var(--d) + .6s) infinite}
-@keyframes uChL{0%{opacity:0;transform:translateX(5px)}35%{opacity:1}100%{opacity:0;transform:translateX(-9px)}}@keyframes uChR{0%{opacity:0;transform:translateX(-5px)}35%{opacity:1}100%{opacity:0;transform:translateX(9px)}}
-.noball .u-head{animation:uNbH 1.5s ease-in-out calc(var(--d) + .3s) both}@keyframes uNbH{0%,100%{transform:rotate(0deg)}14%,72%{transform:rotate(-5deg)}}
-.noball .u-call{animation:uCall 1.5s ease-in-out calc(var(--d) + .3s) both}@keyframes uCall{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.12)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.5)}}
+.u-all{transform-origin:100px 236px}.u-head{transform-origin:100px 79px}
+.u-armL{transform-origin:80px 86px;transform:rotate(5deg)}.u-armR{transform-origin:120px 86px;transform:rotate(-5deg)}
+.u-foreL{transform-origin:80px 120.5px;transform:rotate(-5deg)}.u-foreR{transform-origin:120px 120.5px;transform:rotate(5deg)}
+.u-thigh{transform-origin:109px 146px}.u-shin{transform-origin:109px 190px}
+.u-eyes{transform-origin:100px 63.3px;animation:uBlink 3.1s linear calc(var(--d) + 1s) infinite}
+@keyframes uBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.15)}}
+.u-call{opacity:0;transform-origin:100px 70.9px}.u-fx{opacity:0}
+.six .u-armL{transform:rotate(172deg);animation:u6L .66s cubic-bezier(.3,1.32,.5,1) calc(var(--d) + .1s) both}
+.six .u-armR{transform:rotate(-172deg);animation:u6R .66s cubic-bezier(.3,1.32,.5,1) calc(var(--d) + .1s) both}
+@keyframes u6L{from{transform:rotate(5deg)}to{transform:rotate(172deg)}}@keyframes u6R{from{transform:rotate(-5deg)}to{transform:rotate(-172deg)}}
+.six .u-foreL{transform:rotate(-4deg);animation:uFwL .74s ease-out calc(var(--d) + .1s) both}.six .u-foreR,.bye .u-foreR{transform:rotate(4deg);animation:uFwR .74s ease-out calc(var(--d) + .1s) both}
+@keyframes uFwL{0%{transform:rotate(-5deg)}40%{transform:rotate(-30deg)}100%{transform:rotate(-4deg)}}@keyframes uFwR{0%{transform:rotate(5deg)}40%{transform:rotate(30deg)}100%{transform:rotate(4deg)}}
+.six .u-all{transform:translateY(-2px);animation:u6Up .6s cubic-bezier(.3,1.4,.5,1) calc(var(--d) + .12s) both,u6Bob .7s ease-in-out calc(var(--d) + .9s) infinite alternate}
+@keyframes u6Up{from{transform:translateY(0)}to{transform:translateY(-3px)}}@keyframes u6Bob{from{transform:translateY(-3px)}to{transform:translateY(-.5px)}}
+.six .u-face,.bye .u-face{transform:translateY(-.7px);animation:uLookUp .4s ease-out calc(var(--d) + .2s) both}@keyframes uLookUp{from{transform:translateY(0)}to{transform:translateY(-.7px)}}
+.six .u-fx{opacity:1}.six .u-fx path{stroke-dasharray:10;stroke-dashoffset:10;animation:uRay .85s ease-out calc(var(--d) + .72s) infinite}
+@keyframes uRay{0%{stroke-dashoffset:10;opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-10;opacity:0}}
+.u-sweepS{transform-origin:120px 86px}.u-sweepHi{transform-origin:183.5px 86px}.u-sweepF{transform-origin:187px 86px;opacity:0}
+.four .u-sweepS{transform:scaleX(-.62);animation:u4S .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4S{from{transform:scaleX(1)}to{transform:scaleX(-.62)}}
+.four .u-sweepH{transform:translateX(-102.9px);animation:u4H .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4H{from{transform:translateX(0)}to{transform:translateX(-102.9px)}}
+.four .u-sweepHi{transform:scaleX(-1);animation:u4F .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4F{0%{transform:scaleX(1)}50%{transform:scaleX(1)}72%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+.four .u-sweepF{animation:u4B .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4B{0%,48%{opacity:0;transform:scale(.85)}61%{opacity:1;transform:scale(1.25)}74%,100%{opacity:0;transform:scale(.85)}}
+.four .u-all{transform:rotate(-1.2deg);animation:u4Tw .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4Tw{from{transform:rotate(1deg)}to{transform:rotate(-1.2deg)}}
+.four .u-face{transform:translateX(-1.1px);animation:u4Lk .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4Lk{from{transform:translateX(1.1px)}to{transform:translateX(-1.1px)}}
+.four .u-armL{transform:rotate(9deg);animation:u4L .46s ease-in-out calc(var(--d) + .12s) 5 alternate both}@keyframes u4L{from{transform:rotate(3deg)}to{transform:rotate(9deg)}}
+.four .u-fx{opacity:1}.four .u-fx path{stroke-dasharray:50 300;stroke-dashoffset:51;opacity:0;animation:u4Sw .46s ease-in-out calc(var(--d) + .12s) 5 alternate}@keyframes u4Sw{0%{stroke-dashoffset:51;opacity:0}50%{opacity:.8}100%{stroke-dashoffset:-125;opacity:0}}
+.wide .u-armL{transform:rotate(90deg);animation:uWL .55s cubic-bezier(.3,1.32,.5,1) calc(var(--d) + .1s) both,uWLh .7s ease-in-out calc(var(--d) + .85s) infinite alternate}
+.wide .u-armR,.noball .u-armR{transform:rotate(-90deg);animation:uWR .55s cubic-bezier(.3,1.32,.5,1) calc(var(--d) + .1s) both,uWRh .7s ease-in-out calc(var(--d) + .85s) infinite alternate}
+@keyframes uWL{from{transform:rotate(5deg)}to{transform:rotate(90deg)}}@keyframes uWR{from{transform:rotate(-5deg)}to{transform:rotate(-90deg)}}
+@keyframes uWLh{from{transform:rotate(90deg)}to{transform:rotate(87.5deg)}}@keyframes uWRh{from{transform:rotate(-90deg)}to{transform:rotate(-87.5deg)}}
+.wide .u-foreL{transform:rotate(0deg);animation:uWfL .66s ease-out calc(var(--d) + .1s) both}.wide .u-foreR,.noball .u-foreR{transform:rotate(0deg);animation:uWfR .66s ease-out calc(var(--d) + .1s) both}
+@keyframes uWfL{0%{transform:rotate(-5deg)}42%{transform:rotate(-26deg)}100%{transform:rotate(0deg)}}@keyframes uWfR{0%{transform:rotate(5deg)}42%{transform:rotate(26deg)}100%{transform:rotate(0deg)}}
+.wide .u-all,.noball .u-all{animation:uChest .7s ease-in-out calc(var(--d) + .85s) infinite alternate}@keyframes uChest{from{transform:translateY(0)}to{transform:translateY(-1.4px)}}
+.wide .u-fx{opacity:1}.wide .u-fx .fl{opacity:0;animation:uChL .8s ease-out calc(var(--d) + .65s) infinite}.wide .u-fx .fr{opacity:0;animation:uChR .8s ease-out calc(var(--d) + .65s) infinite}
+@keyframes uChL{0%{opacity:0;transform:translateX(5px)}35%{opacity:1}100%{opacity:0;transform:translateX(-8px)}}@keyframes uChR{0%{opacity:0;transform:translateX(-5px)}35%{opacity:1}100%{opacity:0;transform:translateX(8px)}}
+.noball .u-head{animation:uNbH 1.5s ease-in-out calc(var(--d) + .3s) both}@keyframes uNbH{0%,100%{transform:rotate(0deg)}14%,72%{transform:rotate(-4deg)}}
+.noball .u-call{animation:uCall 1.5s ease-in-out calc(var(--d) + .3s) both}@keyframes uCall{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.5)}}
 .noball .u-smile{animation:uSmile 1.5s ease-in-out calc(var(--d) + .3s) both}@keyframes uSmile{0%,100%{opacity:1}12%,72%{opacity:0}}
-.noball .u-fx{opacity:1}.noball .u-fx path{stroke-dasharray:11;stroke-dashoffset:11;opacity:0;animation:uShout .42s ease-out calc(var(--d) + .42s) 3}@keyframes uShout{0%{opacity:0;stroke-dashoffset:11}40%{opacity:1}100%{opacity:0;stroke-dashoffset:-11}}
-.bye .u-armR{transform:rotate(-168deg);animation:uBR .6s cubic-bezier(.3,1.45,.5,1) calc(var(--d) + .1s) both,uBRh .6s ease-in-out calc(var(--d) + .85s) infinite alternate}
-@keyframes uBR{from{transform:rotate(-7deg)}to{transform:rotate(-168deg)}}@keyframes uBRh{from{transform:rotate(-168deg)}to{transform:rotate(-163deg)}}
-.bye .u-armR .u-fingers{transform:scale(1.38,1.15);animation:uSpread .3s cubic-bezier(.3,1.8,.5,1) calc(var(--d) + .55s) both}@keyframes uSpread{from{transform:scale(1,1)}to{transform:scale(1.38,1.15)}}
-.bye .u-all{transform:rotate(1.4deg);animation:uLean .5s ease-out calc(var(--d) + .15s) both}@keyframes uLean{from{transform:rotate(0deg)}to{transform:rotate(1.4deg)}}
-.bye .u-armL{transform:rotate(13deg);animation:uBL .5s ease-out calc(var(--d) + .15s) both}@keyframes uBL{from{transform:rotate(7deg)}to{transform:rotate(13deg)}}
-.legbye .u-thigh{transform:rotate(-92deg);animation:uTh .42s cubic-bezier(.3,1.3,.5,1) calc(var(--d) + .1s) both}@keyframes uTh{from{transform:rotate(0deg)}to{transform:rotate(-92deg)}}
-.legbye .u-shin{transform:rotate(88deg);animation:uShn .42s ease-out calc(var(--d) + .1s) both}@keyframes uShn{from{transform:rotate(0deg)}to{transform:rotate(88deg)}}
-.legbye .u-armR{transform:rotate(-45deg);animation:uLbU .4s ease-out calc(var(--d) + .1s) both,uLbA .34s ease-in-out calc(var(--d) + .5s) infinite alternate}
-@keyframes uLbU{from{transform:rotate(-7deg)}to{transform:rotate(-55deg)}}@keyframes uLbA{from{transform:rotate(-55deg)}to{transform:rotate(-45deg)}}
-.legbye .u-foreR{transform:rotate(50deg);animation:uLbFu .4s ease-out calc(var(--d) + .1s) both,uLbF .34s ease-in-out calc(var(--d) + .5s) infinite alternate}
-@keyframes uLbFu{from{transform:rotate(0deg)}to{transform:rotate(75deg)}}@keyframes uLbF{from{transform:rotate(75deg)}to{transform:rotate(50deg)}}
-.legbye .u-armL{transform:rotate(26deg);animation:uLbL .45s cubic-bezier(.3,1.4,.5,1) calc(var(--d) + .1s) both}@keyframes uLbL{from{transform:rotate(7deg)}to{transform:rotate(26deg)}}
-.legbye .u-all{transform:rotate(-2.2deg);animation:uLbLean .45s ease-out calc(var(--d) + .1s) both}@keyframes uLbLean{from{transform:rotate(0deg)}to{transform:rotate(-2.2deg)}}
-.legbye .u-face{transform:translate(2px,1.6px);animation:uLbLook .4s ease-out calc(var(--d) + .2s) both}@keyframes uLbLook{from{transform:translate(0,0)}to{transform:translate(2px,1.6px)}}
-.legbye .u-fx{opacity:1}.legbye .u-fx path{opacity:0;animation:uTapFx .68s linear calc(var(--d) + .5s) infinite}@keyframes uTapFx{0%,44%{opacity:0}52%{opacity:1}72%,100%{opacity:0}}
+.noball .u-fx{opacity:1}.noball .u-fx path{stroke-dasharray:8;stroke-dashoffset:8;opacity:0;animation:uShout .42s ease-out calc(var(--d) + .42s) 3}@keyframes uShout{0%{opacity:0;stroke-dashoffset:8}40%{opacity:1}100%{opacity:0;stroke-dashoffset:-8}}
+.bye .u-armR{transform:rotate(-168deg);animation:uBR .66s cubic-bezier(.3,1.3,.5,1) calc(var(--d) + .1s) both,uBRh .75s ease-in-out calc(var(--d) + .9s) infinite alternate}
+@keyframes uBR{from{transform:rotate(-5deg)}to{transform:rotate(-168deg)}}@keyframes uBRh{from{transform:rotate(-168deg)}to{transform:rotate(-164deg)}}
+.bye .u-armR .u-fingers{transform:scale(1.18);animation:uSpread .3s cubic-bezier(.3,1.8,.5,1) calc(var(--d) + .6s) both}@keyframes uSpread{from{transform:scale(.8)}to{transform:scale(1.18)}}
+.bye .u-all{transform:rotate(.9deg);animation:uLean .5s ease-out calc(var(--d) + .15s) both}@keyframes uLean{from{transform:rotate(0deg)}to{transform:rotate(.9deg)}}
+.bye .u-armL{transform:rotate(9deg);animation:uBL .5s ease-out calc(var(--d) + .15s) both}@keyframes uBL{from{transform:rotate(5deg)}to{transform:rotate(9deg)}}
+.legbye .u-thigh{transform:rotate(-80deg);animation:uTh .46s cubic-bezier(.3,1.25,.5,1) calc(var(--d) + .1s) both}@keyframes uTh{from{transform:rotate(0deg)}to{transform:rotate(-80deg)}}
+.legbye .u-shin{transform:rotate(84deg);animation:uShn .46s ease-out calc(var(--d) + .1s) both}@keyframes uShn{from{transform:rotate(0deg)}to{transform:rotate(84deg)}}
+.legbye .u-armR{transform:rotate(-56deg);animation:uLbU .42s ease-out calc(var(--d) + .1s) both,uLbA .36s ease-in-out calc(var(--d) + .52s) infinite alternate}
+@keyframes uLbU{from{transform:rotate(-5deg)}to{transform:rotate(-71deg)}}@keyframes uLbA{from{transform:rotate(-71deg)}to{transform:rotate(-56deg)}}
+.legbye .u-foreR{transform:rotate(65deg);animation:uLbFu .42s ease-out calc(var(--d) + .1s) both,uLbF .36s ease-in-out calc(var(--d) + .52s) infinite alternate}
+@keyframes uLbFu{from{transform:rotate(5deg)}to{transform:rotate(88deg)}}@keyframes uLbF{from{transform:rotate(88deg)}to{transform:rotate(65deg)}}
+.legbye .u-armL{transform:rotate(20deg);animation:uLbL .45s cubic-bezier(.3,1.3,.5,1) calc(var(--d) + .1s) both}@keyframes uLbL{from{transform:rotate(5deg)}to{transform:rotate(20deg)}}
+.legbye .u-all{transform:rotate(-1.6deg);animation:uLbLean .45s ease-out calc(var(--d) + .1s) both}@keyframes uLbLean{from{transform:rotate(0deg)}to{transform:rotate(-1.6deg)}}
+.legbye .u-face{transform:translate(.9px,.8px);animation:uLbLook .4s ease-out calc(var(--d) + .2s) both}@keyframes uLbLook{from{transform:translate(0,0)}to{transform:translate(.9px,.8px)}}
+.legbye .u-fx{opacity:1}.legbye .u-fx path{opacity:0;animation:uTapFx .72s linear calc(var(--d) + .52s) infinite}@keyframes uTapFx{0%,44%{opacity:0}52%{opacity:1}72%,100%{opacity:0}}
 #boom.kx{background:#ffe9c4}
 #boom .cap{flex-wrap:wrap;justify-content:center;text-align:center;padding:0 10px;row-gap:4px}
 #boom .phases{position:relative;height:min(66vh,150vw);width:100%;flex:none}
@@ -840,7 +840,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.4.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.5.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -974,54 +974,70 @@ function cheers(m,b,a){var out=[],bpo=a.R.ballsPerOver,MS=3600;
 function tapOK(){var t=Date.now();if(t-lastTap<280)return false;lastTap=t;return true;}
 var boomEl=document.getElementById('boom'),boomT=null;
 var SIGNAL={four:'four',six:'six',wide:'wide',noball:'no ball',bye:'bye',legbye:'leg bye'};
-/* the umpire: a jointed figure (shoulder, elbow, hand, hip and knee), drawn front-on, with one pose and one set of movements for each signal in the Laws */
+/* the umpire: a figure in natural proportions (eight heads tall), jointed at the shoulder, elbow, hip and knee, drawn front-on,
+   with one pose and one set of movements for each signal in the Laws */
 function umpire(kind,extra){
-  var sk='#e2ae80',skl='#b98258',coat='#fcfbf5',line='#9aa79e',dark='#1d2733',hat='#f7f2e3',gold='#d99a00';
-  function hand(x,y,s){return '<g class="u-hand"><rect x="'+(x+s*4)+'" y="'+(y+1.5)+'" width="3.4" height="8" rx="1.7" fill="'+sk+'" stroke="'+skl+'" stroke-width=".8" transform="rotate('+(-s*28)+' '+(x+s*5.5)+' '+(y+2)+')"/>'+
-    '<rect x="'+(x-7)+'" y="'+y+'" width="14" height="12" rx="5" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/>'+
-    '<g class="u-fingers" style="transform-origin:'+x+'px '+(y+10)+'px">'+[-6.3,-3,.3,3.6].map(function(d,i){return '<rect x="'+(x+d)+'" y="'+(y+8.5)+'" width="2.9" height="'+(i===0||i===3?7.2:8.8)+'" rx="1.45" fill="'+sk+'" stroke="'+skl+'" stroke-width=".8"/>';}).join('')+'</g></g>';}
-  function arm(s){var x=s<0?70:130,c=s<0?'L':'R';
-    return '<g class="u-arm'+c+'"><rect x="'+(x-8.5)+'" y="78" width="17" height="44" rx="8.5" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/>'+
-      '<g class="u-fore'+c+'"><rect x="'+(x-7.6)+'" y="108" width="15.2" height="36" rx="7.6" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/><path d="M'+(x-7)+' 138h14" stroke="'+line+'" stroke-width="1.3"/>'+hand(x,141.5,-s)+'</g></g>';}
-  function shoe(x){return '<path d="M'+(x-13.5)+' 236q0-9 9-9h9q9 0 9 9z" fill="#f7f7f2" stroke="'+line+'" stroke-width="1.2"/><rect x="'+(x-14)+'" y="235" width="28" height="3.4" rx="1.7" fill="#b9c1ba"/>';}
-  var h='<svg class="umpire '+kind+(extra?' '+extra:'')+'" viewBox="-12 0 224 250" role="img" aria-label="Umpire signalling '+SIGNAL[kind]+'">'+
-    '<defs><linearGradient id="ucg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e3e0cf"/><stop offset=".22" stop-color="'+coat+'"/><stop offset=".78" stop-color="'+coat+'"/><stop offset="1" stop-color="#e3e0cf"/></linearGradient></defs>'+
-    '<ellipse cx="100" cy="243" rx="48" ry="5.5" fill="#000" opacity=".13"/><g class="u-all">';
+  var sk='#d6a37b',skl='#a9774f',coat='#f8f7f1',cl='#a4aca3',dk='#1b222b',hat='#f3eedd',hl='#a9a48f',gold='#d99a00',
+    SL='url(#usl)',LG='url(#ulg)',st=' stroke="'+cl+'" stroke-width=".9" stroke-linejoin="round"';
+  function n(v){return (Math.round(v*10)/10);}
+  /* one tapered length of limb, rounded at both ends */
+  function seg(x,y0,y1,w0,w1,fill,more){return '<path d="M'+n(x-w0/2)+' '+y0+'Q'+x+' '+n(y0-w0*.46)+' '+n(x+w0/2)+' '+y0+'L'+n(x+w1/2)+' '+y1+'Q'+x+' '+n(y1+w1*.46)+' '+n(x-w1/2)+' '+y1+'Z" fill="'+fill+'"'+(more||'')+'/>';}
+  /* a hand hanging from the wrist at (x,y); t is the side the thumb is on */
+  function hand(x,y,t){return '<g class="u-fingers" style="transform-origin:'+x+'px '+y+'px"><path d="M'+n(x+t*4)+' '+n(y+2.4)+'q'+n(t*3.7)+' 2.3 '+n(t*3.1)+' 7.8q'+n(-t*.6)+' 1.6 '+n(-t*1.9)+' .8l'+n(-t*1.2)+' -3.2z" fill="'+sk+'" stroke="'+skl+'" stroke-width=".6"/>'+
+    '<path d="M'+n(x-4.1)+' '+y+'C'+n(x-5.2)+' '+n(y+4)+' '+n(x-5)+' '+n(y+8)+' '+n(x-4.6)+' '+n(y+10)+'L'+n(x-4.2)+' '+n(y+15.4)+'Q'+n(x-3.8)+' '+n(y+17.2)+' '+n(x-2.2)+' '+n(y+17.2)+'H'+n(x+2.6)+'Q'+n(x+4.2)+' '+n(y+17)+' '+n(x+4.4)+' '+n(y+15)+'L'+n(x+4.8)+' '+n(y+10)+'C'+n(x+5.2)+' '+n(y+7)+' '+n(x+5)+' '+n(y+3.5)+' '+n(x+4.1)+' '+y+'Z" fill="url(#usk)" stroke="'+skl+'" stroke-width=".6"/>'+
+    '<path d="M'+n(x-2.2)+' '+n(y+10.8)+'v5.8M'+x+' '+n(y+10.4)+'v6.4M'+n(x+2.3)+' '+n(y+10.8)+'v5.8" stroke="'+skl+'" stroke-width=".55" stroke-linecap="round"/></g>';}
+  /* the open hand of the bye signal: palm to the front, fingers apart */
+  function openHand(x,y,t){var f='';[[-4.1,-13,8.6],[-1.5,-4,10],[1.2,5,9.6],[3.8,14,8]].forEach(function(q){f+='<rect x="'+n(x+q[0]-1.25)+'" y="'+n(y+8)+'" width="2.5" height="'+q[2]+'" rx="1.25" fill="'+sk+'" stroke="'+skl+'" stroke-width=".5" transform="rotate('+(-q[1])+' '+n(x+q[0])+' '+n(y+8.5)+')"/>';});
+    return '<g class="u-fingers" style="transform-origin:'+x+'px '+y+'px">'+f+'<rect x="'+n(x+t*3.6-1.35)+'" y="'+n(y+2.6)+'" width="2.7" height="8.4" rx="1.35" fill="'+sk+'" stroke="'+skl+'" stroke-width=".5" transform="rotate('+(-t*48)+' '+n(x+t*3.6)+' '+n(y+3.4)+')"/>'+
+      '<path d="M'+n(x-4.2)+' '+y+'q-1.4 5 -.9 9.4q5.1 1.6 10.2 0q.5-4.4-.9-9.4z" fill="url(#usk)" stroke="'+skl+'" stroke-width=".6"/></g>';}
+  function arm(s){var x=s<0?80:120,c=s<0?'L':'R',open=kind==='bye';
+    return '<g class="u-arm'+c+'">'+seg(x,86,120.5,16,13.4,SL,st)+'<g class="u-fore'+c+'"><circle cx="'+x+'" cy="120.5" r="6.7" fill="'+coat+'"/>'+seg(x,119.5,146,13.4,10.2,SL,st)+
+      '<path d="M'+(x-5.2)+' 143.4q5.2 1.5 10.4 0" fill="none" stroke="'+cl+'" stroke-width=".8"/>'+(open&&s>0?openHand(x,147.2,-s):hand(x,147.2,-s))+'</g></g>';}
+  function shoe(x){return '<path d="M'+n(x-5.4)+' 228Q'+n(x-7.8)+' 233 '+n(x-8)+' 236.2H'+n(x+8)+'Q'+n(x+7.8)+' 233 '+n(x+5.4)+' 228Z" fill="#f1f1ec" stroke="'+cl+'" stroke-width=".8"/><rect x="'+n(x-8.2)+'" y="235.4" width="16.4" height="2.3" rx="1.1" fill="#9aa39b"/><path d="M'+n(x-2.8)+' 231.4h5.6M'+n(x-3.2)+' 233.3h6.4" stroke="'+cl+'" stroke-width=".6"/>';}
+  var h='<svg class="umpire '+kind+(extra?' '+extra:'')+'" viewBox="-12 0 224 250" role="img" aria-label="Umpire signalling '+SIGNAL[kind]+'"><defs>'+
+    '<linearGradient id="usl" x1="0" x2="1"><stop offset="0" stop-color="#d6d5c8"/><stop offset=".3" stop-color="'+coat+'"/><stop offset=".7" stop-color="'+coat+'"/><stop offset="1" stop-color="#d6d5c8"/></linearGradient>'+
+    '<linearGradient id="ucg" x1="0" x2="1"><stop offset="0" stop-color="#cfcec1"/><stop offset=".2" stop-color="'+coat+'"/><stop offset=".8" stop-color="'+coat+'"/><stop offset="1" stop-color="#cfcec1"/></linearGradient>'+
+    '<linearGradient id="ulg" x1="0" x2="1"><stop offset="0" stop-color="#10151b"/><stop offset=".45" stop-color="#2b3542"/><stop offset="1" stop-color="#10151b"/></linearGradient>'+
+    '<linearGradient id="usk" x1="0" x2="1"><stop offset="0" stop-color="#bb8a63"/><stop offset=".4" stop-color="'+sk+'"/><stop offset=".75" stop-color="'+sk+'"/><stop offset="1" stop-color="#bb8a63"/></linearGradient>'+
+    '<linearGradient id="uhg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbf8ec"/><stop offset="1" stop-color="#d9d3be"/></linearGradient></defs>'+
+    '<ellipse cx="100" cy="240" rx="35" ry="4.2" fill="#000" opacity=".14"/><g class="u-all">';
   /* legs */
-  h+='<path d="M78 150h20.5l-1.5 82h-17z" fill="'+dark+'"/>'+shoe(87);
-  if(kind==='legbye')h+='<g class="u-thigh"><rect x="102" y="148" width="20" height="54" rx="8" fill="'+dark+'"/><g class="u-shin"><path d="M103 188q0-6 9-6t9 6l-1.5 44h-16z" fill="'+dark+'"/>'+shoe(113)+'</g></g>';
-  else h+='<path d="M101.5 150H122l-2 82h-17z" fill="'+dark+'"/>'+shoe(113);
-  /* arms that sit behind the coat */
+  h+=seg(91,146,190,18.4,14.6,LG)+seg(91,189,230,14.6,11.2,LG)+shoe(91);
+  if(kind==='legbye')h+='<g class="u-thigh">'+seg(109,146,190,18.4,14.6,LG)+'<g class="u-shin"><circle cx="109" cy="190" r="7.3" fill="'+dk+'"/>'+seg(109,189,230,14.6,11.2,LG)+shoe(109)+'</g></g>';
+  else h+=seg(109,146,190,18.4,14.6,LG)+seg(109,189,230,14.6,11.2,LG)+shoe(109);
+  /* arms */
   h+=arm(-1)+(kind==='four'?'':arm(1));
   /* coat, shirt and tie */
-  h+='<path d="M65 88q0-15 15-15h40q15 0 15 15v84q0 7-7 7H72q-7 0-7-7z" fill="url(#ucg)" stroke="'+line+'" stroke-width="1.5"/>'+
-    '<path d="M90 73l10 32 10-32z" fill="#fff"/><path d="M96.6 74h6.8l-1.4 6h-4z" fill="'+dark+'"/><path d="M98 80h4l3 19-5 7-5-7z" fill="'+dark+'"/>'+
-    '<path d="M90 73l-9.5 12.5L100 105z" fill="'+coat+'" stroke="'+line+'" stroke-width="1.3" stroke-linejoin="round"/><path d="M110 73l9.5 12.5L100 105z" fill="'+coat+'" stroke="'+line+'" stroke-width="1.3" stroke-linejoin="round"/>'+
-    '<path d="M100 105v74" stroke="'+line+'" stroke-width="1.3"/><circle cx="105" cy="120" r="2.1" fill="#cfd6cf" stroke="'+line+'" stroke-width=".8"/><circle cx="105" cy="137" r="2.1" fill="#cfd6cf" stroke="'+line+'" stroke-width=".8"/><circle cx="105" cy="154" r="2.1" fill="#cfd6cf" stroke="'+line+'" stroke-width=".8"/>'+
-    '<path d="M72 152h17M111 152h17" stroke="'+line+'" stroke-width="1.3" stroke-linecap="round"/>';
-  /* head and hat */
-  h+='<rect x="93" y="58" width="14" height="17" fill="'+sk+'"/><path d="M93 70q7 5 14 0v5H93z" fill="#000" opacity=".1"/><g class="u-head">'+
-    '<circle cx="83.3" cy="50.5" r="3.7" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/><circle cx="116.7" cy="50.5" r="3.7" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/>'+
-    '<circle cx="100" cy="48" r="17" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/><g class="u-face">'+
-        '<path d="M88.8 43.6l8.4 1.2M102.8 44.8l8.4-1.2" fill="none" stroke="#6b4a32" stroke-width="1.8" stroke-linecap="round"/>'+
-    '<g class="u-eyes"><ellipse cx="93.5" cy="49.8" rx="2.1" ry="2.6" fill="'+dark+'"/><ellipse cx="106.5" cy="49.8" rx="2.1" ry="2.6" fill="'+dark+'"/><circle cx="94.2" cy="48.8" r=".75" fill="#fff"/><circle cx="107.2" cy="48.8" r=".75" fill="#fff"/></g>'+
-    '<path d="M100 50.5v4q0 1.6 2.2 1.5" fill="none" stroke="'+skl+'" stroke-width="1.2" stroke-linecap="round"/>'+
-    '<path class="u-smile" d="M94.6 59.8h10.8" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>'+
-    '<g class="u-call"><ellipse cx="100" cy="60.2" rx="4.4" ry="4.8" fill="#6e2a24"/><path d="M97 62.6q3-2 6 0q-3 3-6 0z" fill="#d9776b"/></g></g>'+
-    '<ellipse cx="100" cy="40" rx="29" ry="4.6" fill="#000" opacity=".13"/><ellipse cx="100" cy="36" rx="38" ry="8" fill="'+hat+'" stroke="'+line+'" stroke-width="1.5"/>'+
-    '<path d="M80 36v-8q0-14 20-14t20 14v8z" fill="'+hat+'" stroke="'+line+'" stroke-width="1.5"/><path d="M80 28.4h40V34H80z" fill="'+dark+'"/><path d="M86 24q3-7 12-7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>';
+  h+='<path d="M95 80.4L84.4 83.4 83.6 101Q83.4 126 81.8 147L79.2 172.4Q100 176.8 120.8 172.4L118.2 147Q116.6 126 116.4 101L115.6 83.4 105 80.4Q100 84 95 80.4Z" fill="url(#ucg)"'+st+'/>'+
+    '<path d="M96.2 80.9L100 97 103.8 80.9Q100 83.7 96.2 80.9Z" fill="#fff"/><path d="M99 83.4h2l1.3 9.6-2.3 3.2-2.3-3.2z" fill="'+dk+'"/>'+
+    '<path d="M96.2 80.9L91.6 88.6 100 100.5Z" fill="'+coat+'"'+st+'/><path d="M103.8 80.9L108.4 88.6 100 100.5Z" fill="'+coat+'"'+st+'/>'+
+    '<path d="M100 100.5V174.4" stroke="'+cl+'" stroke-width=".9"/><circle cx="102" cy="112" r="1.15" fill="#c9cec7" stroke="'+cl+'" stroke-width=".5"/><circle cx="102" cy="126" r="1.15" fill="#c9cec7" stroke="'+cl+'" stroke-width=".5"/><circle cx="102" cy="140" r="1.15" fill="#c9cec7" stroke="'+cl+'" stroke-width=".5"/>'+
+    '<path d="M86 139.5h9.4M104.6 139.5h9.4" stroke="'+cl+'" stroke-width=".9" stroke-linecap="round"/><path d="M84.8 118q2.6 2.2 5.2 1.2M115.2 118q-2.6 2.2-5.2 1.2M83.2 160q2 6 1 11M116.8 160q-2 6-1 11" fill="none" stroke="'+cl+'" stroke-width=".7" stroke-linecap="round" opacity=".7"/>';
+  /* neck, head and hat */
+  h+='<path d="M96 71h8l.9 10.6q-4.9 2.6-9.8 0z" fill="#c08d66"/><g class="u-head">'+
+    '<ellipse cx="90.7" cy="65.2" rx="1.6" ry="2.8" fill="'+sk+'" stroke="'+skl+'" stroke-width=".5"/><ellipse cx="109.3" cy="65.2" rx="1.6" ry="2.8" fill="'+sk+'" stroke="'+skl+'" stroke-width=".5"/>'+
+    '<path d="M91.3 62Q91 52.5 100 52Q109 52.5 108.7 62Q108.6 69 105.5 72.8Q103 75.7 100 75.7Q97 75.7 94.5 72.8Q91.4 69 91.3 62Z" fill="url(#usk)" stroke="'+skl+'" stroke-width=".6"/>'+
+    '<path d="M91.2 59.5q-.6 3.2.2 6l1.3-.3v-5.6zM108.8 59.5q.6 3.2-.2 6l-1.3-.3v-5.6z" fill="#6a625a"/><ellipse cx="100" cy="60" rx="8.6" ry="2.7" fill="#000" opacity=".17"/><g class="u-face">'+
+    '<path d="M94.5 61.5l3.5.45M105.5 61.5l-3.5.45" stroke="#5d4634" stroke-width=".95" stroke-linecap="round"/>'+
+    '<g class="u-eyes"><ellipse cx="96.3" cy="63.4" rx="1.25" ry=".9" fill="#20252b"/><ellipse cx="103.7" cy="63.4" rx="1.25" ry=".9" fill="#20252b"/></g>'+
+    '<path d="M100.2 63.6q-.5 2.6-1.1 3.9q1 .8 2.2.2" fill="none" stroke="'+skl+'" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path class="u-smile" d="M97.3 70.7q2.7.5 5.4 0" fill="none" stroke="#8a4a3c" stroke-width=".95" stroke-linecap="round"/><path d="M98.4 72.3h3.2" stroke="'+skl+'" stroke-width=".6" stroke-linecap="round" opacity=".55"/>'+
+    '<g class="u-call"><ellipse cx="100" cy="70.9" rx="2.1" ry="2.4" fill="#5e211d"/></g></g>'+
+    '<ellipse cx="100" cy="57.4" rx="21.5" ry="4.4" fill="url(#uhg)" stroke="'+hl+'" stroke-width=".8"/>'+
+    '<path d="M90.2 57.2Q89.4 47.6 93.6 45.4Q100 43 106.4 45.4Q110.6 47.6 109.8 57.2Q100 59.4 90.2 57.2Z" fill="url(#uhg)" stroke="'+hl+'" stroke-width=".8"/>'+
+    '<path d="M90 53.5Q100 55.7 110 53.5L109.8 57.2Q100 59.4 90.2 57.2Z" fill="'+dk+'"/><path d="M95.5 46.4q4.5 1.7 9 0" fill="none" stroke="'+hl+'" stroke-width=".7" stroke-linecap="round"/></g>';
   /* four: the sweeping arm passes in front of the chest */
-  if(kind==='four')h+='<g class="u-sweepS"><rect x="122" y="79" width="66" height="17" rx="8.5" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/><path d="M181 80v15" stroke="'+line+'" stroke-width="1.3"/></g><circle cx="130" cy="87.5" r="9.2" fill="'+coat+'" stroke="'+line+'" stroke-width="1.5"/>'+
-    '<g class="u-sweepH"><g class="u-sweepHi"><g transform="rotate(-90 186 87.5)">'+hand(186,87.5,1)+'</g></g><g class="u-sweepF"><rect x="181.5" y="79" width="17" height="17" rx="7" fill="'+sk+'" stroke="'+skl+'" stroke-width="1"/><path d="M185 80.5v4M188.7 79.8v4.6M192.4 79.8v4.6M196 80.5v4" stroke="'+skl+'" stroke-width=".9" stroke-linecap="round"/></g></g>';
+  if(kind==='four')h+='<g class="u-sweepS">'+'<path d="M120 78.2H182.6Q185 85 182.6 91.6H120A7.4 6.7 0 0 1 120 78.2Z" fill="'+SL+'"'+st+'/><path d="M179.6 79.4q1.4 5.8 0 11" fill="none" stroke="'+cl+'" stroke-width=".8"/></g><circle cx="120" cy="86" r="7.6" fill="'+coat+'"/>'+
+    '<g class="u-sweepH"><g class="u-sweepHi"><g transform="rotate(-90 183.5 86)">'+hand(183.5,86,1)+'</g></g><g class="u-sweepF"><rect x="181.2" y="79.4" width="11.6" height="13.2" rx="4.6" fill="url(#usk)" stroke="'+skl+'" stroke-width=".6"/><path d="M184 80.4v3M186.3 80v3.4M188.6 80v3.4M190.8 80.4v3" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/></g></g>';
   h+='</g>';
   /* the flourish that goes with each signal */
-  function fx(paths,col,w){return '<g class="u-fx" fill="none" stroke="'+(col||gold)+'" stroke-width="'+(w||2.6)+'" stroke-linecap="round" stroke-linejoin="round">'+paths+'</g>';}
-  function rays(cx,cy){return [-150,-120,-90,-60,-30].map(function(a){var r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return '<path d="M'+(cx+c*7).toFixed(1)+' '+(cy+s*7).toFixed(1)+'L'+(cx+c*19).toFixed(1)+' '+(cy+s*19).toFixed(1)+'"/>';}).join('');}
-  if(kind==='six')h+=fx(rays(60,8)+rays(140,8));
-  else if(kind==='four')h+=fx('<path d="M198 106q-62 15-126 0"/><path d="M190 118q-54 13-110 0"/>','#c2a24a',2.4);
-  else if(kind==='wide')h+=fx('<g class="fl"><path d="M46 64H10M17.5 56.5L10 64l7.5 7.5"/></g><g class="fr"><path d="M154 64h36M182.5 56.5L190 64l-7.5 7.5"/></g>',null,3);
-  else if(kind==='noball')h+=fx('<path d="M75 53l-10-4.5"/><path d="M74 60H63"/><path d="M75 67l-10 4.5"/>');
-  else if(kind==='legbye')h+=fx('<path d="M160 131l6-7"/><path d="M165 138l9-3"/><path d="M153 128l1-9"/>');
+  function fx(paths,col,w){return '<g class="u-fx" fill="none" stroke="'+(col||gold)+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round">'+paths+'</g>';}
+  function rays(cx,cy){return [-150,-120,-90,-60,-30].map(function(a){var r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return '<path d="M'+n(cx+c*5)+' '+n(cy+s*5)+'L'+n(cx+c*14)+' '+n(cy+s*14)+'"/>';}).join('');}
+  if(kind==='six')h+=fx(rays(66,3)+rays(134,3));
+  else if(kind==='four')h+=fx('<path d="M196 101q-60 13-120 0"/><path d="M188 111q-52 11-106 0"/>','#c2a24a',1.9);
+  else if(kind==='wide')h+=fx('<g class="fl"><path d="M56 70H18M24.5 63.5L18 70l6.5 6.5"/></g><g class="fr"><path d="M144 70h38M175.5 63.5L182 70l-6.5 6.5"/></g>',null,2.4);
+  else if(kind==='noball')h+=fx('<path d="M92.6 68.4l-7-2.8"/><path d="M92 71.4h-7.6"/><path d="M92.6 74.4l-7 2.8"/>',null,1.6);
+  else if(kind==='legbye')h+=fx('<path d="M155 139l4.5-5.5"/><path d="M159 145l7-2"/><path d="M149.5 136.5l.8-7"/>',null,1.8);
   return h+'</svg>';}
 var boomQ=[];
 function boomOff(){clearTimeout(boomT);boomT=null;boomEl.className='';if(boomQ.length){var q=boomQ.shift();boomShow(q.html,q.cls,q.ms,null);buzz('cheer');}}
