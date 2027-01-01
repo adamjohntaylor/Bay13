@@ -840,7 +840,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.4.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.4.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1003,11 +1003,10 @@ function umpire(kind,extra){
   h+='<rect x="93" y="58" width="14" height="17" fill="'+sk+'"/><path d="M93 70q7 5 14 0v5H93z" fill="#000" opacity=".1"/><g class="u-head">'+
     '<circle cx="83.3" cy="50.5" r="3.7" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/><circle cx="116.7" cy="50.5" r="3.7" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/>'+
     '<circle cx="100" cy="48" r="17" fill="'+sk+'" stroke="'+skl+'" stroke-width=".9"/><g class="u-face">'+
-    '<circle cx="89.6" cy="55.5" r="3.6" fill="#e98f78" opacity=".32"/><circle cx="110.4" cy="55.5" r="3.6" fill="#e98f78" opacity=".32"/>'+
-    '<path d="M89 44.2q4-2.6 8.2-.6M102.8 43.6q4.2-2 8.2.6" fill="none" stroke="#6b4a32" stroke-width="1.7" stroke-linecap="round"/>'+
+        '<path d="M88.8 43.6l8.4 1.2M102.8 44.8l8.4-1.2" fill="none" stroke="#6b4a32" stroke-width="1.8" stroke-linecap="round"/>'+
     '<g class="u-eyes"><ellipse cx="93.5" cy="49.8" rx="2.1" ry="2.6" fill="'+dark+'"/><ellipse cx="106.5" cy="49.8" rx="2.1" ry="2.6" fill="'+dark+'"/><circle cx="94.2" cy="48.8" r=".75" fill="#fff"/><circle cx="107.2" cy="48.8" r=".75" fill="#fff"/></g>'+
     '<path d="M100 50.5v4q0 1.6 2.2 1.5" fill="none" stroke="'+skl+'" stroke-width="1.2" stroke-linecap="round"/>'+
-    '<path class="u-smile" d="M93.6 58.6q6.4 4.8 12.8 0" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path class="u-smile" d="M94.6 59.8h10.8" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>'+
     '<g class="u-call"><ellipse cx="100" cy="60.2" rx="4.4" ry="4.8" fill="#6e2a24"/><path d="M97 62.6q3-2 6 0q-3 3-6 0z" fill="#d9776b"/></g></g>'+
     '<ellipse cx="100" cy="40" rx="29" ry="4.6" fill="#000" opacity=".13"/><ellipse cx="100" cy="36" rx="38" ry="8" fill="'+hat+'" stroke="'+line+'" stroke-width="1.5"/>'+
     '<path d="M80 36v-8q0-14 20-14t20 14v8z" fill="'+hat+'" stroke="'+line+'" stroke-width="1.5"/><path d="M80 28.4h40V34H80z" fill="'+dark+'"/><path d="M86 24q3-7 12-7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>';
