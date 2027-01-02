@@ -213,7 +213,7 @@ th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .wicket .u-head{transform:rotate(-2deg);animation:swki 1.9s linear calc(var(--d) + 0.06s) both}@keyframes swki{0%{transform:rotate(0deg)}3.95%{transform:rotate(0.19deg)}14.04%{transform:rotate(1.16deg)}23.25%{transform:rotate(1.12deg)}38.6%{transform:rotate(0.57deg)}58.33%{transform:rotate(-0.63deg)}61.84%{transform:rotate(-1.03deg)}69.74%{transform:rotate(-2.25deg)}73.25%{transform:rotate(-2.56deg)}76.32%{transform:rotate(-2.49deg)}81.14%{transform:rotate(-1.57deg)}82.89%{transform:rotate(-1.4deg)}85.09%{transform:rotate(-1.51deg)}89.91%{transform:rotate(-2.2deg)}92.11%{transform:rotate(-2.39deg)}100%{transform:rotate(-2deg)}}
 .wicket .u-armR{transform:rotate(-8deg);animation:swkj 1.9s linear calc(var(--d) + 0.06s) both}@keyframes swkj{0%{transform:rotate(-5deg)}3.95%{transform:rotate(-4.62deg)}13.16%{transform:rotate(-2.78deg)}15.79%{transform:rotate(-2.6deg)}18.42%{transform:rotate(-2.74deg)}25%{transform:rotate(-4.02deg)}39.91%{transform:rotate(-8.53deg)}43.42%{transform:rotate(-9.2deg)}46.49%{transform:rotate(-9.48deg)}50.44%{transform:rotate(-9.31deg)}59.21%{transform:rotate(-7.9deg)}62.72%{transform:rotate(-7.6deg)}100%{transform:rotate(-8deg)}}
 .wicket .u-coat{transform:skewX(0deg);animation:swkk 1.9s linear calc(var(--d) + 0.06s) both}@keyframes swkk{0%{transform:skewX(0deg)}3.95%{transform:skewX(0.11deg)}13.16%{transform:skewX(0.65deg)}17.98%{transform:skewX(0.67deg)}24.12%{transform:skewX(0.28deg)}37.72%{transform:skewX(-1.03deg)}41.23%{transform:skewX(-1.24deg)}44.3%{transform:skewX(-1.3deg)}47.37%{transform:skewX(-1.08deg)}54.39%{transform:skewX(0.04deg)}57.46%{transform:skewX(0.3deg)}69.74%{transform:skewX(0deg)}100%{transform:skewX(0deg)}}
-.u-ix1{transform-origin:2.7px -10.6px}.u-ix2{transform-origin:2.7px -18.4px}.u-ix3{transform-origin:2.7px -24.6px}
+.u-ix1{transform-origin:2.7px -10.8px}.u-ix2{transform-origin:2.7px -16px}.u-ix3{transform-origin:2.7px -19.8px}
 .wicket .u-fx{opacity:1}.wicket .u-fx path{opacity:0;animation:uCrook .9s ease-out calc(var(--d) + 1.2s) infinite}@keyframes uCrook{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 #boom.kx{background:#ffe9c4}#boom.kw{background:#ffd9d2}
 #boom .cap{flex-wrap:wrap;justify-content:center;text-align:center;padding:0 10px;row-gap:4px}
@@ -870,7 +870,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.8.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.8.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1025,8 +1025,8 @@ function umpire(kind,extra){
   function crookedHand(x,y){
     /* the finger is laid down twice, outline then skin, so that it stays one smooth finger however far it bends */
     function bone(c,y0,y1,w0,w1,inner,o){return '<g class="'+c+'"><path d="M'+n(2.7-w0/2)+' '+y0+'A'+n(w0/2)+' '+n(w0/2)+' 0 0 0 '+n(2.7+w0/2)+' '+y0+'L'+n(2.7+w1/2)+' '+y1+'A'+n(w1/2)+' '+n(w1/2)+' 0 0 0 '+n(2.7-w1/2)+' '+y1+'Z" fill="'+(o?skl:sk)+'"'+(o?' stroke="'+skl+'" stroke-width="1.1"':'')+'/>'+inner+'</g>';}
-    function finger(o){return bone('u-ix1',-10.6,-18.4,4.6,4.2,bone('u-ix2',-18.4,-24.6,4.2,3.8,bone('u-ix3',-24.6,-29,3.8,3.2,o?'':'<path d="M4.1 -29.4Q4.5 -27.4 4.1 -25.9Q3.1 -27.2 3.2 -29.6Z" fill="#f3d9c6" stroke="'+skl+'" stroke-width=".3"/>',o)+(o?'':'<path d="M1 -24.3q.9 .5 1.7 .3" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o)+(o?'':'<path d="M.8 -18.2q1 .6 2 .3" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o);}
-    return '<g class="u-fingers" transform="translate('+x+' '+y+') rotate(180) scale(1.3)">'+
+    function finger(o){return bone('u-ix1',-10.8,-16,3.4,3.1,bone('u-ix2',-16,-19.8,3.1,2.8,bone('u-ix3',-19.8,-22.6,2.8,2.4,o?'':'<path d="M3.8 -22.9Q4.1 -21.6 3.8 -20.6Q3 -21.4 3.1 -23.1Z" fill="#f3d9c6" stroke="'+skl+'" stroke-width=".3"/>',o)+(o?'':'<path d="M1.5 -19.6q.6 .4 1.2 .2" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o)+(o?'':'<path d="M1.3 -15.8q.7 .4 1.4 .2" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o);}
+    return '<g class="u-fingers" transform="translate('+x+' '+y+') rotate(180) scale(.96)">'+
       '<path d="M-3.6 1Q-5.6 -3 -5.7 -7Q-5.8 -11.6 -3.4 -12.9Q0 -14 4 -12.4Q6.1 -11.2 5.9 -7.4Q5.7 -3 3.9 1Z" fill="'+SK+'"'+ss+'/>'+finger(true)+finger(false)+
       '<path d="M-5.7 -7.6Q-6.9 -9.4 -5.6 -11.6Q-3.8 -13.8 -1.6 -12.8Q.4 -11.6 -.2 -9.2" fill="'+sk+'"'+ss+'/><path d="M-5.9 -4.6Q-7 -6.4 -5.6 -8.2Q-3.6 -9.8 -1.4 -8.6" fill="'+sk+'"'+ss+'/><path d="M-5 -1.9Q-6.4 -3.4 -5.2 -5Q-3.4 -6.4 -1.4 -5.4" fill="'+sk+'"'+ss+'/>'+
       '<path d="M4.4 -1.2Q5.2 -5.2 3.2 -7.6L-.9 -10.4Q-2.9 -11 -3.3 -9.4Q-3.4 -8.2 -2 -7.2L.4 -5.2Q.6 -2.4 1.6 -.6" fill="'+sk+'"'+ss+'/></g>';}
@@ -1037,7 +1037,7 @@ function umpire(kind,extra){
       (s<0?'<path d="M'+n(x-5.4)+' 145.4q5.4 1.4 10.8 0v3.2q-5.4 1.4-10.8 0z" fill="#20252b"/><rect x="'+n(x-2.1)+'" y="145" width="4.2" height="4.4" rx="1" fill="#cfd3d6" stroke="#20252b" stroke-width=".6"/>':'')+
       '<g class="u-wr'+c+'">'+(open&&s>0?openHand(x,151.2,-s):(kind==='wicket'&&s<0?crookedHand(x,151.2):hand(x,151.2,-s)))+'</g></g></g>';}
   function shoe(x){return '<path d="M'+n(x-6.2)+' 227.6Q'+n(x-8.8)+' 232.6 '+n(x-9)+' 236H'+n(x+9)+'Q'+n(x+8.8)+' 232.6 '+n(x+6.2)+' 227.6Z" fill="#f1f1ec" stroke="#9aa39b" stroke-width=".8"/><rect x="'+n(x-9.2)+'" y="235.2" width="18.4" height="2.5" rx="1.2" fill="#8d968e"/><path d="M'+n(x-3)+' 231h6M'+n(x-3.5)+' 233.1h7" stroke="#9aa39b" stroke-width=".6"/>';}
-  var h='<svg class="umpire '+kind+(extra?' '+extra:'')+'" viewBox="'+(kind==='wicket'?'14 -8 172 258':'-12 0 224 250')+'" role="img" aria-label="Umpire signalling '+SIGNAL[kind]+'"><defs>'+
+  var h='<svg class="umpire '+kind+(extra?' '+extra:'')+'" viewBox="'+(kind==='wicket'?'18 4 164 246':'-12 0 224 250')+'" role="img" aria-label="Umpire signalling '+SIGNAL[kind]+'"><defs>'+
     '<linearGradient id="ush" x1="0" x2="1"><stop offset="0" stop-color="#1f5687"/><stop offset=".28" stop-color="#3b8bc6"/><stop offset=".72" stop-color="'+sh+'"/><stop offset="1" stop-color="#1f5687"/></linearGradient>'+
     '<linearGradient id="ushv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b8bc6"/><stop offset=".6" stop-color="'+sh+'"/><stop offset="1" stop-color="#1f5687"/></linearGradient>'+
     '<linearGradient id="ulg" x1="0" x2="1"><stop offset="0" stop-color="#0f141a"/><stop offset=".45" stop-color="#2a3340"/><stop offset="1" stop-color="#0f141a"/></linearGradient>'+
@@ -1086,7 +1086,7 @@ function umpire(kind,extra){
   if(kind==='six')h+=fx(rays(63,8)+rays(137,8));
   else if(kind==='four')h+=fx('<path d="M196 106q-60 13-120 0"/><path d="M188 116q-52 11-106 0"/>','#e8d9a8',1.9);
   else if(kind==='wide')h+=fx('<g class="fl"><path d="M52 73H14M20.5 66.5L14 73l6.5 6.5"/></g><g class="fr"><path d="M148 73h38M179.5 66.5L186 73l-6.5 6.5"/></g>',null,2.4);
-  else if(kind==='wicket')h+=fx('<path d="M38.6 9.5q-3 3.6-2.4 8.4"/><path d="M34 7.5q-4 5.2-3.2 12"/>',null,1.9);
+  else if(kind==='wicket')h+=fx('<path d="M43.4 19.4q-2 2.4-1.6 5.6"/><path d="M40.2 18q-2.7 3.5-2.1 8"/>',null,1.4);
   else if(kind==='noball')h+=fx('<path d="M88.4 70.2l-7-2.8"/><path d="M87.8 73.2h-7.6"/><path d="M88.4 76.2l-7 2.8"/>',null,1.6);
   else if(kind==='legbye')h+=fx('<path d="M156 141l4.5-5.5"/><path d="M160 147l7-2"/><path d="M150.5 138.5l.8-7"/>',null,1.8);
   return h+'</svg>';}
