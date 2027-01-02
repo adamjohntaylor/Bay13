@@ -37,7 +37,15 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .board .ov{font-size:1.25rem;font-weight:600;color:var(--mut)}
 .board .l3{font-size:.98rem;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board .tg{color:var(--blue)}
-.board{position:relative}.board .cam{position:absolute;right:12px;bottom:26px;width:56px;height:44px;padding:0;font-size:1.6rem;line-height:1;display:flex;align-items:center;justify-content:center;background:#f3f6f4}.board .l3.cm{padding-right:64px}
+/* the Target line: text on the left, the two over arrows at the right-hand end. The arrows' touch area reaches past what is drawn */
+.board .tg.nav{display:flex;align-items:center;gap:6px;min-height:38px;overflow:visible}
+.tg .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tg .tt.two{font-size:.92rem;line-height:1.2}.tg .tt.two .sp{display:none}.tg .tt.two .rr{display:block}.tg .tt.sm{font-size:.8rem}
+.tg .oa{position:relative;flex:none;width:44px;height:36px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f3f6f4;color:var(--blue)}.tg .oa::after{content:'';position:absolute;inset:-5px -3px -6px}
+.tg .oa svg{width:20px;height:20px;display:block}.tg .oa[disabled]{opacity:.3}
+/* looking back at an earlier over */
+.board.lk,.men.lk{background:#fff3cd}.board .bk{position:absolute;right:12px;bottom:46px;width:94px;height:42px;padding:0;font-size:.92rem;font-weight:800;background:var(--blue);color:#fff}.board.lk .l3.bkp{padding-right:102px}
+.ovr .nb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.board{position:relative}.board .cam{position:absolute;right:12px;bottom:44px;width:56px;height:44px;padding:0;font-size:1.6rem;line-height:1;display:flex;align-items:center;justify-content:center;background:#f3f6f4}.board .l3.cm{padding-right:64px}
 .fh{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;font-size:.8rem}
 .men{flex:none;padding:4px 12px;background:#f8faf8;border-bottom:1px solid var(--line)}
 .men .b,.men .bw{display:flex;align-items:baseline;gap:8px;font-size:1.12rem;line-height:1.5}
@@ -870,14 +878,14 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.8.3',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
 function load(){try{var s=localStorage.getItem(KEY);if(s){var d=JSON.parse(s);for(var k in d)DB[k]=d[k];}
   localStorage.setItem(KEY+'.t','1');if(localStorage.getItem(KEY+'.t')!=='1')storageOK=false;localStorage.removeItem(KEY+'.t');}catch(e){storageOK=false;}
   var r=JSON.parse(JSON.stringify(E.DEFAULT_RULES));for(var k2 in DB.rules)r[k2]=DB.rules[k2];DB.rules=r;if(!DB.ui)DB.ui={haptics:true,sound:false,awake:true};migrate();}
-function save(){try{phPrune(cm());}catch(e0){}if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storageOK=false;toast('Could not save to this phone');}}
+function save(){ui.look=null;try{phPrune(cm());}catch(e0){}if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storageOK=false;toast('Could not save to this phone');}}
 
 /* ---------- helpers ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -899,15 +907,16 @@ var VIB={cheer:[30,50,30,50,30,50,130],tick:28,four:[35,45,35],six:[35,45,35,45,
 function buzz(k){if(DB.ui.haptics&&navigator.vibrate){try{navigator.vibrate(VIB[k]||28);}catch(e){}}
   if(DB.ui.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();
     o.frequency.value=k==='wicket'?220:(k==='err'?150:880);g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(k==='wicket'?.25:.05));}catch(e){}}}
-function fitOver(){var b=document.querySelector('.ovr .balls');if(!b)return;var c,l=document.querySelector('.ovr .ol');
+function fitOver(){var t=document.querySelector('.tg .tt');if(t){if(t.scrollWidth>t.clientWidth+1)t.classList.add('two');if(t.scrollWidth>t.clientWidth+1)t.classList.add('sm');}
+  var b=document.querySelector('.ovr .balls');if(!b)return;var c,l=document.querySelector('.ovr .ol');
   if(b.scrollWidth>b.clientWidth+1&&l)l.style.display='none';
   while(b.scrollWidth>b.clientWidth+1&&(c=b.querySelector('.chip')))b.removeChild(c);}
 function render(){var p0=document.querySelector('.page'),sc=(p0&&render.v===ui.view)?p0.scrollTop:0;H.length=0;app.innerHTML=VIEWS[ui.view]();fitOver();render.v=ui.view;
   if(sc){var p1=document.querySelector('.page');if(p1)p1.scrollTop=sc;}
   if(ui.sheet){sheetEl.innerHTML='<div class="shade" '+on(function(){if(!ui.sheetLock)closeSheet();})+'></div><div class="sheet">'+ui.sheet()+'</div>';sheetEl.className='open';}
   else{sheetEl.innerHTML='';sheetEl.className='';}}
-function go(v){ui.st.mv=null;ui.view=v;ui.sheet=null;render();var p=document.querySelector('.page');if(p)p.scrollTop=0;if(v==='score')keepAwake();}
-function sheet(fn){ui.sheet=fn;render();}
+function go(v){ui.look=null;ui.st.mv=null;ui.view=v;ui.sheet=null;render();var p=document.querySelector('.page');if(p)p.scrollTop=0;if(v==='score')keepAwake();}
+function sheet(fn){ui.look=null;ui.sheet=fn;render();}
 function closeSheet(){ui.sheet=null;render();}
 function confirmSheet(msg,yes,fn){sheet(function(){return '<h3>Please confirm</h3><p>'+msg+'</p><div class="opt">'+btn(yes||'Yes',function(){ui.sheet=null;fn();},'pri')+btn('Cancel',closeSheet)+'</div>';});}
 function keepAwake(){if(!DB.ui.awake||!navigator.wakeLock)return;try{navigator.wakeLock.request('screen').then(function(w){wake=w;}).catch(function(){});}catch(e){}}
@@ -1127,7 +1136,8 @@ function boomExtra(ev,R,rect){var x=ev.x,r=ev.r||0,xr=ev.xr||0,kind,then=null,to
 boomEl.addEventListener('click',function(e){e.stopPropagation();boomOff();});
 function run(n,el){if(!tapOK())return;var rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
   push({t:'ball',r:n,bd:(n===4||n===6)},n===4?'four':(n===6?'six':'tick'));if(!(n>0&&curD().R.shots&&!curInn(cm()).hold))boom(n,rect);}
-function undo(){var m=cm();if(!m)return;boomQ=[];var hi=curInn(m);if(hi&&hi.hold&&hi.ev.length<=hi.holdAt){toast('Nothing more to undo in the backfill');buzz('err');return;}
+function undo(){var m=cm();if(!m)return;
+  if(ui.look){ui.look=null;buzz('ok');render();toast('Back to now. Undo again to remove a ball');return;}boomQ=[];var hi=curInn(m);if(hi&&hi.hold&&hi.ev.length<=hi.holdAt){toast('Nothing more to undo in the backfill');buzz('err');return;}
   /* the last thing recorded is the position picked up at, with backfilled overs ahead of it: Undo goes back into the backfill, and never drops that position */
   if(hi&&!hi.hold&&!m.done&&hi.ev.length>1){var lx=hi.ev[hi.ev.length-1];if(lx.t==='carry'&&lx.pick){holdFrom(hi,hi.ev.length-1);if(curD().balls<lx.balls){save();buzz('undo');render();toast('Back in the backfill');return;}}}
   var le=curInn(m)&&curInn(m).ev;if(le&&le.length===1&&le[0].t==='carry')ui.st.cyDraft={inn:m.innings.length,ev:le[0]};
@@ -1293,31 +1303,59 @@ function startMatch(){var f=ui.form,A=buildTeam('t1','A'),B=buildTeam('t2','B');
   m.innings.push({bat:tossed?tossFirst(f.tossw,f.tossd):(f.first==='1'?1:0),ev:[],lim0:m.format==='limited'?overs:0});
   DB.matches.push(m);DB.cur=m.id;save();go('score');}
 
+/* ---------- looking back through the overs ----------
+   The arrows on the Target line step through every over of the match, in every innings, and the top of the scoring screen shows the match
+   as it stood when that over ended. Nothing in the match is changed: an earlier over is worked out from a copy that stops there.
+   ui.look names the over on show; empty means now. */
+function lookSteps(m,S){var out=[],n=S.inn.length-1,live=S.inn[n],last=live&&live.overs[live.overs.length-1];
+  S.inn.forEach(function(D,i){var a=[];
+    D.overs.forEach(function(o){var k=-1;o.balls.forEach(function(b){if(b.k!=null)k=Math.max(k,b.k);});if(k>=0&&!(i===n&&o===last&&!o.done))a.push({inn:i,k:k,no:o.no});});
+    if(D.carry&&D.carry.balls>0)a.push({inn:i,k:0,gap:{fromBalls:0,toBalls:D.carry.balls,from:'0.0',to:D.carry.ov,runs:D.carry.total}});
+    D.gaps.forEach(function(g){if(g.toBalls>g.fromBalls)a.push({inn:i,k:g.k,gap:g});});
+    a.sort(function(x,y){return x.k-y.k;});
+    if(i===n&&a.length&&(!last||last.done))a.pop(); /* between overs, the over just finished is what the screen already shows */
+    out=out.concat(a);});
+  return out;}
+function lookAt(m,st){var inn=m.innings[st.inn],k=st.k+1,c={};while(inn.ev[k]&&inn.ev[k].t==='bat')k++;
+  for(var x in m)c[x]=m[x];c.innings=m.innings.slice(0,st.inn).concat([{bat:inn.bat,lim0:inn.lim0,ev:inn.ev.slice(0,k)}]);return E.summarize(c);}
+function lookGo(st){ui.look=st?{id:cm().id,inn:st.inn,k:st.k}:null;buzz('tick');render();}
+function lookText(g,bpo){if(g.fromBalls%bpo||g.toBalls%bpo)return 'Overs '+g.from+' to '+g.to;var a=g.fromBalls/bpo+1,b=g.toBalls/bpo;return a===b?'Over '+a:'Overs '+a+' to '+b;}
+
 /* ---------- scoring screen ---------- */
 VIEWS.score=function(){
   var m=cm();if(!m){ui.view='home';return VIEWS.home();}
-  var S=E.summarize(m),n=S.inn.length,D=S.inn[n-1],R=D.R,bpo=R.ballsPerOver,bt=m.teams[D.batIdx],ips=Number(m.ips)||1;
-  var innNo=m.innings.filter(function(x){return x.bat===D.batIdx;}).length;
+  var S=E.summarize(m),D=S.inn[S.inn.length-1],R=D.R,bpo=R.ballsPerOver,ips=Number(m.ips)||1;
+  /* V is the innings on show at the top of the screen: the live one (D), or an earlier over while looking back */
+  var steps=lookSteps(m,S),at=-1,lk=null,SV=S,V=D;
+  if(ui.look&&ui.look.id===m.id)steps.forEach(function(s,i){if(s.inn===ui.look.inn&&s.k===ui.look.k)at=i;});
+  if(at<0)ui.look=null;else{lk=steps[at];SV=lookAt(m,lk);V=SV.inn[lk.inn];}
+  var n=V.idx+1,bt=m.teams[V.batIdx],innNo=m.innings.filter(function(x,i){return i<n&&x.bat===V.batIdx;}).length,cam=photosOn()&&!lk;
   var h='<div class="bar ctr">'+btn('\u2630 Menu',function(){sheet(menuSheet);})+'<div class="mid">'+brand()+'<div class="ttl">'+esc(m.teams[0].name)+' v '+esc(m.teams[1].name)+'</div></div>'+btn('Card',function(){go('card');})+'</div>';
   var l4='';
-  if(D.target!=null){var need=D.target-D.total;
-    l4=need>0?('Target '+D.target+' \u00b7 need '+need+(D.ballsLeft!=null?' off '+D.ballsLeft+(D.ballsLeft>0?' \u00b7 RRR '+(need/D.ballsLeft*bpo).toFixed(2):''):'')):('Target '+D.target+' reached');}
-  else if(n>1){var diff=S.agg[D.batIdx]-S.agg[D.bowlIdx];l4=diff>0?'Lead by '+diff:(diff<0?'Trail by '+(-diff):'Scores level');}
-  else l4=(m.format==='limited'?(D.oversDec>0&&D.limit?'Projected '+Math.round(D.rr*D.limit):''):'Unlimited overs');
-  h+=backfillBar(m,D)+'<div class="board"><div class="l1"><span>'+esc(bt.name)+'</span><span>'+(m.multi?'Day '+S.day+' \u00b7 ':'')+(ips>1?ord(innNo)+' innings':(n===1?'1st innings':'2nd innings'))+'</span></div>'+
-    '<div class="l2"><span class="sc">'+D.total+'/'+D.wkts+'</span><span class="ov">'+D.oversTxt+(D.limit?' / '+D.limit:'')+' ov</span>'+(D.freeHit?'<span class="fh">FREE HIT</span>':'')+(D.rain?'<span class="fh rn">'+breakName(D.rain).toUpperCase()+'</span>':'')+'</div>'+
-    '<div class="l3'+(photosOn()?' cm':'')+'">Run rate '+D.rr.toFixed(2)+' \u00b7 P\u2019ship '+D.pship.runs+' ('+D.pship.balls+')</div><div class="l3'+(photosOn()?' cm':'')+'">Extras '+xSum(D.extras)+' ('+xLine(D.extras)+')</div><div class="l3 tg">'+(l4||'&nbsp;')+'</div>'+(photosOn()?btn('\ud83d\udcf7',photoTake,'cam','aria-label="Take a photo" title="Take a photo"'):'')+'</div>';
+  if(V.target!=null){var need=V.target-V.total;
+    l4=need>0?('Target '+V.target+' \u00b7 need '+need+(V.ballsLeft!=null?' off '+V.ballsLeft+(V.ballsLeft>0?'<span class="sp"> \u00b7 </span><span class="rr">RRR '+(need/V.ballsLeft*bpo).toFixed(2)+'</span>':''):'')):('Target '+V.target+' reached');}
+  else if(n>1){var diff=SV.agg[V.batIdx]-SV.agg[V.bowlIdx];l4=diff>0?'Lead by '+diff:(diff<0?'Trail by '+(-diff):'Scores level');}
+  else l4=(m.format==='limited'?(V.oversDec>0&&V.limit?'Projected '+Math.round(V.rr*V.limit):''):'Unlimited overs');
+  function arrow(dir){var to=dir<0?(lk?steps[at-1]:steps[steps.length-1]):(lk?steps[at+1]||null:undefined),none=dir<0?!to:!lk;
+    return '<button class="oa" aria-label="'+(dir<0?'Previous':'Next')+' over" '+(none?'disabled':on(function(){lookGo(to);}))+'><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="'+(dir<0?'M15 3V17L4 10Z':'M5 3V17L16 10Z')+'"/></svg></button>';}
+  var l3c='l3'+(cam?' cm':(lk?' bkp':''));
+  h+=backfillBar(m,D)+'<div class="board'+(lk?' lk':'')+'"><div class="l1"><span>'+esc(bt.name)+'</span><span>'+(m.multi?'Day '+SV.day+' \u00b7 ':'')+(ips>1?ord(innNo)+' innings':(n===1?'1st innings':'2nd innings'))+'</span></div>'+
+    '<div class="l2"><span class="sc">'+V.total+'/'+V.wkts+'</span><span class="ov">'+V.oversTxt+(V.limit?' / '+V.limit:'')+' ov</span>'+(V.freeHit?'<span class="fh">FREE HIT</span>':'')+(V.rain?'<span class="fh rn">'+breakName(V.rain).toUpperCase()+'</span>':'')+'</div>'+
+    '<div class="'+l3c+'">Run rate '+V.rr.toFixed(2)+' \u00b7 P\u2019ship '+V.pship.runs+' ('+V.pship.balls+')</div><div class="'+l3c+'">Extras '+xSum(V.extras)+' ('+xLine(V.extras)+')</div><div class="l3 tg nav"><span class="tt">'+(l4||'&nbsp;')+'</span>'+arrow(-1)+arrow(1)+'</div>'+
+    (cam?btn('\ud83d\udcf7',photoTake,'cam','aria-label="Take a photo" title="Take a photo"'):'')+(lk?btn('Back to now',function(){lookGo(null);},'bk'):'')+'</div>';
   function nmSpan(id,none){var ph=id&&isPh(playerObj(m,id));return '<span class="nm'+(ph?' ph" '+on(function(){phAsk(id);}):'"')+'>'+(id?nm(m,id)+(ph?'<small>tap to name</small>':''):(none||'\u2014'))+'</span>';}
-  function bl(id,onS){var b=id&&D.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+((onS&&id)?'<svg viewBox="0 0 64 64" role="img" aria-label="On strike"><use href="#bat"></use></svg>':'')+'</span>'+nmSpan(id)+'<b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
-  var bw=D.bowler&&D.bowl[D.bowler],lastO=D.overs[D.overs.length-1],chips='';
+  function bl(id,onS){var b=id&&V.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+((onS&&id)?'<svg viewBox="0 0 64 64" role="img" aria-label="On strike"><use href="#bat"></use></svg>':'')+'</span>'+nmSpan(id)+'<b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
+  var lastO=V.overs[V.overs.length-1],bwId=V.bowler||(lk&&!lk.gap&&lastO?lastO.bowlers[lastO.bowlers.length-1]:null),bw=bwId&&V.bowl[bwId],chips='';
   var liveInn=!m.done&&!D.closed;
-  function chipOf(b){return '<span class="chip '+esc(b.kind)+'"'+((b.k!=null&&!m.done)?' '+on(function(){ballEdit(S.inn.length-1,b.k);}):'')+'>'+esc(b.lab)+'</span>';}
+  function chipOf(b){return '<span class="chip '+esc(b.kind)+'"'+((b.k!=null&&!m.done)?' '+on(function(){ballEdit(V.idx,b.k);}):'')+'>'+esc(b.lab)+'</span>';}
   function blanks(n){var t='';for(var i=0;i<n;i++)t+='<span class="us">_</span>';return t;}
-  if(lastO&&!lastO.done){var rem=bpo-D.inOver;if(R.maxBallsPerOver>0)rem=Math.min(rem,R.maxBallsPerOver-D.delivInOver);rem=liveInn?Math.max(0,rem):0;
+  if(lk&&lk.gap)chips='<span class="ol">'+lookText(lk.gap,bpo)+'</span><span class="balls"><span class="nb">not scored</span></span><span class="ot"><b>'+lk.gap.runs+'</b> run'+(lk.gap.runs===1?'':'s')+'</span>';
+  else if(lk)chips='<span class="ol">Over '+lk.no+'</span><span class="balls">'+lastO.balls.slice(-12).map(chipOf).join('')+'</span><span class="ot"><b>'+lastO.runs+'</b> run'+(lastO.runs===1?'':'s')+'</span>';
+  else if(lastO&&!lastO.done){var rem=bpo-D.inOver;if(R.maxBallsPerOver>0)rem=Math.min(rem,R.maxBallsPerOver-D.delivInOver);rem=liveInn?Math.max(0,rem):0;
     chips='<span class="ol">This over</span><span class="balls">'+lastO.balls.slice(-12).map(chipOf).join('')+blanks(rem)+'</span><span class="ot"><b>'+lastO.runs+'</b> this over</span>';}
   else if(lastO)chips='<span class="ol">Last over</span><span class="balls">'+lastO.balls.slice(-12).map(chipOf).join('')+'</span><span class="ot"><b>'+lastO.runs+'</b> last over</span>';
   else chips='<span class="ol">This over</span><span class="balls">'+(liveInn?blanks(bpo):'')+'</span><span class="ot"><b>0</b> this over</span>';
-  h+='<div class="men">'+bl(D.striker,true)+bl(D.nonStriker,false)+'<div class="bw"><span class="mk">'+(D.bowler?'<svg viewBox="0 0 64 64" role="img" aria-label="Bowling"><use href="#ball"></use></svg>':'')+'</span>'+nmSpan(D.bowler,'Bowler \u2014')+'<i>'+(bw?figs(bw,bpo):'')+'</i></div><div class="ovr">'+chips+'</div></div>';
+  h+='<div class="men'+(lk?' lk':'')+'">'+bl(V.striker,true)+bl(V.nonStriker,false)+'<div class="bw"><span class="mk">'+(bwId?'<svg viewBox="0 0 64 64" role="img" aria-label="Bowling"><use href="#ball"></use></svg>':'')+'</span>'+nmSpan(bwId,'Bowler \u2014')+'<i>'+(bw?figs(bw,bpo):'')+'</i></div><div class="ovr">'+chips+'</div></div>';
   if(m.done)h+=donePanel(m,S);
   else if(D.closed)h+=endPanel(m,S,D);
   else if(D.rain)h+=rainPanel(m,D,S);
@@ -3006,7 +3044,7 @@ VIEWS.backup=function(){var size=0;try{size=JSON.stringify(DB).length;}catch(e){
 /* ---------- help ---------- */
 VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<h2>Starting a match</h2><p><b>New match</b> asks for the format, the two teams and the toss. For each team, pick a saved team, or choose <b>Enter the team here</b> and type its name. Players can be pasted in one go as <b>Surname, First names; Surname, First names</b>, in the order you want them listed. With no names entered, give a number of players and they are shown as Player 1, Player 2 and so on.</p><p>A saved team comes with its whole squad ticked, and there is no limit on the size of a squad. Ticked players come first when you pick a batter, bowler or fielder. The rest of the squad follows with a dashed outline, and anyone picked from there joins the match.</p><p><b>Team lists</b> on the Home screen keeps your saved teams. A team\u2019s page takes the same pasted list under Bulk entry, and <b>Export team lists (CSV)</b> saves them all to one file.</p>'+
-  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen briefly to confirm it. A four, a six, a wide, a no ball, byes and leg byes show the umpire\u2019s signal with the runs that ball added; tap it to clear it sooner. <b>WICKET</b> shows his crooked finger for two seconds, then asks how the batter was out. If the ball was also a wide, no ball, bye or leg bye, that signal follows once the wicket is recorded. A maiden over, every 50 runs for a batter and every 50 runs for a partnership are followed by a full-screen congratulation; tap to clear that too. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p><p>A small bat marks the batter on strike and a ball marks the bowler. The line under them shows this over, with an underscore for each ball still to come, and the runs off it.</p><p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p><p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> shows the umpire\u2019s signal, asks how out, then who comes in. <b>Cancel</b> goes back to scoring with nothing recorded. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p><p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p><p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
+  '<h2>Scoring</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. The score you pressed fills the screen briefly to confirm it. A four, a six, a wide, a no ball, byes and leg byes show the umpire\u2019s signal with the runs that ball added; tap it to clear it sooner. <b>WICKET</b> shows his crooked finger for two seconds, then asks how the batter was out. If the ball was also a wide, no ball, bye or leg bye, that signal follows once the wicket is recorded. A maiden over, every 50 runs for a batter and every 50 runs for a partnership are followed by a full-screen congratulation; tap to clear that too. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p><p>A small bat marks the batter on strike and a ball marks the bowler. The line under them shows this over, with an underscore for each ball still to come, and the runs off it.</p><p><b>\u25c0</b> and <b>\u25b6</b>, at the right-hand end of the Target line, go back and forward through the overs of the match, one at a time and across innings. The line is there in every innings, whether or not there is a target. The top of the screen turns yellow and shows the score, batters, bowler and balls as they stood when that over ended. Overs that were never scored ball by ball count as one step. Press <b>\u25b6</b> until you reach the present, or <b>Back to now</b>. Looking back changes nothing, and the scoring buttons still record the next ball of the match, which brings you back to now. While you are looking back, the first press of <b>Undo</b> only brings you back.</p><p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for a wide or no ball with runs.</p><p><b>Bye</b> and <b>Leg bye</b> ask how many. <b>WICKET</b> shows the umpire\u2019s signal, asks how out, then who comes in. <b>Cancel</b> goes back to scoring with nothing recorded. <b>Other</b> covers 5s and 7s, overthrows, short runs, penalty runs, swapping strike and retirements.</p><p><b>Swap bowler</b>, under <b>Other</b>, changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 Change bowler mid-over.</p><p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Choosing batters, bowlers and fielders</h2><p>The lists for the next batter, the next bowler and the fielder in a dismissal offer the whole squad. A bowler who bowled the last over is greyed out.</p><p><b>TBC</b> is the last name in the next-batter and next-bowler lists. Use it when you do not yet know who the player is and want to keep scoring. It is recorded as TBC 1, TBC 2 and so on. To name the player later, tap the underlined name on the scoring screen, or press <b>Who is this?</b> under Menu \u2192 Team lists. From the scorecard, tap the player and the same question is at the top of the page. Everything recorded for the stand-in moves to the player you pick. For someone who is not in the squad, rename the stand-in under Team lists.</p><p>To change the order of a list, hold a name, then drag it to its new place. The order is kept, and the saved team list follows it.</p>'+
   '<h2>Breaks in play</h2><p><b>Break in play</b>, under <b>Other</b>, records rain, drinks, lunch, tea, dinner, a change of innings and, in a multi-day match, stumps. Other is also on the next-bowler and next-batter screens, so a break can be recorded at the change of an over. Each break records the time play stopped and the score, and runs a clock until you press Resume play. If you press Resume play before an interval is over, to get set up, the app asks whether to record the full interval, with play resuming on time, or to cut it short at the time you pressed. Lunch, tea, dinner, the change of innings and drinks start with their standard lengths (40, 20, 40, 10 and 5 minutes unless changed in the rules) and show when play is due back. Drinks does not end a session. Every time, and the minutes, can be edited afterwards from the same place.</p><p>To correct the times of a rain delay, press <b>Edit</b>: enter when rain stopped play and, if lunch or tea was taken during the delay, when it was taken and how long it was. The app ends the interval that many minutes later and continues the rain delay from then. If it is still raining when lunch or tea ends, press <b>Rain continues</b> on the interval screen: the interval is recorded at its usual length and a rain delay starts from that moment, marked as continuing after lunch or tea with the time the interval was taken. If rain runs into lunch or tea, press <b>Lunch taken</b> or <b>Tea taken</b> on the rain screen. When play resumes, the app asks whether to count the interval at its usual length; if so, the rest of the time off the field is counted as the rain delay.</p><p>When an innings ends, <b>Change of innings break first</b> records that break before the next innings starts. For lunch, tea or dinner taken between innings, start the next innings first, then record the break before the first ball.</p>'+
   '<h2>Getting around</h2><p>Slide the scoring screen to the left for the scorecard, and slide the scorecard to the left for the charts. Slide to the right to come back. From the scoring screen, a slide to the right opens the team lists, and a slide to the left closes them. Start each slide a little in from the edge of the screen, because Android keeps the very edge for Back. The <b>Card</b> button also opens the scorecard.</p>'+

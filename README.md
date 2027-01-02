@@ -3,6 +3,7 @@
 A ball-by-ball cricket scoring app for Chrome on Android.
 
 - Big-button scoring pad on a single portrait screen, with haptic feedback
+- Arrows on the Target line that look back and forward through the overs of the match, without changing them
 - Installs from Chrome and runs without a connection
 - Team lists, corrections, limited and unlimited overs, one or two innings a side
 - One CSV export per match, which the app can import again, or add to a match already on the phone as a catch-up
