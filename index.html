@@ -878,7 +878,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.9.7',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.8',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -3029,7 +3029,7 @@ VIEWS.rules=function(){var isM=ui.rulesFor==='match',h=head(isM?'Match details a
   h+='<div class="opt">'+btn('Save',function(){var d=E.DEFAULT_RULES,r={};for(var k in d){var v=ui.form['r_'+k];r[k]=typeof d[k]==='number'?(Number(v)||0):(typeof d[k]==='boolean'?!!v:v);}
     if(r.ballsPerOver<1)r.ballsPerOver=6;if(r.battersPerSide<2)r.battersPerSide=2;
     if(isM){var m=cm(),tossWas=m.toss?{w:m.toss.w,d:m.toss.d}:null;m.rules=r;m.date=ui.form.mdate||m.date;m.comp=(ui.form.mcomp||'').trim();m.venue=(ui.form.mvenue||'').trim();m.multi=!!ui.form.mmulti;m.toss=(ui.form.mtossw==='0'||ui.form.mtossw==='1')?{w:Number(ui.form.mtossw),d:ui.form.mtossd==='bowl'?'bowl':'bat'}:null;}
-    else{DB.rules=r;DB.ui={haptics:!!ui.form.u_haptics,sound:!!ui.form.u_sound,awake:!!ui.form.u_awake};}
+    else{DB.rules=r;DB.ui.haptics=!!ui.form.u_haptics;DB.ui.sound=!!ui.form.u_sound;DB.ui.awake=!!ui.form.u_awake;} /* only these three: DB.ui also holds the photo settings */
     save();buzz('ok');toast('Saved');go(isM?'score':'home');if(isM)tossFollow(cm(),tossWas);},'pri')+
     btn('Reset to standard Laws',function(){var keep=ui.form;rulesForm(null);['mdate','mcomp','mvenue','mmulti','mtossw','mtossd'].forEach(function(k){ui.form[k]=keep[k];});render();})+'</div></div>';
   return h;};
