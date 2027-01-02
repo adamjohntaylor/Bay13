@@ -39,7 +39,7 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .board .tg{color:var(--blue)}
 /* the Target line: text on the left, the two over arrows at the right-hand end. The arrows' touch area reaches past what is drawn */
 .board .tg.nav{display:flex;align-items:center;gap:6px;min-height:38px;overflow:visible}
-.tg .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tg .tt.two{font-size:.92rem;line-height:1.2}.tg .tt.two .sp{display:none}.tg .tt.two .rr{display:block}.tg .tt.sm{font-size:.8rem}
+.tg .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tg .tt.tw2{font-size:.92rem;line-height:1.2}.tg .tt.tw2 .sp{display:none}.tg .tt.tw2 .rr{display:block}.tg .tt.sm{font-size:.8rem}
 .tg .oa{position:relative;flex:none;width:44px;height:36px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f3f6f4;color:var(--blue)}.tg .oa::after{content:'';position:absolute;inset:-5px -3px -6px}
 .tg .oa svg{width:20px;height:20px;display:block}.tg .oa[disabled]{opacity:.3}
 /* looking back at an earlier over */
@@ -878,7 +878,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.9.1',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.2',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -907,7 +907,7 @@ var VIB={cheer:[30,50,30,50,30,50,130],tick:28,four:[35,45,35],six:[35,45,35,45,
 function buzz(k){if(DB.ui.haptics&&navigator.vibrate){try{navigator.vibrate(VIB[k]||28);}catch(e){}}
   if(DB.ui.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();
     o.frequency.value=k==='wicket'?220:(k==='err'?150:880);g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(k==='wicket'?.25:.05));}catch(e){}}}
-function fitOver(){var t=document.querySelector('.tg .tt');if(t){if(t.scrollWidth>t.clientWidth+1)t.classList.add('two');if(t.scrollWidth>t.clientWidth+1)t.classList.add('sm');}
+function fitOver(){var t=document.querySelector('.tg .tt');if(t){if(t.scrollWidth>t.clientWidth+1)t.classList.add('tw2');if(t.scrollWidth>t.clientWidth+1)t.classList.add('sm');}
   var b=document.querySelector('.ovr .balls');if(!b)return;var c,l=document.querySelector('.ovr .ol');
   if(b.scrollWidth>b.clientWidth+1&&l)l.style.display='none';
   while(b.scrollWidth>b.clientWidth+1&&(c=b.querySelector('.chip')))b.removeChild(c);}
