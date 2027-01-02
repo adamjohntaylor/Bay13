@@ -878,7 +878,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.9.2',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.3',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1044,17 +1044,17 @@ function umpire(kind,extra){
      so that no line crosses a shoulder or an elbow however the arm moves. The shading fades out towards each joint */
   function arm(s,o){var x=s<0?77:123,c=s<0?'L':'R',open=kind==='bye',
       ln=function(col){return ' fill="'+col+'" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round"';},
-      up=function(a){return '<path d="M'+n(x-7.4)+' 100L'+n(x-6.9)+' 124.5A6.9 6.9 0 0 0 '+n(x+6.9)+' 124.5L'+n(x+7.4)+' 100Z"'+a+'/>';},
-      lo=function(a){return '<path d="M'+n(x-6.9)+' 124.5A6.9 6.9 0 0 1 '+n(x+6.9)+' 124.5L'+n(x+5)+' 150.4Q'+x+' 155 '+n(x-5)+' 150.4Z"'+a+'/>';},
-      sl=function(a){return '<path d="M'+n(x-9.2)+' 97C'+n(x-9.4)+' 89.6 '+n(x-6)+' 85 '+x+' 85S'+n(x+9.4)+' 89.6 '+n(x+9.2)+' 97L'+n(x+8.9)+' 110.5Q'+x+' 113 '+n(x-8.9)+' 110.5Z"'+a+'/>';},
+      up=function(a){return '<path d="M'+n(x-5.6)+' 100L'+n(x-5.4)+' 124.5A5.4 5.4 0 0 0 '+n(x+5.4)+' 124.5L'+n(x+5.6)+' 100Z"'+a+'/>';},
+      lo=function(a){return '<path d="M'+n(x-5.4)+' 124.5A5.4 5.4 0 0 1 '+n(x+5.4)+' 124.5L'+n(x+4.8)+' 150.4Q'+x+' 155 '+n(x-4.8)+' 150.4Z"'+a+'/>';},
+      sl=function(a){return '<path d="M'+n(x-6.9)+' 96C'+n(x-7)+' 89.3 '+n(x-4.5)+' 85 '+x+' 85S'+n(x+7)+' 89.3 '+n(x+6.9)+' 96L'+n(x+6.9)+' 110.5Q'+x+' 112.7 '+n(x-6.9)+' 110.5Z"'+a+'/>';},
       /* soft shade down one side, from nothing at y0 to its full width at y1 */
       sd=function(d,y0,y1,w0,w1,t,g){return '<path d="M'+n(x+d*w0)+' '+y0+'L'+n(x+d*w1)+' '+y1+'H'+n(x+d*(w1-t))+'Q'+n(x+d*(w1-t*.8))+' '+n(y0+(y1-y0)*.45)+' '+n(x+d*w0)+' '+y0+'Z" fill="url(#'+g+(d<0?'l':'r')+')"/>';};
     if(o)return '<g class="u-arm'+c+'">'+up(ln(skl))+sl(ln(shl))+'<g class="u-fore'+c+'">'+lo(ln(skl))+'</g></g>';
-    return '<g class="u-arm'+c+'">'+up(' fill="'+sk+'"')+'<g class="u-fore'+c+'">'+lo(' fill="'+sk+'"')+sd(-1,128,150.6,6.8,5,3.6,'uks')+sd(1,128,150.6,6.8,5,3.6,'uks')+
+    return '<g class="u-arm'+c+'">'+up(' fill="'+sk+'"')+'<g class="u-fore'+c+'">'+lo(' fill="'+sk+'"')+sd(-1,128,150.6,5.3,4.8,3,'uks')+sd(1,128,150.6,5.3,4.8,3,'uks')+
       (s<0?'<path d="M'+n(x-5.4)+' 145.4q5.4 1.4 10.8 0v3.2q-5.4 1.4-10.8 0z" fill="#20252b"/><rect x="'+n(x-2.1)+'" y="145" width="4.2" height="4.4" rx="1" fill="#cfd3d6" stroke="#20252b" stroke-width=".6"/>':'')+
       '<g class="u-wr'+c+'">'+(open&&s>0?openHand(x,151.2,-s):(kind==='wicket'&&s<0?crookedHand(x,151.2):hand(x,151.2,-s)))+'</g></g>'+
-      sl(' fill="'+sh+'"')+sd(-1,95,110.4,9.2,8.9,5.4,'uss')+sd(1,95,110.4,9.2,8.9,5.4,'uss')+
-      '<path d="M'+n(x-8.9)+' 107.9Q'+x+' 110.4 '+n(x+8.9)+' 107.9" fill="none" stroke="'+shl+'" stroke-width="1.1"/><path d="M'+n(x-8.9)+' 110.5Q'+x+' 113 '+n(x+8.9)+' 110.5" fill="none" stroke="'+shl+'" stroke-width=".8"/></g>';}
+      sl(' fill="'+sh+'"')+sd(-1,95,110.4,6.9,6.9,4.1,'uss')+sd(1,95,110.4,6.9,6.9,4.1,'uss')+
+      '<path d="M'+n(x-6.9)+' 107.9Q'+x+' 110.1 '+n(x+6.9)+' 107.9" fill="none" stroke="'+shl+'" stroke-width="1.1"/><path d="M'+n(x-6.9)+' 110.5Q'+x+' 112.7 '+n(x+6.9)+' 110.5" fill="none" stroke="'+shl+'" stroke-width=".8"/></g>';}
   function shoe(x){return '<path d="M'+n(x-6.2)+' 227.6Q'+n(x-8.8)+' 232.6 '+n(x-9)+' 236H'+n(x+9)+'Q'+n(x+8.8)+' 232.6 '+n(x+6.2)+' 227.6Z" fill="#f1f1ec" stroke="#9aa39b" stroke-width=".8"/><rect x="'+n(x-9.2)+'" y="235.2" width="18.4" height="2.5" rx="1.2" fill="#8d968e"/><path d="M'+n(x-3)+' 231h6M'+n(x-3.5)+' 233.1h7" stroke="#9aa39b" stroke-width=".6"/>';}
   var h='<svg class="umpire '+kind+(extra?' '+extra:'')+'" viewBox="'+(kind==='wicket'?'18 4 164 246':'-12 0 224 250')+'" role="img" aria-label="Umpire signalling '+SIGNAL[kind]+'"><defs>'+
     '<linearGradient id="ush" x1="0" x2="1"><stop offset=".18" stop-color="'+sh+'"/><stop offset=".4" stop-color="#3b8bc6"/><stop offset=".76" stop-color="'+sh+'"/></linearGradient>'+
@@ -1070,7 +1070,7 @@ function umpire(kind,extra){
   else h+=seg(110,132,183,21.4,16.4,LG)+seg(110,182,230,16.4,12.6,LG)+shoe(110);
   h+='<path d="M82 130.5H118V135.3H82Z" fill="#0d1015"/><rect x="97.4" y="130.8" width="5.2" height="4.2" rx=".8" fill="none" stroke="#c9ccd0" stroke-width=".9"/></g><g class="u-upper">';
   /* arms, then the shirt over them */
-  var SB='M94.5 84.4Q86 85.3 78.6 85.2Q73.6 87.4 74.6 94.4Q76.4 99.6 82.4 104Q80.5 116 80.9 124Q81.3 129 82.4 132.5H117.6Q118.7 129 119.1 124Q119.5 116 117.6 104Q123.6 99.6 125.4 94.4Q126.4 87.4 121.4 85.2Q114 85.3 105.5 84.4Q100 88.6 94.5 84.4Z',R1=kind!=='four',SW='M129 80.7H143.4Q145.4 90 143.4 99.3H129C121 99.4 116.8 96 116.8 90S121 80.6 129 80.7Z';
+  var SB='M94.5 84.4Q86 85.3 79 85.2Q75.4 87 76.2 94Q77.6 99.8 82.4 105Q80.5 116 80.9 124Q81.3 129 82.4 132.5H117.6Q118.7 129 119.1 124Q119.5 116 117.6 105Q122.4 99.8 123.8 94Q124.6 87 121 85.2Q114 85.3 105.5 84.4Q100 88.6 94.5 84.4Z',R1=kind!=='four',SW='M129 83.1H143.4Q144.9 90 143.4 96.9H129C121 97 117.6 95 117.6 90S121 83 129 83.1Z';
   h+=arm(-1,true)+(R1?arm(1,true):'<g class="u-sweepR"><g class="u-sweepS"><path d="'+SW+'" fill="'+shl+'" stroke="'+shl+'" stroke-width="1.5" stroke-linejoin="round"/></g></g>')+'<g class="u-coat"><path d="'+SB+'" fill="'+shl+'" stroke="'+shl+'" stroke-width="1.5" stroke-linejoin="round"/></g>'+arm(-1)+(R1?arm(1):'');
   h+='<g class="u-coat"><path d="'+SB+'" fill="'+SH+'"/><path d="M82.3 107Q80.5 116 80.9 124Q81.3 129 82.4 132.5H88.6Q85.2 120 82.3 107Z" fill="url(#ussl)"/><path d="M117.7 107Q119.5 116 119.1 124Q118.7 129 117.6 132.5H111.4Q114.8 120 117.7 107Z" fill="url(#ussr)"/>'+
     '<path d="M82.2 106Q80.5 116 80.9 124Q81.3 129 82.4 132.5H117.6Q118.7 129 119.1 124Q119.5 116 117.8 106" fill="none" stroke="'+shl+'" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>'+
@@ -1097,8 +1097,8 @@ function umpire(kind,extra){
     '<path d="M88.6 53.4Q87.6 42.4 92.6 39.8Q100 37 107.4 39.8Q112.4 42.4 111.4 53.4Q100 56 88.6 53.4Z" fill="url(#uhg)" stroke="'+hl+'" stroke-width=".8"/>'+
     '<path d="M88.4 49.4Q100 52 111.6 49.4L111.4 53.4Q100 56 88.6 53.4Z" fill="'+dk+'"/><path d="M94.6 41q5.4 2 10.8 0" fill="none" stroke="'+hl+'" stroke-width=".7" stroke-linecap="round"/></g>';
   /* four: the sweeping arm passes in front of the chest */
-  if(kind==='four')h+='<g class="u-sweepR"><g class="u-sweepS"><path d="M132 83L184.2 85.2Q186 90 184.2 94.8L132 97Z" fill="url(#uskv)"'+ss+'/>'+
-    '<path d="'+SW+'" fill="'+sh+'"/><path d="M127 99.2H143.4L144.2 95.6Q136 95.4 127 99.2Z" fill="'+shd+'" opacity=".45"/><path d="M129.5 80.7H143.4Q145.4 90 143.4 99.3H129.5" fill="none" stroke="'+shl+'" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 81.2q1.8 8.8 0 17.6" fill="none" stroke="'+shl+'" stroke-width="1.3"/></g>'+
+  if(kind==='four')h+='<g class="u-sweepR"><g class="u-sweepS"><path d="M132 84.6L184.2 85.3Q186 90 184.2 94.7L132 95.4Z" fill="url(#uskv)"'+ss+'/>'+
+    '<path d="'+SW+'" fill="'+sh+'"/><path d="M127 96.8H143.4L144 93.9Q136 93.7 127 96.8Z" fill="'+shd+'" opacity=".45"/><path d="M129.5 83.1H143.4Q144.9 90 143.4 96.9H129.5" fill="none" stroke="'+shl+'" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 83.5q1.4 6.5 0 13" fill="none" stroke="'+shl+'" stroke-width="1.3"/></g>'+
     '<g class="u-sweepH"><g class="u-sweepHi"><g transform="rotate(-90 184.2 90)">'+hand(184.2,90,1)+'</g></g><g class="u-sweepF"><rect x="181.6" y="83" width="12.4" height="14" rx="4.8" fill="url(#uskv)"'+ss+'/><path d="M184.6 84v3.2M187 83.6v3.6M189.4 83.6v3.6M191.8 84v3.2" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/></g></g></g>';
   h+='</g></g>';
   /* the flourish that goes with each signal */
