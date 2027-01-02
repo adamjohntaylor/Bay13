@@ -878,7 +878,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.9.3',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.4',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1035,10 +1035,10 @@ function umpire(kind,extra){
     /* the finger is laid down twice, outline then skin, so that it stays one smooth finger however far it bends */
     function bone(c,y0,y1,w0,w1,inner,o){return '<g class="'+c+'"><path d="M'+n(2.7-w0/2)+' '+y0+'A'+n(w0/2)+' '+n(w0/2)+' 0 0 0 '+n(2.7+w0/2)+' '+y0+'L'+n(2.7+w1/2)+' '+y1+'A'+n(w1/2)+' '+n(w1/2)+' 0 0 0 '+n(2.7-w1/2)+' '+y1+'Z" fill="'+(o?skl:sk)+'"'+(o?' stroke="'+skl+'" stroke-width="1.1"':'')+'/>'+inner+'</g>';}
     function finger(o){return bone('u-ix1',-10.8,-16,3.4,3.1,bone('u-ix2',-16,-19.8,3.1,2.8,bone('u-ix3',-19.8,-22.6,2.8,2.4,o?'':'<path d="M3.8 -22.9Q4.1 -21.6 3.8 -20.6Q3 -21.4 3.1 -23.1Z" fill="#f3d9c6" stroke="'+skl+'" stroke-width=".3"/>',o)+(o?'':'<path d="M1.5 -19.6q.6 .4 1.2 .2" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o)+(o?'':'<path d="M1.3 -15.8q.7 .4 1.4 .2" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round"/>'),o);}
-    return '<g class="u-fingers" transform="translate('+x+' '+y+') rotate(180) scale(.96)">'+
-      '<path d="M-3.6 1Q-5.6 -3 -5.7 -7Q-5.8 -11.6 -3.4 -12.9Q0 -14 4 -12.4Q6.1 -11.2 5.9 -7.4Q5.7 -3 3.9 1Z" fill="'+SK+'"'+ss+'/>'+finger(true)+finger(false)+
-      '<path d="M-5.7 -7.6Q-6.9 -9.4 -5.6 -11.6Q-3.8 -13.8 -1.6 -12.8Q.4 -11.6 -.2 -9.2" fill="'+sk+'"'+ss+'/><path d="M-5.9 -4.6Q-7 -6.4 -5.6 -8.2Q-3.6 -9.8 -1.4 -8.6" fill="'+sk+'"'+ss+'/><path d="M-5 -1.9Q-6.4 -3.4 -5.2 -5Q-3.4 -6.4 -1.4 -5.4" fill="'+sk+'"'+ss+'/>'+
-      '<path d="M4.4 -1.2Q5.2 -5.2 3.2 -7.6L-.9 -10.4Q-2.9 -11 -3.3 -9.4Q-3.4 -8.2 -2 -7.2L.4 -5.2Q.6 -2.4 1.6 -.6" fill="'+sk+'"'+ss+'/></g>';}
+    return '<g class="u-fingers" transform="translate('+x+' '+y+') rotate(180) scale(-.96 .96)">'+
+      '<g transform="translate(0 -1.2)">'+finger(true)+finger(false)+'</g><path d="M-3.6 1Q-5.6 -3 -5.7 -7Q-5.8 -11.6 -3.4 -12.7Q-1 -13.2 1 -12.1Q3.6 -12.4 5 -11Q6.1 -9.8 5.9 -7.2Q5.7 -3 3.9 1Z" fill="'+SK+'"'+ss+'/>'+
+      '<path d="M-5.7 -7.9Q-6.9 -9.6 -5.6 -11.7Q-3.8 -13.8 -1.5 -12.7Q.3 -11.6 -.5 -9.4" fill="'+sk+'"'+ss+'/><path d="M-5.9 -4.7Q-7 -6.5 -5.6 -8.3Q-3.6 -9.8 -1.3 -8.7" fill="'+sk+'"'+ss+'/><path d="M-5 -1.9Q-6.4 -3.4 -5.2 -5Q-3.4 -6.4 -1.5 -5.5" fill="'+sk+'"'+ss+'/>'+
+      '<path d="M2.9 -9.3Q3.2 -6.4 2.4 -3.8M1.5 -11.4Q1.3 -10.4 .7 -9.8" fill="none" stroke="'+skl+'" stroke-width=".5" stroke-linecap="round" opacity=".5"/></g>';}
   /* an arm: short sleeve over the upper arm, bare forearm; the left wrist has a watch.
      Each arm is laid down twice, outlines first (o) and colour after, with the shirt done the same way in between,
      so that no line crosses a shoulder or an elbow however the arm moves. The shading fades out towards each joint */
@@ -1107,7 +1107,7 @@ function umpire(kind,extra){
   if(kind==='six')h+=fx(rays(63,8)+rays(137,8));
   else if(kind==='four')h+=fx('<path d="M196 106q-60 13-120 0"/><path d="M188 116q-52 11-106 0"/>','#e8d9a8',1.9);
   else if(kind==='wide')h+=fx('<g class="fl"><path d="M52 73H14M20.5 66.5L14 73l6.5 6.5"/></g><g class="fr"><path d="M148 73h38M179.5 66.5L186 73l-6.5 6.5"/></g>',null,2.4);
-  else if(kind==='wicket')h+=fx('<path d="M43.4 19.4q-2 2.4-1.6 5.6"/><path d="M40.2 18q-2.7 3.5-2.1 8"/>',null,1.4);
+  else if(kind==='wicket')h+=fx('<path d="M67.2 19.4q2 2.4 1.6 5.6"/><path d="M70.4 18q2.7 3.5 2.1 8"/>',null,1.4);
   else if(kind==='noball')h+=fx('<path d="M88.4 70.2l-7-2.8"/><path d="M87.8 73.2h-7.6"/><path d="M88.4 76.2l-7 2.8"/>',null,1.6);
   else if(kind==='legbye')h+=fx('<path d="M156 141l4.5-5.5"/><path d="M160 147l7-2"/><path d="M150.5 138.5l.8-7"/>',null,1.8);
   return h+'</svg>';}
