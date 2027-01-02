@@ -878,7 +878,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.9.6',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.9.7',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -1062,7 +1062,7 @@ function umpire(kind,extra){
     '<linearGradient id="ulg" x1="0" x2="1"><stop offset="0" stop-color="#0f141a"/><stop offset=".45" stop-color="#2a3340"/><stop offset="1" stop-color="#0f141a"/></linearGradient>'+
     '<linearGradient id="usk" x1="0" x2="1"><stop offset="0" stop-color="'+skd+'"/><stop offset=".36" stop-color="#e0b28c"/><stop offset=".74" stop-color="'+sk+'"/><stop offset="1" stop-color="'+skd+'"/></linearGradient>'+
     '<linearGradient id="uskv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0b28c"/><stop offset=".6" stop-color="'+sk+'"/><stop offset="1" stop-color="'+skd+'"/></linearGradient>'+
-    '<linearGradient id="uhb" x1="0" x2="0" y1="0" y2="1"><stop offset=".25" stop-color="#d9d3bd"/><stop offset=".7" stop-color="#fbf8ec"/></linearGradient><linearGradient id="uhc" x1="0" x2="1"><stop offset="0" stop-color="#d9d3bd"/><stop offset=".35" stop-color="#fbf8ec"/><stop offset=".7" stop-color="#f3efdf"/><stop offset="1" stop-color="#d3ccb5"/></linearGradient></defs>'+
+    '<linearGradient id="uhg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbf8ec"/><stop offset="1" stop-color="#d6d0ba"/></linearGradient><linearGradient id="uhu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="53.7" y2="60.7"><stop offset="0" stop-color="#ece7d5"/><stop offset="1" stop-color="#c9c2aa"/></linearGradient></defs>'+
     '<ellipse cx="100" cy="240" rx="39" ry="4.6" fill="#000" opacity=".15"/><g class="u-all"><g class="u-legs">';
   /* hips, belt and legs */
   h+='<path d="M82.2 130.7H117.8L120.7 138.1V145.1Q120.7 153.1 112 153.1H88Q79.3 153.1 79.3 145.1V138.1Z" fill="'+dk+'"/>'+seg(90,132,183,21.4,16.4,LG)+seg(90,182,230,16.4,12.6,LG)+shoe(90);
@@ -1080,9 +1080,11 @@ function umpire(kind,extra){
     '<rect x="106.6" y="98.4" width="6.2" height="4.6" rx="1" fill="#f3f6f8" opacity=".9"/></g>';
   /* neck, head and hat */
   h+='<path d="M94.4 73.6h11.2l1 11.6q-6.6 3.6-13.2 0z" fill="'+skd+'"/><g class="u-head">'+
+    /* the hat is tilted back a little: the brim is seen from just below, its back half behind the head and its front edge above the forehead */
+    '<ellipse cx="100" cy="57.2" rx="25.5" ry="3.5" fill="url(#uhu)" stroke="'+hl+'" stroke-width=".8"/>'+
     '<ellipse cx="89.1" cy="64.6" rx="2.1" ry="3.7" fill="'+sk+'"'+ss+'/><ellipse cx="110.9" cy="64.6" rx="2.1" ry="3.7" fill="'+sk+'"'+ss+'/><path d="M88.7 63.2q.8 1.4 .4 3M111.3 63.2q-.8 1.4-.4 3" fill="none" stroke="'+skl+'" stroke-width=".5"/>'+
     '<path d="M89.7 62Q89.4 50.8 100 50.2Q110.6 50.8 110.3 62Q110.3 69.6 107.3 73.8Q104 77.6 100 77.6Q96 77.6 92.7 73.8Q89.7 69.6 89.7 62Z" fill="'+SK+'"'+ss+'/>'+
-    '<path d="M89.8 56.6q-.9 4.2 .2 8.6l1.8-.5v-7.6zM110.2 56.6q.9 4.2-.2 8.6l-1.8-.5v-7.6z" fill="#8e8a84"/><path d="M89.9 57Q100 59.6 110.1 57L110.1 59.2Q100 62.8 89.9 59.2Z" fill="#5a3a22" opacity=".3"/>'+
+    '<path d="M89.8 56.6q-.9 4.2 .2 8.6l1.8-.5v-7.6zM110.2 56.6q.9 4.2-.2 8.6l-1.8-.5v-7.6z" fill="#8e8a84"/><path d="M89.6 58.6Q90.6 54.6 100 54.6Q109.4 54.6 110.4 58.6Q108.4 56.9 100 56.9Q91.6 56.9 89.6 58.6Z" fill="#5a3a22" opacity=".3"/>'+
     '<path d="M91.2 68.4q1.5 5.4 5 7.4M108.8 68.4q-1.5 5.4-5 7.4" fill="none" stroke="'+skd+'" stroke-width="1.3" stroke-linecap="round" opacity=".45"/><g class="u-face">'+
     '<path d="M92.5 60.3q2.5-1.4 5.1-.3M102.4 60q2.6-1.1 5.1.3" fill="none" stroke="#6f665c" stroke-width="1.35" stroke-linecap="round"/>'+
     '<g class="u-eyes"><ellipse cx="95.2" cy="62.9" rx="2.35" ry="1.4" fill="#f4f1ea"/><ellipse cx="104.8" cy="62.9" rx="2.35" ry="1.4" fill="#f4f1ea"/><circle cx="95.3" cy="62.9" r="1.25" fill="#4a3b2e"/><circle cx="104.7" cy="62.9" r="1.25" fill="#4a3b2e"/>'+
@@ -1093,11 +1095,11 @@ function umpire(kind,extra){
     '<path d="M96.1 68.8q-1.3 1.6-1.1 3.4M103.9 68.8q1.3 1.6 1.1 3.4" fill="none" stroke="'+skd+'" stroke-width=".55" stroke-linecap="round" opacity=".8"/>'+
     '<g class="u-smile"><path d="M96.4 72.2q3.6.9 7.2 0" fill="none" stroke="#8a4a3c" stroke-width="1.1" stroke-linecap="round"/><path d="M97.7 73.9q2.3.9 4.6 0" fill="none" stroke="#b57766" stroke-width=".8" stroke-linecap="round" opacity=".85"/></g>'+
     '<g class="u-call"><ellipse cx="100" cy="72.6" rx="2.7" ry="3.1" fill="#5e211d"/><path d="M98.2 70.9h3.6" stroke="#f1ece4" stroke-width=".7" stroke-linecap="round"/></g></g>'+
-    /* the hat: the crown is wider than the skull and comes down over it, and the brim dips across the forehead and falls a little at the sides */
-    '<g transform="translate(0 -1)"><path d="M77.6 57.4Q81.6 53.2 88.6 51.4H111.4Q118.4 53.2 122.4 57.4Q123 58.5 121.6 58.5Q116 57.5 111.4 58.2Q100 60.9 88.6 58.2Q84 57.5 78.4 58.5Q77 58.5 77.6 57.4Z" fill="url(#uhb)" stroke="'+hl+'" stroke-width=".8" stroke-linejoin="round"/>'+
-    '<path d="M87.7 53.6Q87.5 45.6 90.3 41.4Q92.2 38.7 95.6 39.1Q100 40.5 104.4 39.1Q107.8 38.7 109.7 41.4Q112.5 45.6 112.3 53.6Q100 57.4 87.7 53.6Z" fill="url(#uhc)" stroke="'+hl+'" stroke-width=".8" stroke-linejoin="round"/>'+
-    '<path d="M87.7 49.6Q100 53.3 112.3 49.6L112.3 53.6Q100 57.4 87.7 53.6Z" fill="'+dk+'"/>'+
-    '<path d="M95.2 41.3Q96.6 44 96.3 46.6M104.8 41.3Q103.4 44 103.7 46.6" fill="none" stroke="'+hl+'" stroke-width=".7" stroke-linecap="round" opacity=".75"/></g></g>';
+    /* the crown, then the front of the brim over the foot of it */
+    '<path d="M88.6 55.6Q87.5 46.2 92.5 43.6Q100 40.8 107.5 43.6Q112.5 46.2 111.4 55.6Q100 53.6 88.6 55.6Z" fill="url(#uhg)" stroke="'+hl+'" stroke-width=".8"/>'+
+    '<path d="M88.3 50.9Q100 48.9 111.7 50.9L111.4 55.6Q100 53.6 88.6 55.6Z" fill="'+dk+'"/>'+
+    '<path d="M74.5 57.2A25.5 3.5 0 0 1 125.5 57.2Q118 57.9 110.7 57.9Q109.4 55.3 100 55.3Q90.6 55.3 89.3 57.9Q82 57.9 74.5 57.2Z" fill="url(#uhu)"/>'+
+    '<path d="M74.5 57.2A25.5 3.5 0 0 1 125.5 57.2" fill="none" stroke="'+hl+'" stroke-width=".8"/></g>';
   /* four: the sweeping arm passes in front of the chest */
   if(kind==='four')h+='<g class="u-sweepR"><g class="u-sweepS"><path d="M132 84.6L184.2 85.3Q186 90 184.2 94.7L132 95.4Z" fill="url(#uskv)"'+ss+'/>'+
     '<path d="'+SW+'" fill="'+sh+'"/><path d="M127 96.8H143.4L144 93.9Q136 93.7 127 96.8Z" fill="'+shd+'" opacity=".45"/><path d="M129.5 83.1H143.4Q144.9 90 143.4 96.9H129.5" fill="none" stroke="'+shl+'" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 83.5q1.4 6.5 0 13" fill="none" stroke="'+shl+'" stroke-width="1.3"/></g>'+
