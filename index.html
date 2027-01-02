@@ -55,6 +55,8 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 /* a batter's hand, straight after the name. The name gives way first, so LH or RH always shows */
 .men .nmw{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;cursor:pointer}.men .nmw .nm{flex:0 1 auto;min-width:0}.men .nmw .nm.sm{font-size:.98rem;letter-spacing:-.01em}
 .lrh{flex:none;font-size:.88rem;font-weight:700;color:var(--mut);white-space:nowrap;cursor:pointer}.lrh.no{align-self:center;padding:0 5px;border:1.5px dashed #1d5fb4;border-radius:7px;color:#1d5fb4;font-size:.78rem;line-height:1.35}
+/* the batter's ID, such as "blue shoes", after the hand. It can be tapped a little outside what is drawn */
+.idb{flex:none;position:relative;align-self:center;display:inline-block;padding:1px 6px;border-radius:7px;background:#dfe7e2;color:var(--ink);font-size:.8rem;font-weight:700;line-height:1.35;white-space:nowrap;cursor:pointer}.idb.no{padding:0 5px;border:1.5px dashed #1d5fb4;background:none;color:#1d5fb4;font-size:.78rem}.men .nmw .nm{min-width:3.1em}.men .idb.xs{font-size:.62rem;padding:1px 3px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.men .nmw:has(.idb:not(.no)) .nm.ph small{display:none}.men .idb::after{content:'';position:absolute;inset:-4px -8px -4px -3px}
 .men b{font-size:1.2rem;min-width:36px;text-align:right}
 .men i{font-style:normal;color:var(--mut);min-width:48px;text-align:right}
 .men .bw{border-top:1px dashed var(--line)}
@@ -98,6 +100,8 @@ button[disabled],button.dis{opacity:.4}button.off{opacity:.65}
 .res{font-size:1.2rem;font-weight:800;color:var(--g)}
 #sheet{display:none}
 #sheet.open{display:flex;position:fixed;inset:0;z-index:10;flex-direction:column;justify-content:flex-end}
+/* a sheet with something to type sits at the top, clear of the keyboard */
+#sheet.open:has(.topin){justify-content:flex-start}#sheet .sheet:has(.topin){border-radius:0 0 18px 18px}
 .shade{position:absolute;inset:0;background:#0009}
 .sheet{position:relative;background:#f4f7f4;border-radius:18px 18px 0 0;padding:12px 12px 18px;max-height:94vh;max-height:94dvh;overflow:auto;width:100%;max-width:560px;margin:0 auto}
 .page{flex:1;min-height:0;overflow:auto;padding:12px}
@@ -129,7 +133,7 @@ td small{color:var(--mut);display:block}
 th{font-size:.74rem;color:var(--mut);text-transform:uppercase}
 .rowbtn{display:flex;gap:6px;align-items:center;margin:6px 0}
 .rowbtn .nm{flex:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rowbtn .nmc{flex:1;min-width:0;cursor:pointer}.rowbtn .nmc .nm{display:block;line-height:1.25}.rowbtn .nmc .lrh.no{display:inline-block}
+.rowbtn .nmc{flex:1;min-width:0;cursor:pointer}.rowbtn .nmc .nm{display:block;line-height:1.25}.rowbtn .nmc .lrh.no{display:inline-block}.rowbtn .nmc .idb{margin-left:5px}
 .rowbtn button{min-height:44px;font-weight:700;font-size:.9rem}.rowbtn button.ml{flex:none;min-width:46px;padding:4px 6px;display:flex;align-items:center;justify-content:center}.rowbtn button.ml.has{background:#e3f4ea;color:#0b5c3a}
 #boom{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;background:#fff;color:var(--ink);overflow:hidden}
 #boom.on{display:flex;animation:boom .24s cubic-bezier(.2,.9,.3,1.2) both}
@@ -591,7 +595,7 @@ function csv(m){m=whole(m);
 /* ----- game record carried in the CSV, so an exported match can be imported again ----- */
 function b64e(str){var u=new root.TextEncoder().encode(str),b='';for(var i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);return root.btoa(b);}
 function b64d(str){var b=root.atob(str),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new root.TextDecoder().decode(u);}
-function noMail(teams){return (teams||[]).map(function(t){var c={},k;for(k in t)if(k!=='players')c[k]=t[k];c.players=(t.players||[]).map(function(p){var q={},j;for(j in p)if(j!=='email')q[j]=p[j];return q;});return c;});}
+function noMail(teams){return (teams||[]).map(function(t){var c={},k;for(k in t)if(k!=='players')c[k]=t[k];c.players=(t.players||[]).map(function(p){var q={},j;for(j in p)if(j!=='email'&&j!=='idt')q[j]=p[j];return q;});return c;});}
 function record(m){return {id:m.id,date:m.date,comp:m.comp||'',venue:m.venue||'',format:m.format,overs:m.overs,ips:m.ips,teams:noMail(m.teams),rules:m.rules||{},innings:m.innings,done:!!m.done,result:m.result||'',multi:!!m.multi,toss:m.toss||null};}
 function cInt(v,lo,hi,d){v=Math.round(Number(v));if(!isFinite(v))return d;return Math.max(lo,Math.min(hi,v));}
 function cStr(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,max||60);}
@@ -884,7 +888,7 @@ var E=Engine,app=document.getElementById('app'),sheetEl=document.getElementById(
 var KEY='cricketScorer.v1';
 var DB={v:1,rules:JSON.parse(JSON.stringify(E.DEFAULT_RULES)),ui:{haptics:true,sound:false,awake:true},teams:[],matches:[],cur:null};
 /* Phones still on Version 60 or earlier look for a whole number here when they check for an update, so leave this line in: var APP_VERSION='61' */
-var APP_VERSION='3.10.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
+var APP_VERSION='3.11.0',hosted=/^https?:$/.test(location.protocol),offlineReady=false;
 var storageOK=true,ui={view:'home',sheet:null,form:{},st:{}},H=[],holdFired=false,holdTimer=null,lastTap=0,VIEWS={},audio=null,wake=null;
 
 /* ---------- storage ---------- */
@@ -914,7 +918,9 @@ function buzz(k){if(DB.ui.haptics&&navigator.vibrate){try{navigator.vibrate(VIB[
   if(DB.ui.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var o=audio.createOscillator(),g=audio.createGain();
     o.frequency.value=k==='wicket'?220:(k==='err'?150:880);g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(k==='wicket'?.25:.05));}catch(e){}}}
 function fitOver(){var t=document.querySelector('.tg .tt');if(t){if(t.scrollWidth>t.clientWidth+1)t.classList.add('tw2');if(t.scrollWidth>t.clientWidth+1)t.classList.add('sm');}
-  document.querySelectorAll('.men .nmw .nm').forEach(function(x){if(x.scrollWidth>x.clientWidth+1)x.classList.add('sm');}); /* a long name is set a little smaller before it is cut short */
+  /* a long name is set a little smaller, then loses all but the first initial, before it is cut short: LH or RH and the ID always show in full */
+  document.querySelectorAll('.men .nmw .nm').forEach(function(x){function over(){return x.scrollWidth>x.clientWidth+1;}if(over())x.classList.add('sm');if(over()&&x.dataset.s)x.textContent=x.dataset.s;
+    var tg=x.parentNode.querySelector('.idb');if(tg&&tg.getBoundingClientRect().right>x.parentNode.getBoundingClientRect().right+1)tg.classList.add('xs');});
   var b=document.querySelector('.ovr .balls');if(!b)return;var c,l=document.querySelector('.ovr .ol');
   if(b.scrollWidth>b.clientWidth+1&&l)l.style.display='none';
   while(b.scrollWidth>b.clientWidth+1&&(c=b.querySelector('.chip')))b.removeChild(c);}
@@ -952,10 +958,13 @@ document.addEventListener('pointerdown',function(e){holdFired=false;var el=e.tar
 document.addEventListener('contextmenu',function(e){if(/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();
   var el=e.target.closest&&e.target.closest('[data-hold]');if(el&&holdTimer){clearTimeout(holdTimer);holdTimer=null;holdFired=true;buzz('ok');H[+el.dataset.hold](el);}});
 document.addEventListener('input',function(e){var t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;ui.form[f]=t.type==='checkbox'?t.checked:t.value;
+  if(f==='idt'){var il=document.getElementById('idLeft');if(il)il.textContent=idLeft();}
   if(ui.view==='carry'&&!ui.sheet){var cc=document.getElementById('cyCheck');if(cc)cc.innerHTML=cyCheck();}
   if(ui.view==='new'&&(f==='t1name'||f==='t2name')){var ti=f==='t1name'?'0':'1',nmv=teamName(f==='t1name'?'t1':'t2')||(ti==='0'?'Team 1':'Team 2');
     ['tossw','first'].forEach(function(q){var o=document.querySelector('select[data-f="'+q+'"] option[value="'+ti+'"]');if(o)o.textContent=nmv;});var wb=document.getElementById('tossFirstName');if(wb)wb.textContent=(teamName(tossFirst(ui.form.tossw,ui.form.tossd)?'t2':'t1')||(tossFirst(ui.form.tossw,ui.form.tossd)?'Team 2':'Team 1'));}});
 document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.rr)render();});
+/* Done on the keyboard saves a one-line sheet */
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.dataset||!e.target.dataset.ok)return;e.preventDefault();var b=document.querySelector('#sheet button.pri');if(b)b.click();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ui.view==='score')keepAwake();});
 
 /* ---------- scoring actions ---------- */
@@ -1242,10 +1251,10 @@ function bulkAdd(){var r=rowsFromForm().filter(function(x){return x.last||x.firs
   parseBulk(ui.form.paste).forEach(function(sp){var k=disp(sp.last,sp.first).toLowerCase();if(seen[k]){dup++;return;}seen[k]=1;r.push(sp);n++;});
   if(!n){toast(dup?'Those players are already listed':'Nothing to add');return;}
   r.push({});ui.form.paste='';rowsToForm(r);toast(n+' player'+(n===1?'':'s')+' added'+(dup?', '+dup+' already listed':''));render();}
-function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';ui.form['e'+i]=r.email||'';ui.form['h'+i]=r.lh==null?'':r.lh?'L':'R';});}
-function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim(),email:(ui.form['e'+i]||'').trim(),lh:ui.form['h'+i]?ui.form['h'+i]==='L':null});return out;}
+function rowsToForm(rows){ui.st.n=rows.length;ui.st.ids=rows.map(function(r){return r.id||null;});rows.forEach(function(r,i){ui.form['l'+i]=r.last||'';ui.form['f'+i]=r.first||'';ui.form['e'+i]=r.email||'';ui.form['h'+i]=r.lh==null?'':r.lh?'L':'R';ui.form['d'+i]=r.idt||'';});}
+function rowsFromForm(){var out=[];for(var i=0;i<ui.st.n;i++)out.push({id:ui.st.ids[i],last:(ui.form['l'+i]||'').trim(),first:(ui.form['f'+i]||'').trim(),email:(ui.form['e'+i]||'').trim(),lh:ui.form['h'+i]?ui.form['h'+i]==='L':null,idt:ui.form['d'+i]||''});return out;}
 function editTeam(t){ui.st.team=t;ui.form={tname:t?t.name:'',paste:''};
-  var rows=t?t.players.map(function(p){return {id:p.id,last:p.last,first:p.first,email:p.email||'',lh:p.lh};}):[];ui.st.mailOn=!!t&&t.players.some(function(p){return !!p.email;});
+  var rows=t?t.players.map(function(p){return {id:p.id,last:p.last,first:p.first,email:p.email||'',lh:p.lh,idt:p.idt};}):[];ui.st.mailOn=!!t&&t.players.some(function(p){return !!p.email;});
   var target=t?rows.length+1:11;while(rows.length<target)rows.push({});
   rowsToForm(rows);go('team');}
 VIEWS.team=function(){var t=ui.st.team,i;
@@ -1268,7 +1277,7 @@ VIEWS.team=function(){var t=ui.st.team,i;
     var seen={},dup=null;rows.forEach(function(x){var k=disp(x.last,x.first).toLowerCase();if(seen[k])dup=disp(x.last,x.first);seen[k]=1;});
     if(dup){toast(dup+' is listed twice');buzz('err');return;}
     var badMail=rows.filter(function(x){return mailBad(x.email);})[0];if(badMail){toast('Check the email for '+disp(badMail.last,badMail.first));buzz('err');return;}
-    var players=rows.map(function(x){var np=fixPlayer({id:x.id||uid(),last:x.last,first:x.first}),was=t&&t.players.filter(function(q){return q.id===np.id;})[0];putHand(np,x.lh);if(was&&(was.lh==null?null:was.lh)!==(x.lh==null?null:x.lh))handMatches(t,was.name,x.lh);if(mailNorm(x.email))np.email=mailNorm(x.email);return np;});
+    var players=rows.map(function(x){var np=fixPlayer({id:x.id||uid(),last:x.last,first:x.first}),was=t&&t.players.filter(function(q){return q.id===np.id;})[0];putHand(np,x.lh);putId(np,x.idt);if(was&&(was.lh==null?null:was.lh)!==(x.lh==null?null:x.lh))handMatches(t,was.name,x.lh);if(mailNorm(x.email))np.email=mailNorm(x.email);return np;});
     if(t){t.name=name;t.players=players;}else DB.teams.push({id:uid(),name:name,players:players});save();toast('Saved');go('teams');},'pri');
   h+=(t?btn('Delete team',function(){confirmSheet('Delete '+esc(t.name)+'? Matches already scored are not affected.','Delete',function(){DB.teams=DB.teams.filter(function(x){return x!==t;});save();go('teams');});},'red'):btn('Cancel',function(){go('teams');}));
   return h+'</div></div>';};
@@ -1304,7 +1313,7 @@ function tossFirst(w,d){w=Number(w);return d==='bowl'?1-w:w;}
 function tossLine(m){return m.toss?esc(m.teams[m.toss.w].name)+' won the toss and chose to '+(m.toss.d==='bowl'?'bowl':'bat'):'';}
 function teamName(k){var t=DB.teams.filter(function(x){return x.id===ui.form[k];})[0];return (ui.form[k+'name']||'').trim()||(t?t.name:'');}
 function buildTeam(k,pre){var f=ui.form,t=DB.teams.filter(function(x){return x.id===f[k];})[0],players=[];
-  if(t){t.players.forEach(function(p){if(f[k+'_'+p.id]){var np={name:p.name,last:p.last,first:p.first};if(p.lh!=null)np.lh=p.lh;if(p.email)np.email=p.email;players.push(np);}});}
+  if(t){t.players.forEach(function(p){if(f[k+'_'+p.id]){var np={name:p.name,last:p.last,first:p.first};if(p.lh!=null)np.lh=p.lh;if(p.idt)np.idt=p.idt;if(p.email)np.email=p.email;players.push(np);}});}
   else{var typed=parseBulk(f[k+'bulk']),seen={},dup=null;
     typed.forEach(function(sp){var q=fixPlayer({last:sp.last,first:sp.first}),key=q.name.toLowerCase();if(seen[key])dup=dup||q.name;seen[key]=1;var tp={name:q.name,last:q.last,first:q.first};if(sp.email)tp.email=sp.email;if(sp.lh!=null)tp.lh=sp.lh;players.push(tp);});
     if(dup)return {err:dup+' is listed twice in '+((f[k+'name']||'').trim()||(pre==='A'?'Team 1':'Team 2'))};
@@ -1362,9 +1371,9 @@ VIEWS.score=function(){
     '<div class="l2"><span class="sc">'+V.total+'/'+V.wkts+'</span><span class="ov">'+V.oversTxt+(V.limit?' / '+V.limit:'')+' ov</span>'+(V.freeHit?'<span class="fh">FREE HIT</span>':'')+(V.rain?'<span class="fh rn">'+breakName(V.rain).toUpperCase()+'</span>':'')+'</div>'+
     '<div class="'+l3c+'">Run rate '+V.rr.toFixed(2)+' \u00b7 P\u2019ship '+V.pship.runs+' ('+V.pship.balls+')</div><div class="'+l3c+'">Extras '+xSum(V.extras)+' ('+xLine(V.extras)+')</div><div class="l3 tg nav"><span class="tt">'+(l4||'&nbsp;')+'</span>'+arrow(-1)+arrow(1)+'</div>'+
     (cam?btn('\ud83d\udcf7',photoTake,'cam','aria-label="Take a photo" title="Take a photo"'):'')+(lk?btn('Back to now',function(){lookGo(null);},'bk'):'')+'</div>';
-  function nmSpan(id,none){var ph=id&&isPh(playerObj(m,id));return '<span class="nm'+(ph?' ph" '+on(function(){phAsk(id);}):'"')+'>'+(id?nm(m,id)+(ph?'<small>tap to name</small>':''):(none||'\u2014'))+'</span>';}
+  function nmSpan(id,none){var po=id&&playerObj(m,id),ph=isPh(po);return '<span class="nm'+(ph?' ph" '+on(function(){phAsk(id);}):'"'+(po&&po.last&&po.first?' data-s="'+esc(po.last+', '+po.first.charAt(0))+'"':''))+'>'+(id?nm(m,id)+(ph?'<small>tap to name</small>':''):(none||'\u2014'))+'</span>';}
   /* a batter: the name, then LH or RH. Tapping either asks which hand; a TBC name still asks who the player is */
-  function batName(id){if(!id)return nmSpan(id);var p=playerObj(m,id),ask=on(function(){handAsk(id);});return '<span class="nmw"'+(isPh(p)?'':' '+ask)+'>'+nmSpan(id)+handTag(handOf(m,p),isPh(p)?' '+ask:'')+'</span>';}
+  function batName(id){if(!id)return nmSpan(id);var p=playerObj(m,id),ask=on(function(){handAsk(id);});return '<span class="nmw"'+(isPh(p)?'':' '+ask)+'>'+nmSpan(id)+handTag(handOf(m,p),isPh(p)?' '+ask:'')+idTag(m,p)+'</span>';}
   function bl(id,onS){var b=id&&V.bat[id];return '<div class="b '+(onS?'on':'')+'"><span class="mk">'+((onS&&id)?'<svg viewBox="0 0 64 64" role="img" aria-label="On strike"><use href="#bat"></use></svg>':'')+'</span>'+batName(id)+'<b>'+(b?b.runs:'')+'</b><i>'+(b?'('+b.balls+')':'')+'</i></div>';}
   var lastO=V.overs[V.overs.length-1],bwId=V.bowler||(lk&&!lk.gap&&lastO?lastO.bowlers[lastO.bowlers.length-1]:null),bw=bwId&&V.bowl[bwId],chips='';
   var liveInn=!m.done&&!D.closed;
@@ -1753,8 +1762,22 @@ function putHand(p,lh){if(lh==null)delete p.lh;else p.lh=!!lh;}
 function setHand(m,p,lh){putHand(p,lh);if(!isPh(p))savedTwins(m,p).forEach(function(q){putHand(q,lh);});save();}
 /* a hand changed on a saved team's page is changed in the matches that use the team, so that the two never differ */
 function handMatches(sq,name,lh){DB.matches.forEach(function(m){m.teams.forEach(function(t){if(t.teamId!=null?sq.id!==t.teamId:sq.name!==t.name)return;t.players.forEach(function(p){if(p.name===name)putHand(p,lh);});});});}
-/* a match file that replaces the copy on the phone keeps the hands already set here, where the file does not give them */
-function keepHands(from,to){to.teams.forEach(function(t){from.teams.forEach(function(o){if(o.name!==t.name)return;t.players.forEach(function(p){if(p.lh!=null)return;var q=o.players.filter(function(x){return x.name===p.name;})[0];if(q&&q.lh!=null)p.lh=q.lh;});});});}
+/* a match file that replaces the copy on the phone keeps the hands already set here, where the file does not give them, and the IDs */
+function keepHands(from,to){to.teams.forEach(function(t){from.teams.forEach(function(o){if(o.name!==t.name)return;t.players.forEach(function(p){var q=o.players.filter(function(x){return x.name===p.name;})[0];if(!q)return;if(p.lh==null&&q.lh!=null)p.lh=q.lh;if(!p.idt&&q.idt)p.idt=q.idt;});});});}
+/* ---------- a batter's ID: up to 12 characters to tell one batter from another ----------
+   Kept like the hand, on the saved team list and in the match. Like an email address it stays on this phone: match files, reports and team-list files leave it out. */
+var ID_MAX=12;
+function idClean(v){return Array.from(String(v||'').replace(/\s+/g,' ').trim()).slice(0,ID_MAX).join('').trim();}
+function idOf(m,p){if(!p)return '';var tw=isPh(p)?null:savedTwins(m,p).filter(function(q){return q.idt;})[0];return tw?tw.idt:(p.idt||'');}
+function putId(p,v){if(v)p.idt=v;else delete p.idt;}
+function setId(m,p,v){v=idClean(v);putId(p,v);if(!isPh(p))savedTwins(m,p).forEach(function(q){putId(q,v);});save();}
+function idTag(m,p,back){if(!p)return '';var v=idOf(m,p);return '<span class="idb'+(v?'':' no')+'" role="button" aria-label="'+(v?'ID: '+esc(v):'Add an ID for this batter')+'" '+on(function(){idAsk(p.id,back);})+'>'+(v?esc(v):'ID')+'</span>';}
+function idAsk(id,back){var m=cm();ui.st.is={id:id,back:back||null};ui.form.idt=idOf(m,playerObj(m,id));sheet(idSheet);var el=document.querySelector('#sheet [data-f="idt"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
+function idLeft(){var n=ID_MAX-String(ui.form.idt||'').length;return n+' character'+(n===1?'':'s')+' left';}
+function idSheet(){var m=cm(),is=ui.st.is,p=playerObj(m,is.id);if(!p)return '<h3>That player has gone</h3><div class="foot">'+btn('Close',closeSheet)+'</div>';
+  function done(){if(is.back)sheet(is.back);else closeSheet();}
+  function keep(v){setId(m,p,v);buzz('ok');done();}
+  return '<h3>ID for '+esc(p.name)+'</h3><label class="fld topin"><span>Something you can see, such as blue shoes or red hair</span><input type="text" data-f="idt" data-ok="1" maxlength="'+ID_MAX+'" autocomplete="off" autocapitalize="off" enterkeyhint="done" value="'+esc(ui.form.idt||'')+'"></label><p class="hint" id="idLeft" style="margin:2px 2px 8px">'+idLeft()+'</p><div class="opt">'+btn('Cancel',done)+btn('Save',function(){keep(ui.form.idt);},'pri')+'</div>'+(idOf(m,p)?'<div class="foot">'+btn('Clear the ID',function(){keep('');})+'</div>':'');}
 function handWord(lh){return lh==null?'':(lh?'left':'right')+'-hander';}
 function handTag(lh,attr){return lh==null?'<span class="lrh no" role="button" aria-label="Left or right-handed? Not set yet"'+(attr||'')+'>L/R?</span>':'<span class="lrh" aria-label="'+(lh?'Left':'Right')+'-handed"'+(attr||'')+'>'+(lh?'LH':'RH')+'</span>';}
 function handAsk(id,back){ui.st.hs={id:id,back:back||null};sheet(handSheet);}
@@ -2232,12 +2255,12 @@ function phSet(phId,toId){var m=cm(),all=m.innings.concat(m.after||[]),keep=all.
   m.innings.concat(m.after||[]).forEach(function(inn){walk(inn.ev);if(inn.hold)walk(inn.hold);});
   var S1=E.summarize(m),ok=S1.inn.length===S0.inn.length&&S1.inn.every(function(d,j){var o=S0.inn[j];return d.ignored===o.ignored&&d.total===o.total&&d.wkts===o.wkts&&d.balls===o.balls&&d.batOrder.length===o.batOrder.length&&d.closed===o.closed;});
   if(!ok){all.forEach(function(inn,j){inn.ev=JSON.parse(keep[j][0]);if(keep[j][1])inn.hold=JSON.parse(keep[j][1]);});toast(to.name+' cannot take that place: the scoring would not fit');buzz('err');return;}
-  if(to.off)to.off=false;if(ph.lh!=null&&handOf(m,to)==null)setHand(m,to,ph.lh);
+  if(to.off)to.off=false;if(ph.lh!=null&&handOf(m,to)==null)setHand(m,to,ph.lh);if(ph.idt&&!idOf(m,to))setId(m,to,ph.idt);
   ['bi','bo'].forEach(function(k){if(ui.st[k]&&ui.st[k].id===phId)ui.st[k].id=toId;});
   var was=ph.name;save();buzz('ok');closeSheet();toast(was+' is now '+to.name);}
 /* saved-squad players who are not in this match yet, and adding one of them to it */
 function squadRest(t){var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];return sq?sq.players.filter(function(p){return !t.players.some(function(q){return q.name===p.name;});}):[];}
-function squadAdd(t,pre,p){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh!=null)np.lh=p.lh;if(p.email)np.email=p.email;t.players.push(np);return np;}
+function squadAdd(t,pre,p){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh!=null)np.lh=p.lh;if(p.idt)np.idt=p.idt;if(p.email)np.email=p.email;t.players.push(np);return np;}
 function fixBatterSheet(){var m=cm(),D=curD(),f=ui.st.fb,h;
   if(!f.a){h='<h3>Which batter was recorded wrongly?</h3><div class="opt">';
     D.batOrder.forEach(function(id){var b=D.bat[id];h+=btn(nm(m,id)+'<small>'+b.runs+' ('+b.balls+')</small>',function(){f.a=id;render();});});
@@ -2299,17 +2322,17 @@ function teamListSheet(){var m=cm(),tl=ui.st.tl,t=m.teams[tl.team],pre=tl.team?'
       '<div class="opt">'+btn('Cancel',function(){tl.bulk=false;render();})+btn('Replace names',function(){bulkRename(t,pre);},'pri')+'</div></div>';
   else h+='<div class="opt one">'+btn('Replace names in bulk<small>type the whole side in one go</small>',function(){tl.bulk=true;tl.edit=null;render();})+'</div>';
   t.players.forEach(function(p){
-    if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(mailBad(ui.form.pe)){toast('Check the email address');buzz('err');return;}if(l||f){var hw=handOf(m,p);p.last=l;p.first=f;fixPlayer(p);if(hw!=null&&handOf(m,p)==null)p.lh=hw;}setMail(m,p,ui.form.pe);tl.edit=null;render();},'')+'</div>'+
+    if(tl.edit===p.id){h+='<div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.pl)+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.pf)+'">'+btn('Save',function(){var l=(ui.form.pl||'').trim(),f=(ui.form.pf||'').trim();if(mailBad(ui.form.pe)){toast('Check the email address');buzz('err');return;}if(l||f){var hw=handOf(m,p),iw=idOf(m,p);p.last=l;p.first=f;fixPlayer(p);if(hw!=null&&handOf(m,p)==null)p.lh=hw;if(iw&&!idOf(m,p))p.idt=iw;}setMail(m,p,ui.form.pe);tl.edit=null;render();},'')+'</div>'+
       (photosOn()?'<div class="rowbtn"><input style="flex:1;min-width:0;min-height:42px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pe" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Email for photos (optional)" value="'+esc(ui.form.pe||'')+'"></div>':'');}
     else if(tl.mail===p.id&&photosOn()){h+='<div class="lbl">Email for photos \u2013 '+esc(p.name)+'</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="pm" type="email" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="parent@example.com" value="'+esc(ui.form.pm||'')+'">'+btn('Save',function(){if(mailBad(ui.form.pm)){toast('Check the email address');buzz('err');return;}setMail(m,p,ui.form.pm);tl.mail=null;toast(mailOf(m,p)?'Email saved':'Email removed');render();},'pri')+btn('Cancel',function(){tl.mail=null;render();})+'</div>';}
-    else h+='<div class="rowbtn"><span class="nmc" '+on(function(){handAsk(p.id,teamListSheet);})+'><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+handTag(handOf(m,p))+'</span>'+(isPh(p)||!photosOn()?'':btn('<svg viewBox="0 0 26 24" width="28" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="17" height="13" rx="2"></rect><path d="M2.5 6.5l8 5.5 8-5.5"></path>'+(mailOf(m,p)?'<path d="M16.5 19.5l2.5 2.5 5-5.5" stroke-width="2.6"></path>':'<path d="M21 15.5v7M17.5 19h7" stroke-width="2.6"></path>')+'</svg>',function(){tl.mail=p.id;tl.edit=null;ui.form.pm=mailOf(m,p);render();},'ml'+(mailOf(m,p)?' has':''),'aria-label="'+(mailOf(m,p)?'Change the email for ':'Add an email for ')+esc(p.name)+'"'))+btn('Rename',function(){tl.edit=p.id;tl.mail=null;ui.form.pl=p.last;ui.form.pf=p.first;ui.form.pe=mailOf(m,p);render();})+
+    else h+='<div class="rowbtn"><span class="nmc" '+on(function(){handAsk(p.id,teamListSheet);})+'><span class="nm" style="'+(p.off?'text-decoration:line-through;opacity:.5':'')+'">'+esc(p.name)+(p.id===t.db&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated batter</small>':p.id===t.df&&desOf(t)?' <small style="font-weight:600;color:var(--mut)">designated fielder</small>':'')+'</span>'+handTag(handOf(m,p))+idTag(m,p,teamListSheet)+'</span>'+(isPh(p)||!photosOn()?'':btn('<svg viewBox="0 0 26 24" width="28" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="17" height="13" rx="2"></rect><path d="M2.5 6.5l8 5.5 8-5.5"></path>'+(mailOf(m,p)?'<path d="M16.5 19.5l2.5 2.5 5-5.5" stroke-width="2.6"></path>':'<path d="M21 15.5v7M17.5 19h7" stroke-width="2.6"></path>')+'</svg>',function(){tl.mail=p.id;tl.edit=null;ui.form.pm=mailOf(m,p);render();},'ml'+(mailOf(m,p)?' has':''),'aria-label="'+(mailOf(m,p)?'Change the email for ':'Add an email for ')+esc(p.name)+'"'))+btn('Rename',function(){tl.edit=p.id;tl.mail=null;ui.form.pl=p.last;ui.form.pf=p.first;ui.form.pe=mailOf(m,p);render();})+
       (isPh(p)?btn('Who is this?',function(){phAsk(p.id);},'pri'):btn(p.off?'Bring in':'Take out',function(){p.off=!p.off;save();render();}))+'</div>';});
   h+='<div class="lbl">Add a player (substitute or late arrival)</div><div class="rowbtn"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addl" placeholder="Last name" autocapitalize="words" value="'+esc(ui.form.addl||'')+'"><input style="flex:1;min-width:0;min-height:44px;padding:6px 8px;border-radius:8px;border:1.5px solid #888" data-f="addf" placeholder="First name" autocapitalize="words" value="'+esc(ui.form.addf||'')+'">'+
     btn('Add',function(){var l=(ui.form.addl||'').trim(),f=(ui.form.addf||'').trim();if(!l&&!f)return;t.seq=(t.seq||t.players.length)+1;t.players.push(fixPlayer({id:pre+t.seq,last:l,first:f}));ui.form.addl='';ui.form.addf='';save();render();})+'</div>';
   var sq=DB.teams.filter(function(x){return x.id===t.teamId;})[0];
   if(sq){var rest=sq.players.filter(function(p){return !t.players.some(function(q){return q.name===p.name;});});
-    if(rest.length){h+='<div class="lbl">From the saved squad</div><div class="opt">';rest.forEach(function(p){h+=btn(esc(p.name),function(){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh!=null)np.lh=p.lh;t.players.push(np);save();render();});});h+='</div>';}}
-  return h+'<p style="font-size:.85rem;color:#555">Tap a name to say whether the player bats left or right-handed. A player taken out stays on the scorecard but is no longer offered as a batter, bowler or fielder.</p><div class="foot">'+btn('Done',closeSheet)+'</div>';}
+    if(rest.length){h+='<div class="lbl">From the saved squad</div><div class="opt">';rest.forEach(function(p){h+=btn(esc(p.name),function(){t.seq=(t.seq||t.players.length)+1;var np=fixPlayer({id:pre+t.seq,last:p.last,first:p.first});if(p.lh!=null)np.lh=p.lh;if(p.idt)np.idt=p.idt;t.players.push(np);save();render();});});h+='</div>';}}
+  return h+'<p style="font-size:.85rem;color:#555">Tap a name to say whether the player bats left or right-handed, or the ID box to describe the player. A player taken out stays on the scorecard but is no longer offered as a batter, bowler or fielder.</p><div class="foot">'+btn('Done',closeSheet)+'</div>';}
 /* in a match: put a typed list of names onto the players in list order (ids, and so the scoring, are untouched) */
 function bulkRename(t,pre){var names=parseBulk(ui.form.tlbulk),seen={},dup=null,final=[];
   if(!names.length){toast('Enter the names first');return;}
@@ -2318,7 +2341,7 @@ function bulkRename(t,pre){var names=parseBulk(ui.form.tlbulk),seen={},dup=null,
   final.forEach(function(n){var k=n.toLowerCase();if(seen[k])dup=dup||n;seen[k]=1;});
   if(dup){toast(dup+' would be listed twice');buzz('err');return;}
   var ren=0,add=0;names.forEach(function(q,i){var p=t.players[i];
-    if(p){if(p.last!==q.last||p.first!==q.first)ren++;if(p.last!==q.last&&!/^(Player|TBC) \d+$/.test(p.name))delete p.lh;p.last=q.last;p.first=q.first;fixPlayer(p);if(q.email)p.email=q.email;if(q.lh!=null)setHand(cm(),p,q.lh);}
+    if(p){if(p.last!==q.last||p.first!==q.first)ren++;if(p.last!==q.last&&!/^(Player|TBC) \d+$/.test(p.name)){delete p.lh;delete p.idt;}p.last=q.last;p.first=q.first;fixPlayer(p);if(q.email)p.email=q.email;if(q.lh!=null)setHand(cm(),p,q.lh);}
     else{t.seq=(t.seq||t.players.length)+1;var bp=fixPlayer({id:pre+t.seq,last:q.last,first:q.first});if(q.email)bp.email=q.email;t.players.push(bp);if(q.lh!=null)setHand(cm(),bp,q.lh);add++;}});
   save();ui.form.tlbulk='';ui.st.tl.bulk=false;toast(ren+' name'+(ren===1?'':'s')+' replaced'+(add?', '+add+' player'+(add===1?'':'s')+' added':''));render();}
 function limitSheet(){var D=curD();
@@ -3083,6 +3106,7 @@ VIEWS.help=function(){return head('Help')+'<div class="page">'+
   '<h2>Starting a match</h2><p>Press <b>New match</b> on the Home screen. Enter the date and, if you like, the competition and venue. Choose limited or unlimited overs, one or two innings per side, the overs per innings, the two teams and the toss. Tick <b>Multi-day match</b> to add stumps and a day count.</p><p>For each team, pick a saved team, or choose <b>Enter the team here</b> and type its name. Players can be pasted in one go as <b>Surname, First names; Surname, First names</b>, in the order you want them listed. With no names entered, give a number of players and they are shown as Player 1, Player 2 and so on. The name of a saved team can be typed over for this match only.</p><p>A saved team comes with its whole squad ticked, and there is no limit on the size of a squad. Ticked players come first when you pick a batter, bowler or fielder. The rest of the squad follows with a dashed outline, and anyone picked from there joins the match.</p><p>The toss sets who bats first. If it is left as <b>Not recorded</b>, choose the side batting first yourself. Press <b>Start match</b>, then pick the two opening batters and the bowler.</p>'+
   '<h2>The scoring screen</h2><p>The top of the screen shows the innings, the score and the overs, then the run rate, the partnership and the extras. Extras are listed as W for wides, NB for no balls, B for byes, LB for leg byes and P for penalty runs.</p><p>The Target line is the last one. In a chase it shows the target, the runs needed, the balls left and the required run rate (RRR). In the first innings of a limited-overs match it shows the projected score, and in a match of two innings a side it shows the lead or the deficit.</p><p>A small bat marks the batter on strike and a ball marks the bowler. <b>LH</b> or <b>RH</b> after a batter\u2019s name shows a left-hander or a right-hander. The line under them shows this over, with an underscore for each ball still to come, and the runs off it. Tap a ball there to correct it.</p>'+
   '<h2>Left-handed and right-handed batters</h2><p>A batter whose hand has not been set has a small <b>L/R?</b> box after the name on the scoring screen. Tap it and choose <b>Left-handed</b> or <b>Right-handed</b>, and it changes to LH or RH. To correct it, tap the name again. <b>Clear</b> goes back to not set.</p><p>The choice is kept with the player on the team list. If the team is a saved team, it is there for later matches as well. The wagon wheel uses the same setting.</p><p>You can also set the hands before a match, in the <b>Bats</b> column of a saved team, or type them in a pasted list: Head, Travis LH; Smith, Steve RH. During a match, tap a name under Menu \u2192 <b>Team lists</b>.</p>'+
+  '<h2>Telling batters apart</h2><p>The <b>ID</b> box, to the right of LH or RH on the scoring screen, is for something you can see that tells one batter from another: blue shoes, red hair. Tap it and type up to 12 characters, then press <b>Save</b>. The words take the place of ID. Tap them to change them, or to clear them when the batter turns up in different shoes.</p><p>An ID can also be added under Menu \u2192 <b>Team lists</b>, and for a TBC batter; it moves to the player you name. It is kept with the player on the team list, on this phone only: match files, match reports and team-list files leave it out, and a backup file includes it. When space is short, the name is shortened and the ID is not.</p>'+
   '<h2>Scoring a ball</h2><p><b>\u2022 1 2 3 4 6</b> record a legal ball; the dot is a ball with no run. 4 and 6 count as boundaries. Strike changes on odd runs and at the end of each over without you doing anything.</p><p><b>Wide</b> and <b>No ball</b>: tap for the plain extra. Hold the button down for one with runs. For a no ball, choose whether the runs came off the bat or as byes or leg byes. <b>Bye</b> and <b>Leg bye</b> ask how many.</p><p><b>Other</b> has 5 runs, <b>Other runs</b> for 7s, overthrows and short runs, wides and no balls with runs, five penalty runs to either side, <b>Break in play</b>, <b>Swap strike</b>, <b>Swap bowler</b> and <b>Retire batter</b>. Other runs also lets you say whether the batters ended up changing ends.</p><p><b>Swap bowler</b> changes who is recorded as bowling the current over, including the balls already bowled in it. For a bowler who is replaced part-way through an over, use Menu \u2192 <b>Change bowler mid-over</b>.</p><p><b>Undo</b> removes the last entry, one at a time, as far back as you like.</p>'+
   '<h2>Wickets</h2><p>Press <b>WICKET</b>. The umpire gives the batter out, then the app asks how out, and then who comes in. <b>Cancel</b> goes back to scoring with nothing recorded.</p><p><b>Caught</b> and <b>Stumped</b> ask for the fielder. A stumping can be off a wide. <b>Run out</b> asks who is out, the runs completed, whether the ball was a wide or a no ball, who faces next, and the fielder. The fielder can also be a <b>Sub fielder</b> or <b>Not recorded</b>.</p><p><b>Other</b> under How out has obstructing the field, hit the ball twice, retired out and retired hurt. A batter who retires hurt is not out, and can come back in if the rules of the match allow it.</p><p>If no one is left to bat, press <b>No batter \u2013 end innings</b> where the next batter is chosen.</p>'+
   '<h2>The umpire and the congratulations</h2><p>The score you pressed fills the screen briefly to confirm it. For a four, a six, a wide, a no ball, byes and leg byes, the umpire gives the signal, with the runs that ball added.</p><p>For a wicket he raises a crooked finger for two seconds before the app asks how the batter was out. If the ball was also a wide, no ball, bye or leg bye, that signal follows once the wicket is recorded.</p><p>A maiden over, every 50 runs for a batter and every 50 runs for a partnership bring up a full-screen congratulation. Tap any of these screens to clear it sooner.</p>'+

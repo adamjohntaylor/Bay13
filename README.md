@@ -6,6 +6,7 @@ A ball-by-ball cricket scoring app for Chrome on Android.
 - Arrows on the Target line that look back and forward through the overs of the match, without changing them
 - Installs from Chrome and runs without a connection
 - LH or RH after each batter's name, set with a tap and kept with the player on the team list
+- An ID box for each batter, up to 12 characters such as "blue shoes", to tell batters apart. It stays on the phone and is left out of match files
 - Team lists, corrections, limited and unlimited overs, one or two innings a side
 - One CSV export per match, which the app can import again, or add to a match already on the phone as a catch-up
 - Match files kept in a folder you choose, or in Downloads
